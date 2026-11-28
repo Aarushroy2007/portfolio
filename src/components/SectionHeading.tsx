@@ -5,7 +5,8 @@ interface SectionHeadingProps {
   kicker: string;
   title: string;
   description?: string;
-  align?: "left" | "split";
+  align?: "left" | "split" | "offset";
+  headingId?: string;
 }
 
 export const SectionHeading: React.FC<SectionHeadingProps> = ({
@@ -14,26 +15,56 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   title,
   description,
   align = "split",
+  headingId,
 }) => {
+  if (align === "offset") {
+    return (
+      <div
+        data-gsap-reveal
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-10 mb-12 border-b border-slate-300/80 dark:border-white/10 items-baseline"
+      >
+        <div className="lg:col-span-3">
+          <div className="mono-kicker text-xs font-semibold text-[#2557d6] dark:text-[#4f7cff]">
+            {index} / {kicker}
+          </div>
+        </div>
+        <div className="lg:col-span-9 space-y-4">
+          <h2
+            id={headingId}
+            className="section-heading-fluid font-bold text-[#12141c] dark:text-[#e8eaf0] text-balance"
+          >
+            {title}
+          </h2>
+          {description && (
+            <p className="body-prose-fluid text-[#525767] dark:text-[#949bb0]">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (align === "split") {
     return (
       <div
         data-gsap-reveal
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-12 mb-12 border-b border-slate-200/80 dark:border-slate-800/80 items-end"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-10 mb-12 border-b border-slate-300/80 dark:border-white/10 items-end"
       >
         <div className="lg:col-span-7">
-          <div className="flex items-center gap-2 text-xs font-medium tracking-wide text-blue-600 dark:text-blue-400 mb-3">
-            <span className="font-mono tabular-nums">{index}.</span>
-            <span aria-hidden="true">·</span>
-            <span>{kicker}</span>
+          <div className="mono-kicker text-xs font-semibold text-[#2557d6] dark:text-[#4f7cff] mb-3">
+            {index} / {kicker}
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight text-slate-950 dark:text-white leading-[1.12] text-balance">
+          <h2
+            id={headingId}
+            className="section-heading-fluid font-bold text-[#12141c] dark:text-[#e8eaf0] text-balance"
+          >
             {title}
           </h2>
         </div>
         {description && (
           <div className="lg:col-span-5">
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="body-prose-fluid text-[#525767] dark:text-[#949bb0]">
               {description}
             </p>
           </div>
@@ -45,18 +76,19 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   return (
     <div
       data-gsap-reveal
-      className="pb-10 mb-12 border-b border-slate-200/80 dark:border-slate-800/80 max-w-3xl"
+      className="pb-10 mb-12 border-b border-slate-300/80 dark:border-white/10 max-w-3xl"
     >
-      <div className="flex items-center gap-2 text-xs font-medium tracking-wide text-blue-600 dark:text-blue-400 mb-3">
-        <span className="font-mono tabular-nums">{index}.</span>
-        <span aria-hidden="true">·</span>
-        <span>{kicker}</span>
+      <div className="mono-kicker text-xs font-semibold text-[#2557d6] dark:text-[#4f7cff] mb-3">
+        {index} / {kicker}
       </div>
-      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white leading-[1.15] text-balance mb-4">
+      <h2
+        id={headingId}
+        className="section-heading-fluid font-bold text-[#12141c] dark:text-[#e8eaf0] text-balance mb-4"
+      >
         {title}
       </h2>
       {description && (
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="body-prose-fluid text-[#525767] dark:text-[#949bb0]">
           {description}
         </p>
       )}

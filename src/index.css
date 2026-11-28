@@ -3,24 +3,129 @@
 
 @layer base {
   :root {
-    --font-display: 'Bricolage Grotesque', sans-serif;
-    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-sans: 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+
+    /* 4px / 8px Spacing Scale Tokens */
+    --space-1: 0.25rem;  /* 4px */
+    --space-2: 0.5rem;   /* 8px */
+    --space-3: 0.75rem;  /* 12px */
+    --space-4: 1rem;     /* 16px */
+    --space-6: 1.5rem;   /* 24px */
+    --space-8: 2rem;     /* 32px */
+    --space-12: 3rem;    /* 48px */
+    --space-16: 4rem;    /* 64px */
+    --space-section: clamp(5rem, 10vw, 9rem);
+    --container-max: 1200px;
+
+    /* Light Theme Tokens (Warm Off-White, >= 4.5:1 AA Contrast) */
+    --bg-canvas: #f6f5f1;
+    --bg-surface: #ffffff;
+    --bg-surface-raised: #efede7;
+    --text-primary: #12141c;
+    --text-muted: #525767;
+    --border-hairline: rgba(10, 11, 16, 0.10);
+    --accent-blue: #2557d6;
+    --accent-violet: #6d28d9;
+  }
+
+  .dark {
+    /* Dark Theme Tokens (Deep Obsidian, >= 4.5:1 AA Contrast) */
+    --bg-canvas: #0a0b10;
+    --bg-surface: #12141c;
+    --bg-surface-raised: #1a1d28;
+    --text-primary: #e8eaf0;
+    --text-muted: #949bb0;
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --accent-blue: #4f7cff;
+    --accent-violet: #8b5cf6;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    line-height: 1.6;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.03em;
   }
 
   .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  /* Universal Keyboard Accessibility Focus Ring */
+  *:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 3px;
+  }
+}
+
+/* Fluid Typography & Editorial Rules */
+.hero-display-fluid {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 11.5vw, 10.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.section-heading-fluid {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.body-prose-fluid {
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.6;
+  max-width: 65ch;
+}
+
+.mono-kicker {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Layout & Section Spacing Utilities */
+.section-padding {
+  padding-top: var(--space-section);
+  padding-bottom: var(--space-section);
+}
+
+.container-1200 {
+  max-width: var(--container-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+/* 1px Gradient Border Surface */
+.surface-gradient-border {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  background-clip: padding-box;
+}
+
+.dark .surface-gradient-border {
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.025) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
 }
 
 .tabular-nums {
@@ -34,15 +139,21 @@
 /* Subtle architectural grid overlay */
 .bg-architectural-grid {
   background-size: 48px 48px;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
 }
 
 .dark .bg-architectural-grid {
-  background-image: 
-    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+
+/* Subtle film-grain noise overlay (~4% opacity) */
+.film-grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
 @media (prefers-reduced-motion: reduce) {

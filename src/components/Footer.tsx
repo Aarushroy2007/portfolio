@@ -16,19 +16,19 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="py-12 bg-white dark:bg-[#050811] text-slate-600 dark:text-slate-400">
-      <div className="max-w-7xl mx-auto px-6">
+    <footer className="relative z-20 py-12 bg-white dark:bg-[#08090e] text-[#525767] dark:text-[#949bb0] border-t border-slate-200/80 dark:border-slate-800/80">
+      <div className="container-1200">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-slate-200/80 dark:border-slate-800/80">
           {/* AR Monogram & Identity */}
           <div>
             <a
               href="#home"
               onClick={(e) => scrollToSection(e, "home")}
-              className="text-lg font-bold tracking-tight text-slate-950 dark:text-white font-display"
+              className="min-h-[44px] inline-flex items-center text-lg font-bold tracking-tight text-slate-950 dark:text-white font-display"
             >
               {personal.monogram} · {personal.name}
             </a>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#525767] dark:text-[#949bb0] mt-1">
               {personal.degree} · {personal.institution}
             </p>
           </div>
@@ -36,7 +36,7 @@ export const Footer: React.FC = () => {
           {/* Quick Section Navigation Links */}
           <nav
             aria-label="Footer Navigation"
-            className="flex flex-wrap items-center gap-6 text-xs font-medium"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium"
           >
             {[
               { id: "home", label: "Home" },
@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => scrollToSection(e, item.id)}
-                className="hover:text-slate-950 dark:hover:text-white transition-colors"
+                className="min-h-[44px] inline-flex items-center hover:text-slate-950 dark:hover:text-white transition-colors"
               >
                 {item.label}
               </a>
@@ -66,10 +66,10 @@ export const Footer: React.FC = () => {
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 text-[#111318] dark:text-slate-300 hover:border-blue-500 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <span>Back to Top</span>
-            <ArrowUp className="w-3.5 h-3.5" />
+            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -78,13 +78,13 @@ export const Footer: React.FC = () => {
             © {new Date().getFullYear()} {personal.name}. Crafted with React, TypeScript, Tailwind CSS & GSAP.
           </div>
 
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => setIsStudioOpen(true)}
-              className="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Customize Portfolio Data</span>
             </button>
             <a
@@ -92,9 +92,9 @@ export const Footer: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Primary GitHub Profile Aarushroy2007"
-              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
             >
-              <Github className="w-3.5 h-3.5" />
+              <Github className="w-3.5 h-3.5" aria-hidden="true" />
               <span>@Aarushroy2007</span>
             </a>
             <a
@@ -102,9 +102,9 @@ export const Footer: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Secondary GitHub Profile Rikverse"
-              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
             >
-              <Github className="w-3.5 h-3.5" />
+              <Github className="w-3.5 h-3.5" aria-hidden="true" />
               <span>@Rikverse</span>
             </a>
             <a
@@ -112,17 +112,17 @@ export const Footer: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn Profile"
-              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
             >
-              <Linkedin className="w-3.5 h-3.5" />
+              <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
               <span>LinkedIn</span>
             </a>
             <a
               href={`mailto:${personal.email}`}
               aria-label="Email Aarush Roy"
-              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
             >
-              <Mail className="w-3.5 h-3.5" />
+              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Email</span>
             </a>
           </div>

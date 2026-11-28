@@ -7,7 +7,6 @@ interface LeetCodeStatsProps {
 }
 
 export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
-  // Difficulty percentages relative to total solved (95)
   const easyShareOfSolved =
     data.totalSolved > 0 ? Math.round((data.easySolved / data.totalSolved) * 100) : 0;
   const mediumShareOfSolved =
@@ -15,7 +14,6 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
   const hardShareOfSolved =
     data.totalSolved > 0 ? Math.round((data.hardSolved / data.totalSolved) * 100) : 0;
 
-  // Monthly submission aggregation from submissionCalendar unix timestamps
   const monthlyActivity = useMemo(() => {
     const monthMap = new Map<string, { label: string; sortKey: number; count: number; days: number }>();
 
@@ -54,7 +52,6 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
     return Math.max(...monthlyActivity.map((m) => m.count), 1);
   }, [monthlyActivity]);
 
-  // Language total for bar proportion
   const maxLangSolved = useMemo(() => {
     if (!data.languages.length) return 1;
     return Math.max(...data.languages.map((l) => l.problemsSolved), 1);
@@ -67,12 +64,12 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
         {/* Left Card (6 cols): Difficulty Breakdown & Visual Radial Ring */}
         <article
           data-gsap-reveal
-          className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-6 sm:p-8 flex flex-col justify-between"
+          className="lg:col-span-6 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8 flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
-              <span className="text-blue-600 dark:text-blue-400 font-semibold">
-                01 · Difficulty Distribution
+            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+              <span className="mono-kicker text-blue-600 dark:text-blue-400">
+                01 / Difficulty Distribution
               </span>
               <span className="tabular-nums">
                 {data.totalSolved} / {data.totalQuestions} Total Solved
@@ -84,7 +81,7 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
               {/* SVG Multi-Segment Ring */}
               <div className="sm:col-span-5 flex flex-col items-center justify-center">
                 <div className="relative w-36 h-36 flex items-center justify-center">
-                  <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                  <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden="true">
                     <circle
                       cx="60"
                       cy="60"
@@ -93,7 +90,6 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                       strokeWidth="10"
                       className="stroke-slate-200 dark:stroke-slate-800"
                     />
-                    {/* Easy Segment (Blue) */}
                     <circle
                       cx="60"
                       cy="60"
@@ -105,7 +101,6 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                       strokeLinecap="round"
                       className="stroke-blue-500 transition-all duration-700"
                     />
-                    {/* Medium Segment (Orange/Amber) */}
                     <circle
                       cx="60"
                       cy="60"
@@ -117,7 +112,6 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                       strokeLinecap="round"
                       className="stroke-amber-500 transition-all duration-700"
                     />
-                    {/* Hard Segment (Violet) */}
                     <circle
                       cx="60"
                       cy="60"
@@ -131,27 +125,26 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="font-display text-3xl font-extrabold text-slate-950 dark:text-white tabular-nums leading-none">
+                    <span className="font-display text-3xl font-bold text-slate-950 dark:text-white tabular-nums leading-none">
                       {data.totalSolved}
                     </span>
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">
+                    <span className="text-[11px] font-mono text-[#525767] dark:text-[#949bb0] mt-1">
                       Solved
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* 3 Difficulty Progress Bars (Easy: Blue, Medium: Amber/Orange, Hard: Violet) */}
+              {/* 3 Difficulty Progress Bars */}
               <div className="sm:col-span-7 space-y-4">
-                {/* Easy */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-mono mb-1.5">
                     <span className="font-semibold text-blue-600 dark:text-blue-400">
                       Easy
                     </span>
-                    <span className="tabular-nums text-slate-700 dark:text-slate-200 font-semibold">
+                    <span className="tabular-nums text-[#111318] dark:text-slate-200 font-semibold">
                       {data.easySolved}{" "}
-                      <span className="text-slate-400 dark:text-slate-500 font-normal">
+                      <span className="text-[#525767] dark:text-[#949bb0] font-normal">
                         / {data.totalEasy} ({easyShareOfSolved}%)
                       </span>
                     </span>
@@ -164,15 +157,14 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                   </div>
                 </div>
 
-                {/* Medium */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-mono mb-1.5">
                     <span className="font-semibold text-amber-600 dark:text-amber-400">
                       Medium
                     </span>
-                    <span className="tabular-nums text-slate-700 dark:text-slate-200 font-semibold">
+                    <span className="tabular-nums text-[#111318] dark:text-slate-200 font-semibold">
                       {data.mediumSolved}{" "}
-                      <span className="text-slate-400 dark:text-slate-500 font-normal">
+                      <span className="text-[#525767] dark:text-[#949bb0] font-normal">
                         / {data.totalMedium} ({mediumShareOfSolved}%)
                       </span>
                     </span>
@@ -185,15 +177,14 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                   </div>
                 </div>
 
-                {/* Hard */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-mono mb-1.5">
                     <span className="font-semibold text-violet-600 dark:text-violet-400">
                       Hard
                     </span>
-                    <span className="tabular-nums text-slate-700 dark:text-slate-200 font-semibold">
+                    <span className="tabular-nums text-[#111318] dark:text-slate-200 font-semibold">
                       {data.hardSolved}{" "}
-                      <span className="text-slate-400 dark:text-slate-500 font-normal">
+                      <span className="text-[#525767] dark:text-[#949bb0] font-normal">
                         / {data.totalHard} ({hardShareOfSolved}%)
                       </span>
                     </span>
@@ -211,9 +202,9 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
 
           {/* Language Breakdown */}
           <div className="pt-5 border-t border-slate-200/80 dark:border-slate-800/80">
-            <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">
-              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-semibold">
-                <Code className="w-3.5 h-3.5 text-blue-500" />
+            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-3">
+              <span className="inline-flex items-center gap-1.5 text-[#111318] dark:text-slate-300 font-semibold">
+                <Code className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
                 <span>Problems Solved by Language</span>
               </span>
               <span className="tabular-nums">{data.languages.length} Languages</span>
@@ -230,7 +221,7 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                       <span className="font-semibold text-slate-900 dark:text-white">
                         {lang.languageName}
                       </span>
-                      <span className="tabular-nums text-slate-600 dark:text-slate-400">
+                      <span className="tabular-nums text-[#525767] dark:text-[#949bb0]">
                         {lang.problemsSolved} solved
                       </span>
                     </div>
@@ -250,13 +241,13 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
         {/* Right Card (6 cols): Submission Activity Chart & Recent Accepted Solutions */}
         <article
           data-gsap-reveal
-          className="lg:col-span-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-6 sm:p-8 flex flex-col justify-between"
+          className="lg:col-span-6 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8 flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
-              <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
-                <Activity className="w-3.5 h-3.5" />
-                <span>02 · Submission Activity & Cadence</span>
+            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+              <span className="inline-flex items-center gap-1.5 mono-kicker text-amber-600 dark:text-amber-400">
+                <Activity className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>02 / Submission Activity & Cadence</span>
               </span>
               <span className="tabular-nums">
                 {data.totalSubmissions} Submissions · {data.activeDays} Active Days
@@ -266,10 +257,10 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
             {/* Monthly Submission Activity Bar Chart */}
             {monthlyActivity.length > 0 && (
               <div className="mb-7">
-                <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">
+                <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-3">
                   Monthly Submission Distribution (Verified Calendar)
                 </div>
-                <div className="grid grid-cols-6 gap-3 items-end h-32 pt-4 px-3 pb-2 rounded-xl bg-slate-50 dark:bg-[#080C16] border border-slate-200/70 dark:border-slate-800/70">
+                <div className="grid grid-cols-6 gap-2.5 sm:gap-3 items-end h-32 pt-4 px-3 pb-2 rounded-lg bg-[#f6f5f1]/70 dark:bg-[#0a0b10] border border-slate-200/70 dark:border-slate-800/70">
                   {monthlyActivity.map((item) => {
                     const heightPct = Math.max(
                       Math.round((item.count / maxMonthlyCount) * 100),
@@ -283,14 +274,14 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                         <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                           {item.count}
                         </span>
-                        <div className="w-full max-w-[34px] bg-slate-200/70 dark:bg-slate-800/60 rounded-t-md h-full flex items-end overflow-hidden">
+                        <div className="w-full max-w-[34px] bg-slate-200/70 dark:bg-slate-800/60 rounded-t-sm h-full flex items-end overflow-hidden">
                           <div
-                            className="w-full rounded-t-md bg-linear-to-t from-blue-600 via-blue-500 to-amber-400 transition-all duration-500"
+                            className="w-full rounded-t-sm bg-linear-to-t from-blue-600 via-blue-500 to-amber-400 transition-all duration-500"
                             style={{ height: `${heightPct}%` }}
                             title={`${item.label}: ${item.count} submissions across ${item.days} active days`}
                           />
                         </div>
-                        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        <span className="text-[10px] font-mono text-[#525767] dark:text-[#949bb0] whitespace-nowrap">
                           {item.label}
                         </span>
                       </div>
@@ -303,18 +294,18 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
 
           {/* Recent Accepted Submissions Feed */}
           <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
-            <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">
-              <span className="text-slate-700 dark:text-slate-300 font-semibold">
+            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-3">
+              <span className="text-[#111318] dark:text-slate-300 font-semibold">
                 Recent Accepted Solutions (AC)
               </span>
               <a
                 href={data.profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                className="min-h-[36px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
               >
                 <span>View All on LeetCode</span>
-                <ArrowUpRight className="w-3 h-3" />
+                <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
               </a>
             </div>
 
@@ -322,23 +313,23 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
               {data.recentSubmissions.slice(0, 5).map((sub, idx) => (
                 <div
                   key={sub.id}
-                  className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
+                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span className="font-mono text-slate-400 tabular-nums">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+                    <span className="font-mono text-[#525767] dark:text-[#949bb0] tabular-nums">
                       0{idx + 1}
                     </span>
                     <a
                       href={`https://leetcode.com/problems/${sub.titleSlug}/`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 truncate transition-colors"
+                      className="min-h-[36px] inline-flex items-center font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 truncate transition-colors"
                     >
                       {sub.title}
                     </a>
                   </div>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#525767] dark:text-[#949bb0] shrink-0" aria-hidden="true" />
                 </div>
               ))}
             </div>
@@ -349,16 +340,16 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
       {/* Row 2: Verified Algorithmic Topic Breakdown from LeetCode Tag Counts */}
       <article
         data-gsap-reveal
-        className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-6 sm:p-8"
+        className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
           <div className="flex items-center gap-2 text-xs font-mono">
-            <Layers className="w-4 h-4 text-violet-500" />
-            <span className="text-violet-600 dark:text-violet-400 font-semibold">
-              03 · Verified DSA Topic Mastery (@{data.username})
+            <Layers className="w-4 h-4 text-violet-500" aria-hidden="true" />
+            <span className="mono-kicker text-violet-600 dark:text-violet-400">
+              03 / Verified DSA Topic Mastery (@{data.username})
             </span>
           </div>
-          <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+          <span className="text-xs font-mono text-[#525767] dark:text-[#949bb0] tabular-nums">
             {data.topTopics.length} Active Algorithmic Domains
           </span>
         </div>
@@ -367,13 +358,13 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
           {data.topTopics.slice(0, 12).map((topic, index) => (
             <div
               key={topic.tagName}
-              className="p-3.5 rounded-xl border border-slate-200/70 dark:border-slate-800/70 bg-slate-50/60 dark:bg-[#080C15] flex items-center justify-between gap-3"
+              className="p-3.5 rounded-lg border border-slate-200/70 dark:border-slate-800/70 bg-[#f6f5f1]/60 dark:bg-[#0a0b10]/70 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                <div className="text-[10px] font-mono text-[#525767] dark:text-[#949bb0]">
                   {String(index + 1).padStart(2, "0")} · {topic.tier}
                 </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
+                <div className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white truncate mt-0.5">
                   {topic.tagName}
                 </div>
               </div>
@@ -381,7 +372,7 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                 <span className="font-mono text-sm font-bold text-blue-600 dark:text-blue-400 tabular-nums">
                   {topic.problemsSolved}
                 </span>
-                <span className="block text-[10px] font-mono text-slate-400">
+                <span className="block text-[10px] font-mono text-[#525767] dark:text-[#949bb0]">
                   solved
                 </span>
               </div>

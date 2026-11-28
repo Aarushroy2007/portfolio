@@ -52,12 +52,10 @@ export const GitHubArchive: React.FC = () => {
     }
   }, [loading, repositories.length, visibleCount]);
 
-  // Reset pagination count when search or filters change
   useEffect(() => {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
   }, [searchQuery, selectedLanguage, selectedProfile, sortBy]);
 
-  // Extract distinct programming languages from actual fetched repositories
   const availableLanguages = useMemo(() => {
     const langSet = new Set<string>();
     for (const repo of repositories) {
@@ -68,7 +66,6 @@ export const GitHubArchive: React.FC = () => {
     return Array.from(langSet).sort((a, b) => a.localeCompare(b));
   }, [repositories]);
 
-  // Extract distinct source profiles
   const availableProfiles = useMemo(() => {
     const profileSet = new Set<string>(["Aarushroy2007", "Rikverse"]);
     for (const repo of repositories) {
@@ -79,12 +76,10 @@ export const GitHubArchive: React.FC = () => {
     return Array.from(profileSet);
   }, [repositories]);
 
-  // Filter and sort repositories
   const filteredAndSortedRepos = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     const filtered = repositories.filter((repo) => {
-      // Source profile filter
       if (
         selectedProfile !== "all" &&
         repo.sourceProfile.toLowerCase() !== selectedProfile.toLowerCase() &&
@@ -93,14 +88,12 @@ export const GitHubArchive: React.FC = () => {
         return false;
       }
 
-      // Language filter
       if (selectedLanguage !== "all") {
         if (!repo.language || repo.language.toLowerCase() !== selectedLanguage.toLowerCase()) {
           return false;
         }
       }
 
-      // Search by repository name, full_name, description, or topics
       if (query) {
         const nameMatch = repo.name.toLowerCase().includes(query);
         const fullNameMatch = repo.full_name.toLowerCase().includes(query);
@@ -156,20 +149,23 @@ export const GitHubArchive: React.FC = () => {
     <section
       id="github-archive"
       ref={sectionRef}
-      className="py-24 sm:py-28 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100/50 dark:bg-[#080C17]"
+      aria-labelledby="github-archive-heading"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80 bg-[#eeece6]/50 dark:bg-[#0d0f17]"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="container-1200">
         <SectionHeading
           index="05"
-          kicker="Live Multi-Profile GitHub Integration"
+          kicker="GitHub Archive"
           title="Explore My GitHub & Repository Archive"
           description="Automatically retrieved and combined from public GitHub REST APIs across @Aarushroy2007 and @Rikverse. Deduplicated by full_name with original owner attribution preserved."
+          align="offset"
+          headingId="github-archive-heading"
         />
 
         {/* Session Status & Refresh Bar */}
         <div
           data-gsap-reveal
-          className="flex flex-wrap items-center justify-between gap-4 pb-8 mb-10 border-b border-slate-200/80 dark:border-slate-800/80 text-xs font-mono text-slate-500 dark:text-slate-400"
+          className="flex flex-wrap items-center justify-between gap-4 pb-8 mb-10 border-b border-slate-200/80 dark:border-slate-800/80 text-xs font-mono text-[#525767] dark:text-[#949bb0]"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span>Connected Profiles: @Aarushroy2007 · @Rikverse</span>
@@ -199,9 +195,10 @@ export const GitHubArchive: React.FC = () => {
               type="button"
               onClick={() => refreshGitHubData()}
               disabled={loading || refreshing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-blue-500 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12141c] text-[#111318] dark:text-[#f3f4f8] hover:border-blue-500 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RefreshCw
+                aria-hidden="true"
                 className={`w-3.5 h-3.5 text-blue-500 ${
                   loading || refreshing ? "animate-spin" : ""
                 }`}
@@ -214,14 +211,14 @@ export const GitHubArchive: React.FC = () => {
         {/* 1. Dual GitHub Profile Overview Cards */}
         <div className="mb-14">
           <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-mono font-semibold text-slate-700 dark:text-slate-300">
-              01 · Connected GitHub Accounts
+            <h3 className="mono-kicker text-[#111318] dark:text-slate-300">
+              01 / Connected GitHub Accounts
             </h3>
             {selectedProfile !== "all" && (
               <button
                 type="button"
                 onClick={() => setSelectedProfile("all")}
-                className="text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
               >
                 Show Both Accounts
               </button>
@@ -233,11 +230,11 @@ export const GitHubArchive: React.FC = () => {
               {[0, 1].map((skeletonIdx) => (
                 <div
                   key={skeletonIdx}
-                  className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#0B0F1A] p-7 h-56 animate-pulse flex flex-col justify-between"
+                  className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#12141c] p-7 h-56 animate-pulse flex flex-col justify-between"
                 >
                   <div className="h-4 w-36 bg-slate-200 dark:bg-slate-800 rounded" />
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                    <div className="w-14 h-14 rounded-lg bg-slate-200 dark:bg-slate-800" />
                     <div className="space-y-2 flex-1">
                       <div className="h-5 w-40 bg-slate-200 dark:bg-slate-800 rounded" />
                       <div className="h-3 w-28 bg-slate-200 dark:bg-slate-800 rounded" />
@@ -265,10 +262,10 @@ export const GitHubArchive: React.FC = () => {
 
         {/* Partial or Full Error Notice */}
         {(error || partialErrors.length > 0) && (
-          <div className="mb-10 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mb-10 rounded-xl border border-amber-500/40 bg-amber-500/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-              <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1">
+              <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="text-xs sm:text-sm text-[#111318] dark:text-slate-300 space-y-1">
                 <div className="font-semibold text-slate-950 dark:text-white">
                   GitHub API Notice
                 </div>
@@ -283,7 +280,7 @@ export const GitHubArchive: React.FC = () => {
             <button
               type="button"
               onClick={() => refreshGitHubData()}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer shrink-0"
+              className="min-h-[44px] px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer shrink-0"
             >
               Retry Request
             </button>
@@ -295,23 +292,26 @@ export const GitHubArchive: React.FC = () => {
           <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
             {/* Search by Repository Name, Description, or Topic */}
             <div className="relative flex-1 max-w-xl">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search
+                aria-hidden="true"
+                className="w-4 h-4 text-[#525767] dark:text-[#949bb0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search repositories by name, description, or topic..."
                 aria-label="Search repositories by name, description, or topic"
-                className="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#0B0F1A] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-2 focus:outline-blue-500"
+                className="min-h-[44px] w-full pl-10 pr-10 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#12141c] text-slate-900 dark:text-white placeholder:text-[#525767] dark:placeholder:text-[#949bb0]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search query"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  className="w-9 h-9 inline-flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 text-[#525767] dark:text-[#949bb0] hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -322,15 +322,15 @@ export const GitHubArchive: React.FC = () => {
               <div
                 role="group"
                 aria-label="Filter by source GitHub profile"
-                className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800"
+                className="flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
               >
                 <button
                   type="button"
                   onClick={() => setSelectedProfile("all")}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedProfile === "all"
                       ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                      : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                   }`}
                 >
                   All Profiles ({repositories.length})
@@ -347,10 +347,10 @@ export const GitHubArchive: React.FC = () => {
                       key={prof}
                       type="button"
                       onClick={() => setSelectedProfile(prof)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         isActive
                           ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                          : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                       }`}
                     >
                       @{prof} ({count})
@@ -361,12 +361,12 @@ export const GitHubArchive: React.FC = () => {
 
               {/* Sort Dropdown */}
               <div className="flex items-center gap-2">
-                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <ArrowUpDown className="w-3.5 h-3.5 text-[#525767] dark:text-[#949bb0] shrink-0" aria-hidden="true" />
                 <select
                   aria-label="Sort repositories"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="px-3 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#0B0F1A] text-slate-800 dark:text-slate-200 focus:outline-2 focus:outline-blue-500 cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#12141c] text-[#111318] dark:text-slate-200 cursor-pointer"
                 >
                   <option value="updated">Sort: Recently Updated</option>
                   <option value="stars">Sort: Most Stars</option>
@@ -380,16 +380,16 @@ export const GitHubArchive: React.FC = () => {
           {/* Programming Language Filter Bar */}
           {availableLanguages.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pt-2">
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 mr-2">
+              <span className="mono-kicker text-[#525767] dark:text-[#949bb0] mr-2">
                 Language:
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedLanguage("all")}
-                className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedLanguage === "all"
                     ? "bg-blue-600 text-white"
-                    : "bg-white dark:bg-[#0B0F1A] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                    : "bg-white dark:bg-[#12141c] border border-slate-200 dark:border-slate-800 text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                 }`}
               >
                 All Languages
@@ -401,10 +401,10 @@ export const GitHubArchive: React.FC = () => {
                     key={lang}
                     type="button"
                     onClick={() => setSelectedLanguage(lang)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? "bg-blue-600 text-white"
-                        : "bg-white dark:bg-[#0B0F1A] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                        : "bg-white dark:bg-[#12141c] border border-slate-200 dark:border-slate-800 text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                     }`}
                   >
                     {lang}
@@ -416,7 +416,7 @@ export const GitHubArchive: React.FC = () => {
         </div>
 
         {/* Active Filter Summary */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-6 text-xs font-mono text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6 text-xs font-mono text-[#525767] dark:text-[#949bb0]">
           <span>
             Showing{" "}
             <strong className="text-slate-900 dark:text-white tabular-nums">
@@ -433,7 +433,7 @@ export const GitHubArchive: React.FC = () => {
             <button
               type="button"
               onClick={clearAllFilters}
-              className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              className="min-h-[44px] px-2 text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
               Reset All Filters
             </button>
@@ -446,7 +446,7 @@ export const GitHubArchive: React.FC = () => {
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#0B0F1A] p-7 h-64 animate-pulse flex flex-col justify-between"
+                className="rounded-lg border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#12141c] p-7 h-64 animate-pulse flex flex-col justify-between"
               >
                 <div className="h-3.5 w-32 bg-slate-200 dark:bg-slate-800 rounded" />
                 <div className="space-y-2">
@@ -459,12 +459,12 @@ export const GitHubArchive: React.FC = () => {
             ))}
           </div>
         ) : filteredAndSortedRepos.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-12 text-center max-w-xl mx-auto my-6">
-            <FolderGit2 className="w-10 h-10 text-blue-500 mx-auto mb-3 opacity-80" />
-            <h3 className="text-lg font-bold text-slate-950 dark:text-white mb-1">
+          <div className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-12 text-center max-w-xl mx-auto my-6">
+            <FolderGit2 className="w-10 h-10 text-blue-500 mx-auto mb-3 opacity-80" aria-hidden="true" />
+            <h3 className="text-lg font-bold font-display text-slate-950 dark:text-white mb-1">
               No Matching Repositories Found
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-5">
+            <p className="text-sm text-[#525767] dark:text-[#949bb0] mb-5">
               {repositories.length === 0
                 ? "No public repositories were returned from GitHub. Check your network connection or API rate limit."
                 : "No public repositories match your current search query or language/profile filters."}
@@ -473,7 +473,7 @@ export const GitHubArchive: React.FC = () => {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
               >
                 Clear Active Filters
               </button>
@@ -499,20 +499,20 @@ export const GitHubArchive: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
                 >
                   <span>
                     Load Next{" "}
                     {Math.min(LOAD_MORE_STEP, filteredAndSortedRepos.length - visibleCount)}{" "}
                     Repositories
                   </span>
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setVisibleCount(filteredAndSortedRepos.length)}
-                  className="px-5 py-3 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B0F1A] text-slate-700 dark:text-slate-300 hover:border-blue-500 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 py-3 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12141c] text-[#111318] dark:text-slate-300 hover:border-blue-500 transition-colors cursor-pointer"
                 >
                   Show All ({filteredAndSortedRepos.length})
                 </button>

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 
 interface NavbarProps {
@@ -15,22 +16,24 @@ const PRIMARY_NAV_ITEMS = [
 ];
 
 const MOBILE_NAV_ITEMS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "education", label: "Education Journey" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Featured Projects" },
-  { id: "github-archive", label: "Explore My GitHub" },
-  { id: "coding-journey", label: "Coding Journey" },
-  { id: "timeline", label: "Timeline" },
-  { id: "achievements", label: "Achievements" },
-  { id: "contact", label: "Contact" },
+  { id: "home", label: "00 / Home" },
+  { id: "about", label: "01 / About" },
+  { id: "education", label: "02 / Education Journey" },
+  { id: "skills", label: "03 / Technical Skills" },
+  { id: "projects", label: "04 / Featured Projects" },
+  { id: "github-archive", label: "05 / GitHub Archive" },
+  { id: "coding-journey", label: "06 / Coding & LeetCode" },
+  { id: "timeline", label: "07 / Timeline" },
+  { id: "achievements", label: "08 / Achievements" },
+  { id: "contact", label: "09 / Contact" },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
   const { personal } = usePortfolioData();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -40,6 +43,39 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Keyboard Escape and Focus Trap inside mobile menu
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        toggleBtnRef.current?.focus();
+        return;
+      }
+
+      if (e.key === "Tab" && drawerRef.current) {
+        const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -54,16 +90,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
         scrolled
-          ? "bg-white/90 dark:bg-[#060911]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 py-3.5"
-          : "bg-transparent py-5"
+          ? "bg-[#f6f5f1]/92 dark:bg-[#0a0b10]/92 backdrop-blur-md border-b border-slate-300/80 dark:border-white/10 py-2.5"
+          : "bg-transparent py-4"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between gap-8">
+      <div className="container-1200 flex items-center justify-between gap-8">
         {/* Zone 1: Single text element wordmark */}
         <a
           href="#home"
           onClick={(e) => scrollToSection(e, "home")}
-          className="text-lg font-bold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0 font-display focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+          className="min-h-[44px] inline-flex items-center text-lg font-bold tracking-tight text-[#12141c] dark:text-[#e8eaf0] whitespace-nowrap shrink-0 font-display"
         >
           {personal.monogram} · {personal.name}
         </a>
@@ -83,15 +119,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => scrollToSection(e, item.id)}
-                className={`relative py-1 transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                className={`relative min-h-[44px] inline-flex items-center py-1 transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   isActive
-                    ? "text-blue-600 dark:text-blue-400"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                    ? "text-[#2557d6] dark:text-[#4f7cff]"
+                    : "text-[#525767] dark:text-[#949bb0] hover:text-[#12141c] dark:hover:text-white"
                 }`}
               >
                 {item.label}
                 <span
-                  className={`absolute bottom-0 left-0 right-0 h-[1.5px] bg-blue-600 dark:bg-blue-400 transition-transform duration-200 origin-left ${
+                  className={`absolute bottom-1.5 left-0 right-0 h-[1.5px] bg-[#2557d6] dark:bg-[#4f7cff] transition-transform duration-200 origin-left ${
                     isActive ? "scale-x-100" : "scale-x-0"
                   }`}
                 />
@@ -105,47 +141,59 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           <a
             href="#contact"
             onClick={(e) => scrollToSection(e, "contact")}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-[#2557d6] dark:bg-[#4f7cff] hover:opacity-95 rounded-md transition-opacity duration-150 whitespace-nowrap shrink-0"
           >
             Get in Touch
           </a>
 
           <button
+            ref={toggleBtnRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation-drawer"
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-slate-300/80 dark:border-white/10 text-[#12141c] dark:text-[#e8eaf0] hover:bg-slate-200/60 dark:hover:bg-[#1a1d28] transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Responsive Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-white dark:bg-[#090d18] border-b border-slate-200 dark:border-slate-800 px-6 py-5 shadow-xl">
-          <nav aria-label="Mobile Navigation" className="flex flex-col space-y-3">
-            {MOBILE_NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => scrollToSection(e, item.id)}
-                  className={`py-2 text-base font-medium border-b border-slate-100 dark:border-slate-800/60 transition-colors ${
-                    isActive
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-        </div>
-      )}
+      {/* Responsive Mobile Navigation Drawer with Framer Motion, Esc to close & Focus Trap */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-navigation-drawer"
+            ref={drawerRef}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="md:hidden bg-[#ffffff] dark:bg-[#12141c] border-b border-slate-300/80 dark:border-white/10 px-6 py-5 shadow-xl"
+          >
+            <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
+              {MOBILE_NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => scrollToSection(e, item.id)}
+                    className={`min-h-[44px] flex items-center py-2 text-sm font-mono border-b border-slate-200/70 dark:border-white/5 transition-colors ${
+                      isActive
+                        ? "text-[#2557d6] dark:text-[#4f7cff] font-semibold"
+                        : "text-[#12141c] dark:text-[#e8eaf0]"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

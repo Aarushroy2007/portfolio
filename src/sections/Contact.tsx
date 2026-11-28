@@ -41,14 +41,17 @@ export const Contact: React.FC = () => {
     <section
       id="contact"
       ref={sectionRef}
-      className="py-24 sm:py-28 border-b border-slate-200/80 dark:border-slate-800/80"
+      aria-labelledby="contact-heading"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80 bg-[#eeece6]/50 dark:bg-[#0d0f17]"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="container-1200">
         <SectionHeading
           index="09"
-          kicker="Initiate Dialogue"
+          kicker="Contact"
           title="Let's Collaborate on Engineering & Digital Products"
           description="Open to software development internships, collaborative engineering projects, hackathon teams, and discussions on web architecture or AI workflows."
+          align="left"
+          headingId="contact-heading"
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
@@ -59,13 +62,13 @@ export const Contact: React.FC = () => {
           >
             <div className="space-y-6">
               <div>
-                <div className="text-xs font-mono text-blue-600 dark:text-blue-400 mb-2">
+                <div className="mono-kicker text-blue-600 dark:text-blue-400 mb-2">
                   Direct Electronic Mail
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <a
                     href={`mailto:${personal.email}`}
-                    className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors break-all"
+                    className="min-h-[44px] inline-flex items-center text-lg sm:text-xl font-bold font-display text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors break-all"
                   >
                     {personal.email}
                   </a>
@@ -73,16 +76,16 @@ export const Contact: React.FC = () => {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email address"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition-colors cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#12141c] text-[#111318] dark:text-slate-300 hover:border-blue-500 transition-colors cursor-pointer"
                   >
                     {copiedEmail ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Copy</span>
                       </>
                     )}
@@ -91,7 +94,7 @@ export const Contact: React.FC = () => {
               </div>
 
               <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 space-y-4">
-                <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                <div className="mono-kicker text-[#525767] dark:text-[#949bb0]">
                   Developer Profiles
                 </div>
 
@@ -100,67 +103,67 @@ export const Contact: React.FC = () => {
                     href="https://github.com/Aarushroy2007"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-4 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] hover:border-blue-500/60 transition-colors group"
+                    className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
                   >
                     <div className="flex items-center gap-3">
-                      <Github className="w-5 h-5 text-slate-700 dark:text-slate-300" />
+                      <Github className="w-5 h-5 text-[#111318] dark:text-slate-300" aria-hidden="true" />
                       <div>
-                        <div className="text-sm font-bold text-slate-950 dark:text-white">
+                        <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
                           GitHub · @Aarushroy2007
                         </div>
-                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
                           Primary GitHub profile & repositories
                         </div>
                       </div>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                    <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
                   </a>
 
                   <a
                     href="https://github.com/Rikverse"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-4 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] hover:border-blue-500/60 transition-colors group"
+                    className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
                   >
                     <div className="flex items-center gap-3">
-                      <Github className="w-5 h-5 text-slate-700 dark:text-slate-300" />
+                      <Github className="w-5 h-5 text-[#111318] dark:text-slate-300" aria-hidden="true" />
                       <div>
-                        <div className="text-sm font-bold text-slate-950 dark:text-white">
+                        <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
                           GitHub · @Rikverse
                         </div>
-                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
                           Secondary GitHub profile & repositories
                         </div>
                       </div>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                    <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
                   </a>
 
                   <a
                     href={personal.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-4 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] hover:border-blue-500/60 transition-colors group"
+                    className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
                   >
                     <div className="flex items-center gap-3">
-                      <Linkedin className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                      <Linkedin className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                       <div>
-                        <div className="text-sm font-bold text-slate-950 dark:text-white">
+                        <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
                           LinkedIn
                         </div>
-                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
                           Academic & professional network
                         </div>
                       </div>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                    <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
                   </a>
                 </div>
               </div>
             </div>
 
-            <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400 space-y-1">
-              <div className="font-semibold text-slate-800 dark:text-slate-200">
+            <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-[#525767] dark:text-[#949bb0] space-y-1">
+              <div className="font-semibold text-slate-900 dark:text-slate-200">
                 {personal.name} · {personal.degree}
               </div>
               <div>
@@ -173,13 +176,13 @@ export const Contact: React.FC = () => {
           <div data-gsap-reveal className="lg:col-span-7">
             <form
               onSubmit={handleComposeEmail}
-              className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-6 sm:p-8 space-y-5"
+              className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8 space-y-5"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
-                <h3 className="text-lg font-bold text-slate-950 dark:text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
+                <h3 className="text-lg font-bold font-display text-slate-950 dark:text-white">
                   Send a Direct Message
                 </h3>
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
                   Opens Mail Client or Direct Copy
                 </span>
               </div>
@@ -188,7 +191,7 @@ export const Contact: React.FC = () => {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                    className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
                   >
                     Your Name
                   </label>
@@ -199,13 +202,13 @@ export const Contact: React.FC = () => {
                     placeholder="e.g. Jane Doe"
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 text-slate-900 dark:text-white focus:outline-2 focus:outline-blue-500"
+                    className="min-h-[44px] w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                    className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
                   >
                     Your Email
                   </label>
@@ -216,7 +219,7 @@ export const Contact: React.FC = () => {
                     placeholder="jane@example.com"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 text-slate-900 dark:text-white focus:outline-2 focus:outline-blue-500"
+                    className="min-h-[44px] w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
@@ -224,7 +227,7 @@ export const Contact: React.FC = () => {
               <div>
                 <label
                   htmlFor="contact-subject"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                  className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
                 >
                   Topic
                 </label>
@@ -234,14 +237,14 @@ export const Contact: React.FC = () => {
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 text-slate-900 dark:text-white focus:outline-2 focus:outline-blue-500"
+                  className="min-h-[44px] w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5"
+                  className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
                 >
                   Message
                 </label>
@@ -252,30 +255,30 @@ export const Contact: React.FC = () => {
                   placeholder="Share details about a project, opportunity, or collaboration..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 text-slate-900 dark:text-white focus:outline-2 focus:outline-blue-500"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
                 />
               </div>
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-4 h-4" aria-hidden="true" />
                   <span>Compose & Send Email</span>
                 </button>
 
                 <a
                   href={`mailto:${personal.email}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-[#525767] dark:text-[#949bb0] hover:text-blue-600 dark:hover:text-blue-400"
                 >
-                  <Mail className="w-3.5 h-3.5" />
+                  <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Or launch default email app</span>
                 </a>
               </div>
 
               {submittedNotice && (
-                <p className="text-xs font-mono text-emerald-600 dark:text-emerald-400 pt-2">
+                <p role="status" className="text-xs font-mono text-emerald-600 dark:text-emerald-400 pt-2">
                   Opening your email client addressed to {personal.email}...
                 </p>
               )}

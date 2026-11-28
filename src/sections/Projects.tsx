@@ -6,6 +6,8 @@ import {
   RotateCcw,
   FolderGit2,
   CheckCircle2,
+  Columns3,
+  LayoutGrid,
 } from "lucide-react";
 import { useGitHubData } from "../hooks/useGitHubData";
 import { GitHubRepository, ProjectCategoryType } from "../types/github";
@@ -14,6 +16,7 @@ import { SectionHeading } from "../components/SectionHeading";
 import { FeaturedGitHubProjectCard } from "../components/FeaturedGitHubProjectCard";
 import { FeaturedProjectDetailModal } from "../components/FeaturedProjectDetailModal";
 import { animateSectionReveal, refreshScrollTriggers } from "../animations/scrollAnimations";
+import { gsap, ScrollTrigger, registerGsapPlugins, prefersReducedMotion } from "../animations/gsapConfig";
 
 type CategoryFilter = "ALL" | "LIVE" | "WORKING" | "IN DEVELOPMENT";
 
@@ -38,22 +41,19 @@ export const Projects: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedTech, setSelectedTech] = useState<string>("all");
   const [selectedProfile, setSelectedProfile] = useState<string>("all");
+  const [layoutMode, setLayoutMode] = useState<"horizontal" | "grid">("horizontal");
   const [inspectedRepo, setInspectedRepo] = useState<GitHubRepository | null>(null);
 
   const sectionRef = useRef<HTMLElement>(null);
+  const pinWrapperRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return animateSectionReveal(sectionRef.current);
   }, []);
 
-  useEffect(() => {
-    if (!loading) {
-      refreshScrollTriggers();
-    }
-  }, [loading, categoryFilter, searchQuery, selectedTech, selectedProfile, featuredFullNames.length]);
-
   // Build Featured Projects collection by matching featuredFullNames against live fetched repositories
-  // (with fallback to verified metadata in CURATED_FEATURED_PROJECTS while loading)
   const featuredRepositories = useMemo(() => {
     const orderMap = new Map<string, number>();
     featuredFullNames.forEach((fullName, idx) => {
@@ -70,7 +70,6 @@ export const Projects: React.FC = () => {
         continue;
       }
 
-      // If GitHub API is still loading or rate-limited, construct from verified CURATED_FEATURED_PROJECTS metadata
       const curated = CURATED_FEATURED_PROJECTS.find(
         (c) => c.fullName.toLowerCase() === lower
       );
@@ -113,7 +112,6 @@ export const Projects: React.FC = () => {
       }
     }
 
-    // Prioritize LIVE PROJECTS first, then WORKING PROJECTS, then IN DEVELOPMENT, preserving curated order within each tier
     return matched.sort((a, b) => {
       const prioDiff = CATEGORY_PRIORITY[a.category] - CATEGORY_PRIORITY[b.category];
       if (prioDiff !== 0) return prioDiff;
@@ -150,7 +148,6 @@ export const Projects: React.FC = () => {
     const query = searchQuery.trim().toLowerCase();
 
     return featuredRepositories.filter((repo) => {
-      // Exclude archived from main showcase unless explicitly pinned
       if (categoryFilter === "ALL" && repo.category === "ARCHIVED") {
         return false;
       }
@@ -190,6 +187,67 @@ export const Projects: React.FC = () => {
     });
   }, [featuredRepositories, categoryFilter, selectedProfile, selectedTech, searchQuery]);
 
+  // Signature Moment #2: Desktop-Only Pinned Horizontal Scroll Project Gallery
+  const useHorizontalGallery =
+    layoutMode === "horizontal" && filteredFeaturedRepos.length >= 3;
+
+  useEffect(() => {
+    registerGsapPlugins();
+    if (!useHorizontalGallery || prefersReducedMotion()) return;
+
+    const pinWrapper = pinWrapperRef.current;
+    const track = trackRef.current;
+    if (!pinWrapper || !track) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const getScrollAmount = () => {
+        const trackWidth = track.scrollWidth;
+        const containerWidth = pinWrapper.clientWidth;
+        return Math.max(0, trackWidth - containerWidth);
+      };
+
+      const tween = gsap.to(track, {
+        x: () => -getScrollAmount(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: pinWrapper,
+          pin: true,
+          scrub: 0.5,
+          start: "top 110px",
+          end: () => `+=${Math.max(getScrollAmount(), 400)}`,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (progressBarRef.current) {
+              gsap.set(progressBarRef.current, { scaleX: self.progress });
+            }
+          },
+        },
+      });
+
+      return () => {
+        tween.kill();
+      };
+    });
+
+    if (typeof document !== "undefined" && "fonts" in document) {
+      document.fonts.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
+    }
+
+    return () => {
+      mm.revert();
+    };
+  }, [useHorizontalGallery, filteredFeaturedRepos.length, categoryFilter, selectedProfile, selectedTech, searchQuery]);
+
+  useEffect(() => {
+    if (!loading) {
+      refreshScrollTriggers();
+    }
+  }, [loading, categoryFilter, searchQuery, selectedTech, selectedProfile, featuredFullNames.length, layoutMode]);
+
   const clearFilters = () => {
     setCategoryFilter("ALL");
     setSearchQuery("");
@@ -207,24 +265,27 @@ export const Projects: React.FC = () => {
     <section
       id="projects"
       ref={sectionRef}
-      className="py-24 sm:py-28 border-b border-slate-200/80 dark:border-slate-800/80"
+      aria-labelledby="projects-heading"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="container-1200">
         <SectionHeading
           index="04"
-          kicker="Verified Deployments & Working Applications"
+          kicker="Projects"
           title="Featured Projects Showcase"
           description="Curated from @Aarushroy2007 and @Rikverse via src/data/featuredProjects.ts. Prioritizes verified LIVE deployments and functional WORKING builds while keeping experimental trials in the repository archive below."
+          align="split"
+          headingId="projects-heading"
         />
 
         {/* Verification & Curation Status Strip */}
         <div
           data-gsap-reveal
-          className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200/80 dark:border-slate-800/80 text-xs font-mono text-slate-500 dark:text-slate-400"
+          className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200/80 dark:border-slate-800/80 text-xs font-mono text-[#525767] dark:text-[#949bb0]"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{categoryCounts.LIVE} Verified Live Deployments</span>
             </span>
             <span aria-hidden="true">·</span>
@@ -236,23 +297,55 @@ export const Projects: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
+            {/* Desktop Layout Mode Switcher (Pinned Horizontal Reel vs Grid) */}
+            <div
+              role="group"
+              aria-label="Toggle desktop project gallery layout"
+              className="hidden lg:inline-flex items-center gap-1 p-1 rounded-lg bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
+            >
+              <button
+                type="button"
+                onClick={() => setLayoutMode("horizontal")}
+                className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  layoutMode === "horizontal"
+                    ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
+                    : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
+                }`}
+              >
+                <Columns3 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Pinned Reel</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLayoutMode("grid")}
+                className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  layoutMode === "grid"
+                    ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
+                    : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Bento Grid</span>
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={resetFeaturedRepos}
-              className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-[#525767] dark:text-[#949bb0] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               title="Reset Featured Projects selection to default curated list in src/data/featuredProjects.ts"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Reset Curated Selection</span>
             </button>
             <span aria-hidden="true">·</span>
             <a
               href="#github-archive"
               onClick={scrollToArchive}
-              className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+              className="min-h-[44px] inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold hover:underline"
             >
               <span>Explore Full Repository Archive ({repositories.length})</span>
-              <ArrowDownRight className="w-3.5 h-3.5" />
+              <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -264,7 +357,7 @@ export const Projects: React.FC = () => {
             <div
               role="group"
               aria-label="Filter featured projects by completion and deployment status"
-              className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-900/90 border border-slate-300/60 dark:border-slate-800"
+              className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
             >
               {[
                 { id: "ALL", label: `All Featured (${categoryCounts.ALL})` },
@@ -279,10 +372,10 @@ export const Projects: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setCategoryFilter(tab.id as CategoryFilter)}
-                  className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     categoryFilter === tab.id
                       ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                      : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                   }`}
                 >
                   {tab.label}
@@ -294,23 +387,26 @@ export const Projects: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {/* Search by project name */}
               <div className="relative min-w-[230px]">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#525767] dark:text-[#949bb0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search project name..."
                   aria-label="Search featured projects by name"
-                  className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#0B0F1A] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-2 focus:outline-blue-500"
+                  className="min-h-[44px] w-full pl-10 pr-10 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#12141c] text-slate-900 dark:text-white placeholder:text-[#525767] dark:placeholder:text-[#949bb0]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear project search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                    className="w-9 h-9 inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-[#525767] dark:text-[#949bb0] hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -319,7 +415,7 @@ export const Projects: React.FC = () => {
               <div
                 role="group"
                 aria-label="Filter featured projects by GitHub profile"
-                className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900/90 border border-slate-300/60 dark:border-slate-800"
+                className="flex items-center gap-1 p-1.5 rounded-xl bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
               >
                 {[
                   { id: "all", label: "Both Profiles" },
@@ -330,10 +426,10 @@ export const Projects: React.FC = () => {
                     key={prof.id}
                     type="button"
                     onClick={() => setSelectedProfile(prof.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       selectedProfile.toLowerCase() === prof.id.toLowerCase()
                         ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                        : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                     }`}
                   >
                     {prof.label}
@@ -346,16 +442,16 @@ export const Projects: React.FC = () => {
           {/* 3. Filter by Technology Bar */}
           {availableTechnologies.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1.5">
+              <span className="mono-kicker text-[#525767] dark:text-[#949bb0] mr-2">
                 Technology:
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedTech("all")}
-                className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedTech === "all"
                     ? "bg-blue-600 text-white"
-                    : "bg-white dark:bg-[#0B0F1A] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                    : "bg-white dark:bg-[#12141c] border border-slate-200 dark:border-slate-800 text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                 }`}
               >
                 All Technologies
@@ -367,10 +463,10 @@ export const Projects: React.FC = () => {
                     key={tech}
                     type="button"
                     onClick={() => setSelectedTech(tech)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? "bg-blue-600 text-white"
-                        : "bg-white dark:bg-[#0B0F1A] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                        : "bg-white dark:bg-[#12141c] border border-slate-200 dark:border-slate-800 text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                     }`}
                   >
                     {tech}
@@ -381,23 +477,54 @@ export const Projects: React.FC = () => {
           )}
         </div>
 
-        {/* Featured Projects Grid */}
+        {/* Featured Projects Showcase: Desktop Pinned Horizontal Reel OR Responsive Grid */}
         {filteredFeaturedRepos.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-12 text-center max-w-xl mx-auto my-6">
-            <FolderGit2 className="w-10 h-10 text-blue-500 mx-auto mb-3 opacity-80" />
-            <h3 className="text-lg font-bold text-slate-950 dark:text-white mb-1">
+          <div className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-12 text-center max-w-xl mx-auto my-6">
+            <FolderGit2 className="w-10 h-10 text-blue-500 mx-auto mb-3 opacity-80" aria-hidden="true" />
+            <h3 className="text-lg font-bold font-display text-slate-950 dark:text-white mb-1">
               No Matching Featured Projects
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-5">
+            <p className="text-sm text-[#525767] dark:text-[#949bb0] mb-5">
               No featured projects match your active category, technology, profile, or search filters.
             </p>
             <button
               type="button"
               onClick={clearFilters}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
             >
               Reset Project Filters
             </button>
+          </div>
+        ) : useHorizontalGallery ? (
+          <div ref={pinWrapperRef} className="relative overflow-hidden py-2">
+            {/* Desktop Horizontal Scroll Progress Indicator */}
+            <div className="hidden lg:flex items-center justify-between gap-4 mb-5 text-xs font-mono text-[#525767] dark:text-[#949bb0]">
+              <span>SCROLL TO TRAVERSE PINNED PROJECT GALLERY ({filteredFeaturedRepos.length} BUILDS)</span>
+              <div className="w-48 h-1 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div
+                  ref={progressBarRef}
+                  className="w-full h-full bg-linear-to-r from-blue-500 to-violet-500 origin-left scale-x-0"
+                />
+              </div>
+            </div>
+
+            {/* Track: Horizontal flex on Desktop (>=1024px), Vertical stack on Mobile/Tablet (<1024px) */}
+            <div
+              ref={trackRef}
+              className="flex flex-col lg:flex-row items-stretch gap-8 will-change-transform"
+            >
+              {filteredFeaturedRepos.map((repo, index) => (
+                <FeaturedGitHubProjectCard
+                  key={repo.full_name}
+                  repo={repo}
+                  index={index}
+                  horizontalCard={true}
+                  isPinned={isRepoFeatured(repo.full_name)}
+                  onTogglePin={toggleFeaturedRepo}
+                  onInspect={(r) => setInspectedRepo(r)}
+                />
+              ))}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -406,7 +533,13 @@ export const Projects: React.FC = () => {
                 key={repo.full_name}
                 repo={repo}
                 index={index}
-                featuredLayout={index === 0 && categoryFilter === "ALL" && !searchQuery && selectedTech === "all" && selectedProfile === "all"}
+                featuredLayout={
+                  index === 0 &&
+                  categoryFilter === "ALL" &&
+                  !searchQuery &&
+                  selectedTech === "all" &&
+                  selectedProfile === "all"
+                }
                 isPinned={isRepoFeatured(repo.full_name)}
                 onTogglePin={toggleFeaturedRepo}
                 onInspect={(r) => setInspectedRepo(r)}

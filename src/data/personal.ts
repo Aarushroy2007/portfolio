@@ -104,8 +104,8 @@ export const defaultPersonalData: PersonalData = {
       {
         id: "problems-solved",
         label: "Problems Solved",
-        value: "—",
-        context: "Across LeetCode and other coding practice platforms.",
+        value: "95",
+        context: "Across LeetCode (@Aarush2025) and coding practice platforms.",
         isPlaceholder: false,
       },
       {
@@ -118,16 +118,16 @@ export const defaultPersonalData: PersonalData = {
       {
         id: "topics-explored",
         label: "Topics Explored",
-        value: "10",
+        value: "29",
         context: "Arrays, Linked Lists, Trees, Graphs, Dynamic Programming and more.",
         isPlaceholder: false,
       },
       {
         id: "coding-milestones",
         label: "Achievements",
-        value: "—",
-        context: "Contest participation, rankings and coding milestones.",
-        isPlaceholder: false,
+        value: "[ADD: Contest Ranking / Milestone]",
+        context: "Earned LeetCode 50 Days Badge 2026 · 54 active days.",
+        isPlaceholder: true,
       },
     ],
     milestones: [

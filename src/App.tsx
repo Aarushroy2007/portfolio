@@ -40,7 +40,7 @@ function PortfolioLayout() {
       const saved = localStorage.getItem("aarush_roy_theme");
       if (saved === "light" || saved === "dark") return saved;
     } catch {
-      // Ignore
+      // Ignore storage access errors
     }
     return "dark";
   });
@@ -51,7 +51,7 @@ function PortfolioLayout() {
     registerGsapPlugins();
   }, []);
 
-  // Sync dark class on <html>
+  // Sync dark class on <html> and persist in localStorage
   useEffect(() => {
     const root = document.documentElement;
     if (theme === "dark") {
@@ -62,7 +62,7 @@ function PortfolioLayout() {
     try {
       localStorage.setItem("aarush_roy_theme", theme);
     } catch {
-      // Ignore
+      // Ignore storage access errors
     }
   }, [theme]);
 
@@ -90,9 +90,21 @@ function PortfolioLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#060911] dark:text-slate-100 transition-colors duration-300">
+    <div className="min-h-screen bg-[#f6f5f1] text-[#111318] dark:bg-[#0a0b10] dark:text-[#f3f4f8] transition-colors duration-300 overflow-x-hidden relative">
+      {/* Subtle Film-Grain Texture Overlay */}
+      <div aria-hidden="true" className="bg-film-grain fixed inset-0 z-10 pointer-events-none" />
+
+      {/* Skip-to-Content Link for Keyboard & Screen Reader Users */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-blue-600 focus:text-white focus:font-mono focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <Navbar activeSection={activeSection} />
-      <main>
+
+      <main id="main-content" tabIndex={-1} className="relative z-20 focus:outline-none">
         <Hero theme={theme} onToggleTheme={toggleTheme} />
         <About />
         <Education />
@@ -104,6 +116,7 @@ function PortfolioLayout() {
         <Achievements />
         <Contact />
       </main>
+
       <Footer />
       <ContentStudioModal />
     </div>

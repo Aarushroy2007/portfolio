@@ -30,13 +30,13 @@ function renderStatIcon(icon: CodingStatIconType, accent: "blue" | "violet") {
 
   switch (icon) {
     case "problem-solving":
-      return <Terminal className={`w-4 h-4 ${colorClass}`} />;
+      return <Terminal className={`w-4 h-4 ${colorClass}`} aria-hidden="true" />;
     case "programming":
-      return <Code2 className={`w-4 h-4 ${colorClass}`} />;
+      return <Code2 className={`w-4 h-4 ${colorClass}`} aria-hidden="true" />;
     case "dsa-knowledge":
-      return <Network className={`w-4 h-4 ${colorClass}`} />;
+      return <Network className={`w-4 h-4 ${colorClass}`} aria-hidden="true" />;
     case "coding-milestones":
-      return <Award className={`w-4 h-4 ${colorClass}`} />;
+      return <Award className={`w-4 h-4 ${colorClass}`} aria-hidden="true" />;
   }
 }
 
@@ -93,52 +93,63 @@ export const CodingJourney: React.FC = () => {
 
     if (prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
-      const revealItems = container.querySelectorAll("[data-gsap-reveal]");
-      if (revealItems.length > 0) {
-        gsap.fromTo(
-          revealItems,
-          { y: 24, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            stagger: 0.08,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: container,
-              start: "top 82%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      }
+    const mm = gsap.matchMedia();
 
-      const statCards = container.querySelectorAll("[data-stat-card]");
-      if (statCards.length > 0) {
-        gsap.fromTo(
-          statCards,
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.75,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: statCards[0],
-              start: "top 86%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      }
-    }, container);
+    mm.add(
+      {
+        isDesktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        isMobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const { isDesktop } = context.conditions as { isDesktop: boolean };
+        const translateY = isDesktop ? 20 : 12;
 
-    return () => ctx.revert();
+        const revealItems = container.querySelectorAll("[data-gsap-reveal]");
+        if (revealItems.length > 0) {
+          gsap.fromTo(
+            revealItems,
+            { y: translateY, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.07,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: container,
+                start: "top 84%",
+                toggleActions: "play none none none",
+              },
+            }
+          );
+        }
+
+        const statCards = container.querySelectorAll("[data-stat-card]");
+        if (statCards.length > 0) {
+          gsap.fromTo(
+            statCards,
+            { y: translateY, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.08,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: statCards[0],
+                start: "top 86%",
+                toggleActions: "play none none none",
+              },
+            }
+          );
+        }
+      },
+      container
+    );
+
+    return () => mm.revert();
   }, []);
 
-  // Sync top-level Problems Solved card dynamically with live LeetCode data unless manually customized
   const resolvedStatCards = codingStats.map((card) => {
     if (card.id === "problems-solved" && (card.value === "95" || card.value === "—")) {
       return {
@@ -154,14 +165,17 @@ export const CodingJourney: React.FC = () => {
     <section
       id="coding-journey"
       ref={sectionRef}
-      className="py-24 sm:py-28 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100/50 dark:bg-[#080C17]"
+      aria-labelledby="coding-journey-heading"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="container-1200">
         <SectionHeading
           index="06"
-          kicker="Algorithms & Problem Solving"
+          kicker="Coding Journey"
           title="Coding Journey & LeetCode Statistics"
           description="Integrated with my live LeetCode profile (@Aarush2025) and GitHub accounts (@Aarushroy2007 and @Rikverse), tracking algorithmic problem solving across Java, C, Python, and JavaScript."
+          align="split"
+          headingId="coding-journey-heading"
         />
 
         {/* Profile Links & Action Bar */}
@@ -174,42 +188,42 @@ export const CodingJourney: React.FC = () => {
               href={leetCodeData.profileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
-              <Code className="w-3.5 h-3.5" />
+              <Code className="w-3.5 h-3.5" aria-hidden="true" />
               <span>LeetCode · @{leetCodeData.username}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
 
             <a
               href="https://github.com/Aarushroy2007"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12141c] text-[#111318] dark:text-slate-200 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
-              <Github className="w-3.5 h-3.5" />
+              <Github className="w-3.5 h-3.5" aria-hidden="true" />
               <span>@Aarushroy2007</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
 
             <a
               href="https://github.com/Rikverse"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12141c] text-[#111318] dark:text-slate-200 hover:border-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
-              <Github className="w-3.5 h-3.5" />
+              <Github className="w-3.5 h-3.5" aria-hidden="true" />
               <span>@Rikverse</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
 
           <button
             type="button"
             onClick={() => setIsStudioOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Update Coding Metrics</span>
           </button>
         </div>
@@ -224,15 +238,11 @@ export const CodingJourney: React.FC = () => {
               <article
                 key={card.id}
                 data-stat-card
-                className={`group relative h-full min-h-[248px] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-6 sm:p-7 flex flex-col justify-between overflow-hidden transition-all duration-200 hover:-translate-y-1 ${
-                  isBlue
-                    ? "hover:border-blue-500/60 dark:hover:border-blue-500/60"
-                    : "hover:border-violet-500/60 dark:hover:border-violet-500/60"
-                }`}
+                className="group relative h-full min-h-[248px] rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-7 flex flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1"
               >
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -top-16 -right-16 w-36 h-36 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                  className={`hidden lg:block pointer-events-none absolute -top-16 -right-16 w-36 h-36 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                     isBlue
                       ? "bg-blue-500/15 dark:bg-blue-500/20"
                       : "bg-violet-500/15 dark:bg-violet-500/20"
@@ -243,21 +253,21 @@ export const CodingJourney: React.FC = () => {
                 <div className="relative flex items-center justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-slate-800/70">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`font-mono text-xs font-semibold tabular-nums ${
+                      className={`mono-kicker tabular-nums ${
                         isBlue
                           ? "text-blue-600 dark:text-blue-400"
                           : "text-violet-600 dark:text-violet-400"
                       }`}
                     >
-                      {card.index}.
+                      {card.index} /
                     </span>
-                    <span className="font-mono text-xs font-medium tracking-wide text-slate-500 dark:text-slate-400 truncate">
+                    <span className="mono-kicker text-[#525767] dark:text-[#949bb0] truncate">
                       {card.label}
                     </span>
                   </div>
 
                   <div
-                    className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                    className={`w-8 h-8 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-200 ${
                       isBlue
                         ? "border-blue-500/20 bg-blue-500/5 dark:bg-blue-500/10 group-hover:border-blue-500/50"
                         : "border-violet-500/20 bg-violet-500/5 dark:bg-violet-500/10 group-hover:border-violet-500/50"
@@ -269,16 +279,16 @@ export const CodingJourney: React.FC = () => {
 
                 {/* Middle: Prominent Value + Title */}
                 <div className="relative my-6">
-                  <div className="font-display font-extrabold text-3xl sm:text-4xl leading-none tracking-tight text-slate-950 dark:text-white tabular-nums mb-2.5">
+                  <div className="font-display font-bold text-3xl sm:text-4xl leading-none tracking-tight text-slate-950 dark:text-white tabular-nums mb-2.5">
                     {displayValue}
                   </div>
-                  <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  <h3 className="text-base font-bold font-display tracking-tight text-slate-900 dark:text-slate-100">
                     {card.title}
                   </h3>
                 </div>
 
                 {/* Bottom Description */}
-                <p className="relative text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed pt-3 border-t border-slate-100 dark:border-slate-800/60">
+                <p className="relative text-xs sm:text-[13px] text-[#525767] dark:text-[#949bb0] leading-relaxed pt-3 border-t border-slate-100 dark:border-slate-800/60">
                   {card.description}
                 </p>
               </article>
@@ -286,10 +296,10 @@ export const CodingJourney: React.FC = () => {
           })}
         </div>
 
-        {/* Optional Status Notice when third-party proxy falls back to verified snapshot */}
+        {/* Optional Status Notice */}
         {leetCodeNotice && (
-          <div className="mb-8 rounded-xl border border-blue-500/30 bg-blue-500/5 px-4 py-3 flex items-center gap-2.5 text-xs font-mono text-slate-600 dark:text-slate-300">
-            <AlertCircle className="w-4 h-4 text-blue-500 shrink-0" />
+          <div className="mb-8 rounded-lg border border-blue-500/30 bg-blue-500/5 px-4 py-3 flex items-center gap-2.5 text-xs font-mono text-[#525767] dark:text-slate-300">
+            <AlertCircle className="w-4 h-4 text-blue-500 shrink-0" aria-hidden="true" />
             <span>{leetCodeNotice}</span>
           </div>
         )}
@@ -309,18 +319,18 @@ export const CodingJourney: React.FC = () => {
         {/* 3. Problem-Solving Progression Milestones */}
         <div
           data-gsap-reveal
-          className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-6 sm:p-8"
+          className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8"
         >
           <div className="pb-5 mb-6 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
             <div>
-              <span className="text-xs font-mono text-blue-600 dark:text-blue-400 font-semibold">
-                04 · Algorithmic Engineering Milestones
+              <span className="mono-kicker text-blue-600 dark:text-blue-400">
+                04 / Algorithmic Engineering Milestones
               </span>
-              <h3 className="text-xl font-bold text-slate-950 dark:text-white mt-1">
+              <h3 className="text-xl font-bold font-display text-slate-950 dark:text-white mt-1">
                 Problem-Solving & Systems Progression
               </h3>
             </div>
-            <span className="text-xs font-mono text-slate-400 tabular-nums">
+            <span className="text-xs font-mono text-[#525767] dark:text-[#949bb0] tabular-nums">
               {personal.codingJourney.milestones.length} milestones
             </span>
           </div>
@@ -329,20 +339,20 @@ export const CodingJourney: React.FC = () => {
             {personal.codingJourney.milestones.map((item, idx) => (
               <div
                 key={item.id}
-                className="p-5 rounded-xl border border-slate-200/70 dark:border-slate-800/70 bg-slate-50/50 dark:bg-[#080C15]"
+                className="p-5 rounded-lg border border-slate-200/70 dark:border-slate-800/70 bg-[#f6f5f1]/60 dark:bg-[#0a0b10]/70"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-2">
                   <span>
-                    0{idx + 1} · {item.category}
+                    0{idx + 1} / {item.category}
                   </span>
                   <span className="text-blue-600 dark:text-blue-400 font-semibold">
                     {item.status}
                   </span>
                 </div>
-                <h4 className="text-base font-bold text-slate-950 dark:text-white mb-1.5">
+                <h4 className="text-base font-bold font-display text-slate-950 dark:text-white mb-1.5">
                   {item.title}
                 </h4>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#525767] dark:text-[#949bb0] leading-relaxed">
                   {item.description}
                 </p>
               </div>

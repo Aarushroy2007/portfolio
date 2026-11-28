@@ -22,14 +22,17 @@ export const Skills: React.FC = () => {
     <section
       id="skills"
       ref={sectionRef}
-      className="py-24 sm:py-28 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100/50 dark:bg-[#080C17]"
+      aria-labelledby="skills-heading"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="container-1200">
         <SectionHeading
           index="03"
-          kicker="Technical Capabilities"
+          kicker="Skills"
           title="Categorized Engineering Stack & Toolchain"
           description="Organized by functional domain across core programming languages, frontend architecture, backend & database systems, and development tools."
+          align="left"
+          headingId="skills-heading"
         />
 
         {/* Interactive Category Filter Bar */}
@@ -37,14 +40,18 @@ export const Skills: React.FC = () => {
           data-gsap-reveal
           className="flex flex-wrap items-center justify-between gap-4 mb-10"
         >
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-900/90 border border-slate-300/60 dark:border-slate-800">
+          <div
+            role="group"
+            aria-label="Filter skills by engineering domain"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
+          >
             <button
               type="button"
               onClick={() => setSelectedCategory("all")}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCategory === "all"
                   ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                  : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
               }`}
             >
               All Domains ({skillCategories.length})
@@ -54,10 +61,10 @@ export const Skills: React.FC = () => {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[44px] px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedCategory === cat.id
                     ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                    : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
                 }`}
               >
                 {cat.title}
@@ -68,66 +75,65 @@ export const Skills: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsStudioOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Customize Technical Stack</span>
           </button>
         </div>
 
-        {/* Categorized Architectural Skill Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Full-Bleed Architectural Matrix Strip (Distinct from Card Grids in Other Sections) */}
+        <div className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] divide-y divide-slate-200/80 dark:divide-slate-800/80 overflow-hidden">
           {displayedCategories.map((category) => (
             <div
               key={category.id}
               data-gsap-reveal
-              className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] p-6 sm:p-8 flex flex-col justify-between"
+              className="p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
             >
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-200/80 dark:border-slate-800/80">
-                  <div>
-                    <span className="text-xs font-mono text-blue-600 dark:text-blue-400 font-semibold">
-                      {category.index}. {category.subtitle}
-                    </span>
-                    <h3 className="text-xl font-bold text-slate-950 dark:text-white mt-1">
-                      {category.title}
-                    </h3>
-                  </div>
-                  <span className="text-xs font-mono text-slate-400 tabular-nums">
-                    {category.skills.length} items
+              {/* Left 4 Columns: Domain Header & Description */}
+              <div className="lg:col-span-4 space-y-2.5">
+                <div className="flex items-center justify-between lg:justify-start gap-3">
+                  <span className="mono-kicker text-blue-600 dark:text-blue-400">
+                    {category.index} / {category.subtitle}
                   </span>
                 </div>
-
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+                <h3 className="text-xl sm:text-2xl font-bold font-display text-slate-950 dark:text-white">
+                  {category.title}
+                </h3>
+                <p className="text-sm text-[#525767] dark:text-[#949bb0] leading-relaxed">
                   {category.description}
                 </p>
+                <div className="pt-1 text-xs font-mono text-[#525767] dark:text-[#949bb0] tabular-nums">
+                  {category.skills.length} configured technologies
+                </div>
+              </div>
 
-                <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
-                  {category.skills.map((skill, idx) => (
-                    <div
-                      key={skill.id}
-                      className="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4"
-                    >
-                      <div className="flex items-baseline gap-2.5">
-                        <span className="font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">
-                          0{idx + 1}
-                        </span>
-                        <span
-                          className={`text-sm font-semibold ${
-                            skill.isPlaceholder
-                              ? "text-amber-600 dark:text-amber-400 font-mono text-xs"
-                              : "text-slate-900 dark:text-white"
-                          }`}
-                        >
-                          {skill.name}
-                        </span>
-                      </div>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 sm:text-right">
-                        {skill.context}
+              {/* Right 8 Columns: Structured 2-Column Architectural Spec Table */}
+              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {category.skills.map((skill, idx) => (
+                  <div
+                    key={skill.id}
+                    className="p-4 rounded-lg border border-slate-200/80 dark:border-slate-800/90 bg-[#f6f5f1]/60 dark:bg-[#0a0b10]/70 flex flex-col justify-between gap-2 hover:border-blue-500/50 transition-colors"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span
+                        className={`text-sm font-bold font-display ${
+                          skill.isPlaceholder
+                            ? "text-amber-600 dark:text-amber-400 font-mono text-xs"
+                            : "text-slate-950 dark:text-white"
+                        }`}
+                      >
+                        {skill.name}
+                      </span>
+                      <span className="font-mono text-xs text-[#525767] dark:text-[#949bb0] tabular-nums">
+                        0{idx + 1}
                       </span>
                     </div>
-                  ))}
-                </div>
+                    <p className="text-xs text-[#525767] dark:text-[#949bb0] leading-relaxed">
+                      {skill.context}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
