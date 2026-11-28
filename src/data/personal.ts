@@ -81,8 +81,8 @@ export const defaultPersonalData: PersonalData = {
       "I believe in learning by building from first principles—understanding not just how a framework operates on the surface, but why underlying data structures, state patterns, and performance constraints behave the way they do.",
     futureGoals:
       "Seeking opportunities to contribute to high-impact software engineering teams, expand into scalable full-stack and AI-driven architectures, and continuously refine my craft as a product-minded developer.",
-    editorialImage: "/src/assets/images/about_editorial_visual_1795890439296.jpg",
-    editorialCaption: "Structural Study — Algorithmic Precision & Digital Architecture",
+    editorialImage: "/src/assets/images/kiit_logo.svg",
+    editorialCaption: "Kalinga Institute of Industrial Technology (KIIT) — School of Computer Engineering",
   },
   codingJourney: {
     summary:
