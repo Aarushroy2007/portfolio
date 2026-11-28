@@ -1,0 +1,133 @@
+import React from "react";
+import { ArrowUp, Github, Linkedin, Mail, SlidersHorizontal } from "lucide-react";
+import { usePortfolioData } from "../hooks/usePortfolioData";
+
+export const Footer: React.FC = () => {
+  const { personal, setIsStudioOpen } = usePortfolioData();
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <footer className="py-12 bg-white dark:bg-[#050811] text-slate-600 dark:text-slate-400">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-slate-200/80 dark:border-slate-800/80">
+          {/* AR Monogram & Identity */}
+          <div>
+            <a
+              href="#home"
+              onClick={(e) => scrollToSection(e, "home")}
+              className="text-lg font-bold tracking-tight text-slate-950 dark:text-white font-display"
+            >
+              {personal.monogram} · {personal.name}
+            </a>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {personal.degree} · {personal.institution}
+            </p>
+          </div>
+
+          {/* Quick Section Navigation Links */}
+          <nav
+            aria-label="Footer Navigation"
+            className="flex flex-wrap items-center gap-6 text-xs font-medium"
+          >
+            {[
+              { id: "home", label: "Home" },
+              { id: "about", label: "About" },
+              { id: "education", label: "Education" },
+              { id: "skills", label: "Skills" },
+              { id: "projects", label: "Projects" },
+              { id: "github-archive", label: "GitHub Archive" },
+              { id: "coding-journey", label: "Journey" },
+              { id: "timeline", label: "Timeline" },
+              { id: "achievements", label: "Achievements" },
+              { id: "contact", label: "Contact" },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => scrollToSection(e, item.id)}
+                className="hover:text-slate-950 dark:hover:text-white transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Back to Top Interaction */}
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <span>Back to Top</span>
+            <ArrowUp className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+          <div>
+            © {new Date().getFullYear()} {personal.name}. Crafted with React, TypeScript, Tailwind CSS & GSAP.
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={() => setIsStudioOpen(true)}
+              className="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Customize Portfolio Data</span>
+            </button>
+            <a
+              href="https://github.com/Aarushroy2007"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Primary GitHub Profile Aarushroy2007"
+              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+            >
+              <Github className="w-3.5 h-3.5" />
+              <span>@Aarushroy2007</span>
+            </a>
+            <a
+              href="https://github.com/Rikverse"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Secondary GitHub Profile Rikverse"
+              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+            >
+              <Github className="w-3.5 h-3.5" />
+              <span>@Rikverse</span>
+            </a>
+            <a
+              href={personal.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn Profile"
+              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+            >
+              <Linkedin className="w-3.5 h-3.5" />
+              <span>LinkedIn</span>
+            </a>
+            <a
+              href={`mailto:${personal.email}`}
+              aria-label="Email Aarush Roy"
+              className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Email</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
