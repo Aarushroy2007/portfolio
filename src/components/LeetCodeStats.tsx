@@ -260,7 +260,7 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                 <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-3">
                   Monthly Submission Distribution (Verified Calendar)
                 </div>
-                <div className="grid grid-cols-6 gap-2.5 sm:gap-3 items-end h-32 pt-4 px-3 pb-2 rounded-lg bg-[#f6f5f1]/70 dark:bg-[#0a0b10] border border-slate-200/70 dark:border-slate-800/70">
+                <div className="grid grid-cols-6 gap-1.5 sm:gap-3 items-end h-32 pt-4 px-2 sm:px-3 pb-2 rounded-lg bg-[#f6f5f1]/70 dark:bg-[#0a0b10] border border-slate-200/70 dark:border-slate-800/70 overflow-hidden">
                   {monthlyActivity.map((item) => {
                     const heightPct = Math.max(
                       Math.round((item.count / maxMonthlyCount) * 100),
@@ -269,9 +269,9 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                     return (
                       <div
                         key={item.label}
-                        className="flex flex-col items-center justify-end h-full gap-1.5"
+                        className="flex flex-col items-center justify-end h-full gap-1.5 min-w-0"
                       >
-                        <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                        <span className="text-[10px] sm:text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                           {item.count}
                         </span>
                         <div className="w-full max-w-[34px] bg-slate-200/70 dark:bg-slate-800/60 rounded-t-sm h-full flex items-end overflow-hidden">
@@ -281,7 +281,7 @@ export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
                             title={`${item.label}: ${item.count} submissions across ${item.days} active days`}
                           />
                         </div>
-                        <span className="text-[10px] font-mono text-[#525767] dark:text-[#949bb0] whitespace-nowrap">
+                        <span className="text-[9px] sm:text-[10px] font-mono text-[#525767] dark:text-[#949bb0] truncate max-w-full">
                           {item.label}
                         </span>
                       </div>

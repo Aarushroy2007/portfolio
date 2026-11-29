@@ -46,17 +46,35 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     line-height: 1.6;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    overflow-x: hidden;
+    max-width: 100%;
+    overflow-x: clip;
+    margin: 0;
+  }
+
+  /* Prevent flex and grid children from expanding beyond viewport width */
+  section,
+  header,
+  footer,
+  main {
+    max-width: 100%;
+  }
+
+  .pin-spacer {
+    max-width: 100% !important;
+    overflow-x: clip !important;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     letter-spacing: -0.03em;
+    overflow-wrap: break-word;
   }
 
   .font-mono {
@@ -74,22 +92,25 @@
 /* Fluid Typography & Editorial Rules */
 .hero-display-fluid {
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 11.5vw, 10.5rem);
+  font-size: clamp(2.75rem, 11.5vw, 10.5rem);
   line-height: 0.94;
   letter-spacing: -0.035em;
+  overflow-wrap: break-word;
 }
 
 .section-heading-fluid {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
-  line-height: 1.04;
+  font-size: clamp(1.875rem, 5.5vw, 4.75rem);
+  line-height: 1.06;
   letter-spacing: -0.03em;
+  overflow-wrap: break-word;
 }
 
 .body-prose-fluid {
   font-size: clamp(1rem, 1.15vw, 1.125rem);
   line-height: 1.6;
   max-width: 65ch;
+  overflow-wrap: break-word;
 }
 
 .mono-kicker {
@@ -105,11 +126,20 @@
 }
 
 .container-1200 {
+  width: 100%;
   max-width: var(--container-max);
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .container-1200 {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
 }
 
 /* 1px Gradient Border Surface */
@@ -154,6 +184,36 @@
 .film-grain-overlay {
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
   background-size: 24px 24px;
+}
+
+/* Floating Cursor Target: hide native cursor only over active data-cursor="target" surfaces, restore over data-cursor="none" */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  html[data-floating-cursor-active="true"] [data-cursor="target"],
+  html[data-floating-cursor-active="true"] [data-cursor="target"] * {
+    cursor: none !important;
+  }
+
+  html[data-floating-cursor-active="true"] [data-cursor="none"],
+  html[data-floating-cursor-active="true"] [data-cursor="none"] * {
+    cursor: auto !important;
+  }
+
+  html[data-floating-cursor-active="true"] a[data-cursor="none"],
+  html[data-floating-cursor-active="true"] button[data-cursor="none"],
+  html[data-floating-cursor-active="true"] [data-cursor="none"] a,
+  html[data-floating-cursor-active="true"] [data-cursor="none"] button {
+    cursor: pointer !important;
+  }
+
+  /* Fade out any dot-and-ring custom cursor while floating target is active */
+  html[data-floating-cursor-active="true"] .custom-cursor,
+  html[data-floating-cursor-active="true"] .cursor-dot,
+  html[data-floating-cursor-active="true"] .cursor-ring,
+  html[data-floating-cursor-active="true"] [data-custom-cursor] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 150ms ease-out;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

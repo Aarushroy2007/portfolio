@@ -189,7 +189,7 @@ export const Education: React.FC = () => {
           </div>
 
           {/* Sort Direction & Customize Trigger */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() =>
@@ -197,9 +197,9 @@ export const Education: React.FC = () => {
                   prev === "latest-first" ? "chronological" : "latest-first"
                 )
               }
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12141c] text-[#111318] dark:text-[#f3f4f8] hover:border-blue-500 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12141c] text-[#111318] dark:text-[#f3f4f8] hover:border-blue-500 transition-colors cursor-pointer sm:whitespace-nowrap text-left"
             >
-              <ArrowUpDown className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
+              <ArrowUpDown className="w-3.5 h-3.5 text-blue-500 shrink-0" aria-hidden="true" />
               <span>
                 Order: {sortOrder === "latest-first" ? "Latest First (2025 → 2010)" : "Chronological (2010 → 2025)"}
               </span>
@@ -210,7 +210,7 @@ export const Education: React.FC = () => {
               onClick={() => setIsStudioOpen(true)}
               className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Edit Education Records</span>
             </button>
           </div>
@@ -373,7 +373,7 @@ export const Education: React.FC = () => {
 
                     {/* Timeline Entry Card */}
                     <div
-                      className={`flex-1 rounded-xl p-5 sm:p-6 transition-all duration-200 ${
+                      className={`flex-1 min-w-0 rounded-xl p-5 sm:p-6 transition-all duration-200 ${
                         isSelected
                           ? "border border-blue-500/80 dark:border-blue-500/80 bg-white dark:bg-[#151926]"
                           : "surface-gradient-border bg-white dark:bg-[#12141c]"

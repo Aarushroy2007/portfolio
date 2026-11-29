@@ -1,48 +1,65 @@
 import React, { useState, useRef } from "react";
 import { ArrowUpRight, Github, Layers } from "lucide-react";
 import { ProjectEntry } from "../data/projects";
+import { useCursorTarget } from "./CursorFloatingTarget";
 
 interface ProjectCardProps {
   project: ProjectEntry;
-  featured?: boolean;
+  index?: number;
   onSelect: (project: ProjectEntry) => void;
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
-  featured = false,
+  index = 0,
   onSelect,
 }) => {
   const [imageError, setImageError] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
   const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
 
+  const isAlternatingReverse = index % 2 === 1;
+  const shortTitle = project.title.split(/[—(]/)[0].trim().split(/\s+/).slice(0, 2).join(" ");
+  const cursorTargetProps = useCursorTarget(shortTitle ? `Open ${shortTitle}` : "View project");
+
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!cardRef.current || window.innerWidth < 1024) return;
+    if (
+      !cardRef.current ||
+      window.innerWidth < 1024 ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
     const rect = cardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
     setTiltStyle({
-      transform: `perspective(1000px) rotateX(${(-y * 3.5).toFixed(2)}deg) rotateY(${(x * 3.5).toFixed(2)}deg)`,
+      transform: `perspective(1200px) rotateX(${(-y * 1.4).toFixed(2)}deg) rotateY(${(x * 1.4).toFixed(2)}deg)`,
     });
   };
 
   const handleMouseLeave = () => {
-    setTiltStyle({
-      transform: "perspective(1000px) rotateX(0deg) rotateY(0deg)",
-    });
+    setTiltStyle({});
+  };
+
+  const handleCardSurfaceClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest('[data-cursor="none"], a, button')) {
+      return;
+    }
+    onSelect(project);
   };
 
   return (
     <article
       ref={cardRef}
       data-gsap-reveal
+      {...cursorTargetProps}
+      onClick={handleCardSurfaceClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={tiltStyle}
-      className={`group relative rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] overflow-hidden transition-all duration-200 hover:border-blue-500/60 dark:hover:border-blue-500/60 flex flex-col ${
-        featured ? "lg:col-span-12 lg:grid lg:grid-cols-12" : "lg:col-span-6"
-      }`}
+      className="group relative w-full min-w-0 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B0F1A] overflow-hidden transition-all duration-200 hover:border-blue-500/60 dark:hover:border-blue-500/60 flex flex-col lg:grid lg:grid-cols-12 lg:items-stretch focus-within:ring-2 focus-within:ring-[#2557d6] dark:focus-within:ring-[#4f7cff]"
     >
       {/* Image Preview Slot with Zero-Broken-Image Fallback */}
       <div
@@ -56,8 +73,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           }
         }}
         aria-label={`Inspect ${project.title} architecture and case study`}
-        className={`relative overflow-hidden bg-slate-900 cursor-pointer ${
-          featured ? "lg:col-span-7 aspect-16/10 lg:aspect-auto lg:h-full" : "aspect-16/10"
+        className={`relative overflow-hidden bg-slate-900 border-b lg:border-b-0 border-slate-200/80 dark:border-slate-800/80 aspect-16/10 lg:aspect-auto lg:h-full min-h-[240px] lg:col-span-7 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#4f7cff] ${
+          isAlternatingReverse ? "lg:order-2 lg:border-l" : "lg:order-1 lg:border-r"
         }`}
       >
         {!imageError && project.image ? (
@@ -91,8 +108,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
       {/* Content Column */}
       <div
-        className={`p-6 sm:p-8 flex flex-col justify-between ${
-          featured ? "lg:col-span-5" : "flex-1"
+        className={`p-6 sm:p-8 flex flex-col justify-between lg:col-span-5 min-w-0 ${
+          isAlternatingReverse ? "lg:order-1" : "lg:order-2"
         }`}
       >
         <div>
@@ -111,7 +128,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             <button
               type="button"
               onClick={() => onSelect(project)}
-              className="text-left focus-visible:outline-2 focus-visible:outline-blue-500 cursor-pointer"
+              className="text-left focus-visible:outline-2 focus-visible:outline-blue-500"
             >
               {project.title}
             </button>
@@ -140,7 +157,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => onSelect(project)}
+              data-cursor="none"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect(project);
+              }}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Architecture Details</span>
@@ -153,6 +174,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor="none"
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1.5 hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
                 >
                   <Github className="w-3.5 h-3.5" />
@@ -164,6 +187,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                   href={project.liveUrl}
                   target={project.liveUrl.startsWith("#") ? "_self" : "_blank"}
                   rel="noopener noreferrer"
+                  data-cursor="none"
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Live Demo</span>

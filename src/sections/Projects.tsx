@@ -6,8 +6,6 @@ import {
   RotateCcw,
   FolderGit2,
   CheckCircle2,
-  Columns3,
-  LayoutGrid,
 } from "lucide-react";
 import { useGitHubData } from "../hooks/useGitHubData";
 import { GitHubRepository, ProjectCategoryType } from "../types/github";
@@ -16,7 +14,6 @@ import { SectionHeading } from "../components/SectionHeading";
 import { FeaturedGitHubProjectCard } from "../components/FeaturedGitHubProjectCard";
 import { FeaturedProjectDetailModal } from "../components/FeaturedProjectDetailModal";
 import { animateSectionReveal, refreshScrollTriggers } from "../animations/scrollAnimations";
-import { gsap, ScrollTrigger, registerGsapPlugins, prefersReducedMotion } from "../animations/gsapConfig";
 
 type CategoryFilter = "ALL" | "LIVE" | "WORKING" | "IN DEVELOPMENT";
 
@@ -41,13 +38,9 @@ export const Projects: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedTech, setSelectedTech] = useState<string>("all");
   const [selectedProfile, setSelectedProfile] = useState<string>("all");
-  const [layoutMode, setLayoutMode] = useState<"horizontal" | "grid">("horizontal");
   const [inspectedRepo, setInspectedRepo] = useState<GitHubRepository | null>(null);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const pinWrapperRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return animateSectionReveal(sectionRef.current);
@@ -187,66 +180,20 @@ export const Projects: React.FC = () => {
     });
   }, [featuredRepositories, categoryFilter, selectedProfile, selectedTech, searchQuery]);
 
-  // Signature Moment #2: Desktop-Only Pinned Horizontal Scroll Project Gallery
-  const useHorizontalGallery =
-    layoutMode === "horizontal" && filteredFeaturedRepos.length >= 3;
-
-  useEffect(() => {
-    registerGsapPlugins();
-    if (!useHorizontalGallery || prefersReducedMotion()) return;
-
-    const pinWrapper = pinWrapperRef.current;
-    const track = trackRef.current;
-    if (!pinWrapper || !track) return;
-
-    const mm = gsap.matchMedia();
-
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const getScrollAmount = () => {
-        const trackWidth = track.scrollWidth;
-        const containerWidth = pinWrapper.clientWidth;
-        return Math.max(0, trackWidth - containerWidth);
-      };
-
-      const tween = gsap.to(track, {
-        x: () => -getScrollAmount(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: pinWrapper,
-          pin: true,
-          scrub: 0.5,
-          start: "top 110px",
-          end: () => `+=${Math.max(getScrollAmount(), 400)}`,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            if (progressBarRef.current) {
-              gsap.set(progressBarRef.current, { scaleX: self.progress });
-            }
-          },
-        },
-      });
-
-      return () => {
-        tween.kill();
-      };
-    });
-
-    if (typeof document !== "undefined" && "fonts" in document) {
-      document.fonts.ready.then(() => {
-        ScrollTrigger.refresh();
-      });
-    }
-
-    return () => {
-      mm.revert();
-    };
-  }, [useHorizontalGallery, filteredFeaturedRepos.length, categoryFilter, selectedProfile, selectedTech, searchQuery]);
-
+  // Refresh ScrollTrigger positions after filter or layout changes
   useEffect(() => {
     if (!loading) {
       refreshScrollTriggers();
     }
-  }, [loading, categoryFilter, searchQuery, selectedTech, selectedProfile, featuredFullNames.length, layoutMode]);
+  }, [
+    loading,
+    categoryFilter,
+    searchQuery,
+    selectedTech,
+    selectedProfile,
+    featuredFullNames.length,
+    filteredFeaturedRepos.length,
+  ]);
 
   const clearFilters = () => {
     setCategoryFilter("ALL");
@@ -266,7 +213,7 @@ export const Projects: React.FC = () => {
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80 overflow-x-clip"
     >
       <div className="container-1200">
         <SectionHeading
@@ -297,38 +244,6 @@ export const Projects: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            {/* Desktop Layout Mode Switcher (Pinned Horizontal Reel vs Grid) */}
-            <div
-              role="group"
-              aria-label="Toggle desktop project gallery layout"
-              className="hidden lg:inline-flex items-center gap-1 p-1 rounded-lg bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
-            >
-              <button
-                type="button"
-                onClick={() => setLayoutMode("horizontal")}
-                className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  layoutMode === "horizontal"
-                    ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                    : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
-                }`}
-              >
-                <Columns3 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Pinned Reel</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLayoutMode("grid")}
-                className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  layoutMode === "grid"
-                    ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
-                    : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Bento Grid</span>
-              </button>
-            </div>
-
             <button
               type="button"
               onClick={resetFeaturedRepos}
@@ -338,14 +253,14 @@ export const Projects: React.FC = () => {
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Reset Curated Selection</span>
             </button>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
             <a
               href="#github-archive"
               onClick={scrollToArchive}
               className="min-h-[44px] inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold hover:underline"
             >
               <span>Explore Full Repository Archive ({repositories.length})</span>
-              <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowDownRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -384,9 +299,9 @@ export const Projects: React.FC = () => {
             </div>
 
             {/* 2. Search Input + GitHub Profile Filter */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
               {/* Search by project name */}
-              <div className="relative min-w-[230px]">
+              <div className="relative w-full sm:w-auto sm:min-w-[220px]">
                 <Search
                   aria-hidden="true"
                   className="w-4 h-4 text-[#525767] dark:text-[#949bb0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -415,7 +330,7 @@ export const Projects: React.FC = () => {
               <div
                 role="group"
                 aria-label="Filter featured projects by GitHub profile"
-                className="flex items-center gap-1 p-1.5 rounded-xl bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
+                className="flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800"
               >
                 {[
                   { id: "all", label: "Both Profiles" },
@@ -477,7 +392,7 @@ export const Projects: React.FC = () => {
           )}
         </div>
 
-        {/* Featured Projects Showcase: Desktop Pinned Horizontal Reel OR Responsive Grid */}
+        {/* Featured Projects Showcase: Vertical Editorial Stack (Alternating Image/Text Sides on Desktop, Single Column on Mobile) */}
         {filteredFeaturedRepos.length === 0 ? (
           <div className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-12 text-center max-w-xl mx-auto my-6">
             <FolderGit2 className="w-10 h-10 text-blue-500 mx-auto mb-3 opacity-80" aria-hidden="true" />
@@ -495,51 +410,13 @@ export const Projects: React.FC = () => {
               Reset Project Filters
             </button>
           </div>
-        ) : useHorizontalGallery ? (
-          <div ref={pinWrapperRef} className="relative overflow-hidden py-2">
-            {/* Desktop Horizontal Scroll Progress Indicator */}
-            <div className="hidden lg:flex items-center justify-between gap-4 mb-5 text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-              <span>SCROLL TO TRAVERSE PINNED PROJECT GALLERY ({filteredFeaturedRepos.length} BUILDS)</span>
-              <div className="w-48 h-1 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                <div
-                  ref={progressBarRef}
-                  className="w-full h-full bg-linear-to-r from-blue-500 to-violet-500 origin-left scale-x-0"
-                />
-              </div>
-            </div>
-
-            {/* Track: Horizontal flex on Desktop (>=1024px), Vertical stack on Mobile/Tablet (<1024px) */}
-            <div
-              ref={trackRef}
-              className="flex flex-col lg:flex-row items-stretch gap-8 will-change-transform"
-            >
-              {filteredFeaturedRepos.map((repo, index) => (
-                <FeaturedGitHubProjectCard
-                  key={repo.full_name}
-                  repo={repo}
-                  index={index}
-                  horizontalCard={true}
-                  isPinned={isRepoFeatured(repo.full_name)}
-                  onTogglePin={toggleFeaturedRepo}
-                  onInspect={(r) => setInspectedRepo(r)}
-                />
-              ))}
-            </div>
-          </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="flex flex-col gap-10 lg:gap-12 w-full min-w-0">
             {filteredFeaturedRepos.map((repo, index) => (
               <FeaturedGitHubProjectCard
                 key={repo.full_name}
                 repo={repo}
                 index={index}
-                featuredLayout={
-                  index === 0 &&
-                  categoryFilter === "ALL" &&
-                  !searchQuery &&
-                  selectedTech === "all" &&
-                  selectedProfile === "all"
-                }
                 isPinned={isRepoFeatured(repo.full_name)}
                 onTogglePin={toggleFeaturedRepo}
                 onInspect={(r) => setInspectedRepo(r)}

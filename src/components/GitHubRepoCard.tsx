@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import {
   ArrowUpRight,
   Github,
@@ -13,6 +13,7 @@ import {
   Globe,
 } from "lucide-react";
 import { GitHubRepository, ProjectCategoryType } from "../types/github";
+import { useCursorTarget } from "./CursorFloatingTarget";
 
 interface GitHubRepoCardProps {
   repo: GitHubRepository;
@@ -71,6 +72,9 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
   onToggleFeatured,
   variant = "archive",
 }) => {
+  const primaryLinkRef = useRef<HTMLAnchorElement>(null);
+  const cursorTargetProps = useCursorTarget("Open repo");
+
   const updatedFormatted = formatShortDate(repo.updated_at);
   const createdFormatted = formatShortDate(repo.created_at);
   const isLive = repo.category === "LIVE" && Boolean(repo.verifiedLiveUrl);
@@ -79,12 +83,22 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
     repo.description ||
     `Public software repository hosted under @${repo.owner.login} (${repo.full_name}).`;
 
+  const handleCardClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest('[data-cursor="none"], a, button')) {
+      return;
+    }
+    primaryLinkRef.current?.click();
+  };
+
   return (
     <article
-      className={`group rounded-lg bg-white dark:bg-[#12141c] p-6 flex flex-col justify-between transition-all duration-200 ${
+      {...cursorTargetProps}
+      onClick={handleCardClick}
+      className={`group rounded-lg bg-white dark:bg-[#12141c] p-6 flex flex-col justify-between min-w-0 transition-all duration-200 focus-within:ring-2 focus-within:ring-[#2557d6] dark:focus-within:ring-[#4f7cff] ${
         variant === "featured"
           ? "border border-blue-500/40 dark:border-blue-500/40 hover:border-blue-500"
-          : "surface-gradient-border"
+          : "surface-gradient-border hover:border-blue-500/50 dark:hover:border-blue-500/50"
       }`}
     >
       <div>
@@ -95,6 +109,8 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
               href={repo.sourceProfileUrl}
               target="_blank"
               rel="noopener noreferrer"
+              data-cursor="none"
+              onClick={(e) => e.stopPropagation()}
               className="text-blue-600 dark:text-blue-400 font-semibold hover:underline truncate"
               title={`Source GitHub Profile: @${repo.sourceProfile}`}
             >
@@ -124,7 +140,11 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
             {onToggleFeatured && (
               <button
                 type="button"
-                onClick={() => onToggleFeatured(repo.full_name)}
+                data-cursor="none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleFeatured(repo.full_name);
+                }}
                 title={
                   isFeatured
                     ? "Remove from Featured Projects Showcase"
@@ -151,9 +171,11 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
         <div className="mb-3">
           <h3 className="text-lg font-bold font-display tracking-tight text-slate-950 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors break-words">
             <a
+              ref={primaryLinkRef}
               href={repo.html_url}
               target="_blank"
               rel="noopener noreferrer"
+              className="focus-visible:outline-2 focus-visible:outline-blue-500 rounded-xs"
             >
               {repo.displayTitle || repo.name}
             </a>
@@ -200,12 +222,14 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
           <span>Created {createdFormatted}</span>
         </div>
 
-        {/* Action Links (>= 44px touch targets) */}
+        {/* Action Links (>= 44px touch targets, native cursor via data-cursor="none") */}
         <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
           <a
             href={repo.html_url}
             target="_blank"
             rel="noopener noreferrer"
+            data-cursor="none"
+            onClick={(e) => e.stopPropagation()}
             className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#111318] dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap shrink-0"
           >
             <Github className="w-3.5 h-3.5" aria-hidden="true" />
@@ -218,6 +242,8 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
               href={repo.verifiedLiveUrl}
               target="_blank"
               rel="noopener noreferrer"
+              data-cursor="none"
+              onClick={(e) => e.stopPropagation()}
               className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
               <Globe className="w-3.5 h-3.5" aria-hidden="true" />

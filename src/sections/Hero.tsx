@@ -118,7 +118,7 @@ export const Hero: React.FC<HeroProps> = ({ theme, onToggleTheme }) => {
             <span className="text-[#2557d6] dark:text-[#4f7cff] font-semibold">KIIT</span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setIsStudioOpen(true)}

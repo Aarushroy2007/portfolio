@@ -9,6 +9,7 @@ import { GitHubDataProvider } from "./hooks/useGitHubData";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { ContentStudioModal } from "./components/ContentStudioModal";
+import { CursorFloatingTarget } from "./components/CursorFloatingTarget";
 import { Hero } from "./sections/Hero";
 import { About } from "./sections/About";
 import { Education } from "./sections/Education";
@@ -90,7 +91,7 @@ function PortfolioLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f5f1] text-[#111318] dark:bg-[#0a0b10] dark:text-[#f3f4f8] transition-colors duration-300 overflow-x-hidden relative">
+    <div className="min-h-screen w-full max-w-full bg-[#f6f5f1] text-[#111318] dark:bg-[#0a0b10] dark:text-[#f3f4f8] transition-colors duration-300 overflow-x-clip relative">
       {/* Subtle Film-Grain Texture Overlay */}
       <div aria-hidden="true" className="bg-film-grain fixed inset-0 z-10 pointer-events-none" />
 
@@ -104,7 +105,7 @@ function PortfolioLayout() {
 
       <Navbar activeSection={activeSection} />
 
-      <main id="main-content" tabIndex={-1} className="relative z-20 focus:outline-none">
+      <main id="main-content" tabIndex={-1} className="relative z-20 w-full max-w-full overflow-x-clip focus:outline-none">
         <Hero theme={theme} onToggleTheme={toggleTheme} />
         <About />
         <Education />
@@ -119,6 +120,7 @@ function PortfolioLayout() {
 
       <Footer />
       <ContentStudioModal />
+      <CursorFloatingTarget />
     </div>
   );
 }
