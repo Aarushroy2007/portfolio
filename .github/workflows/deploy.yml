@@ -36,6 +36,8 @@ jobs:
         run: bun install
 
       - name: Build production bundle
+        env:
+          GITHUB_PAGES: "true"
         run: npm run build
 
       - name: Configure GitHub Pages
