@@ -66,6 +66,18 @@ function getHostname(url: string | null): string {
   }
 }
 
+export function resolveAssetUrl(assetPath?: string): string | undefined {
+  if (!assetPath) return undefined;
+  if (/^(https?:)?\/\//i.test(assetPath) || assetPath.startsWith("data:")) {
+    return assetPath;
+  }
+  const base = import.meta.env.BASE_URL || "/";
+  if (assetPath.startsWith("/") && base !== "/" && !assetPath.startsWith(base)) {
+    return `${base.replace(/\/$/, "")}${assetPath}`;
+  }
+  return assetPath;
+}
+
 export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps> = ({
   repo,
   index,
@@ -151,7 +163,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
       >
         {!imageError && repo.previewImage ? (
           <img
-            src={repo.previewImage}
+            src={resolveAssetUrl(repo.previewImage)}
             alt={`${repo.displayTitle} architectural preview`}
             width={800}
             height={500}

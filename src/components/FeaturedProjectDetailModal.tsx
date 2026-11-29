@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { GitHubRepository } from "../types/github";
 import { formatShortDate } from "./GitHubRepoCard";
+import { resolveAssetUrl } from "./FeaturedGitHubProjectCard";
 
 interface FeaturedProjectDetailModalProps {
   repo: GitHubRepository | null;
@@ -111,7 +112,7 @@ export const FeaturedProjectDetailModal: React.FC<FeaturedProjectDetailModalProp
         {!imageError && repo.previewImage && (
           <div className="relative aspect-16/9 w-full bg-slate-950 overflow-hidden border-b border-slate-200 dark:border-slate-800">
             <img
-              src={repo.previewImage}
+              src={resolveAssetUrl(repo.previewImage)}
               alt={`${repo.displayTitle} preview`}
               width={800}
               height={450}
