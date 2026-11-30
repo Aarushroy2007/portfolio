@@ -92,18 +92,8 @@ export const Hero: React.FC<HeroProps> = ({ theme, onToggleTheme }) => {
       id="home"
       ref={heroRef}
       aria-labelledby="hero-main-heading"
-      className="relative min-h-screen pt-28 pb-16 flex flex-col justify-between bg-architectural-grid overflow-hidden border-b border-slate-300/80 dark:border-white/10"
+      className="relative min-h-screen pt-28 pb-16 flex flex-col justify-between overflow-hidden border-b border-slate-300/80 dark:border-white/10"
     >
-      {/* Subtle Ambient Radial Glow (disabled on mobile/touch for performance) */}
-      <div
-        aria-hidden="true"
-        className="hidden lg:block pointer-events-none absolute -top-40 right-1/4 w-[520px] h-[520px] rounded-full bg-[#4f7cff]/10 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="hidden lg:block pointer-events-none absolute bottom-0 left-10 w-[380px] h-[380px] rounded-full bg-[#8b5cf6]/10 blur-[120px]"
-      />
-
       <div className="container-1200 w-full my-auto">
         {/* Utility Workspace Bar (Theme Toggle & Content Studio Trigger) */}
         <div
@@ -247,19 +237,23 @@ export const Hero: React.FC<HeroProps> = ({ theme, onToggleTheme }) => {
                 <Code className="w-4 h-4" />
                 <span>LeetCode</span>
               </a>
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                ·
-              </span>
-              <a
-                href={personal.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Aarush Roy LinkedIn profile"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-[#12141c] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                <Linkedin className="w-4 h-4" />
-                <span>LinkedIn</span>
-              </a>
+              {personal.linkedinUrl && (
+                <>
+                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                    ·
+                  </span>
+                  <a
+                    href={personal.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Aarush Roy LinkedIn profile"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-[#12141c] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                    <span>LinkedIn</span>
+                  </a>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -287,10 +281,10 @@ export const Hero: React.FC<HeroProps> = ({ theme, onToggleTheme }) => {
           </div>
           <div>
             <div className="mono-kicker text-[11px] text-[#525767] dark:text-[#949bb0] mb-1">
-              Full-Stack & Systems
+              Web & Frontend Stack
             </div>
             <div className="text-sm font-semibold text-[#12141c] dark:text-[#e8eaf0]">
-              React · TypeScript · Node.js · Rust · SQL
+              React · TypeScript · Tailwind CSS · HTML/CSS
             </div>
           </div>
           <div className="flex items-center justify-between sm:justify-start lg:justify-end">

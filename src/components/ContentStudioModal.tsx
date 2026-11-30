@@ -22,7 +22,7 @@ export const ContentStudioModal: React.FC = () => {
   } = usePortfolioData();
 
   const [activeTab, setActiveTab] = useState<
-    "identity" | "education" | "projects" | "skills" | "coding" | "achievements"
+    "identity" | "education" | "projects" | "skills" | "leetcode" | "coding" | "achievements"
   >("identity");
   const [copiedJson, setCopiedJson] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -98,7 +98,8 @@ export const ContentStudioModal: React.FC = () => {
             { id: "education", label: "Education Journey" },
             { id: "projects", label: "Projects" },
             { id: "skills", label: "Backend & Skills" },
-            { id: "coding", label: "DSA & Coding Stats" },
+            { id: "leetcode", label: "LeetCode (@Aarush2025)" },
+            { id: "coding", label: "Coding Milestones" },
             { id: "achievements", label: "Achievements" },
           ].map((tab) => (
             <button
@@ -492,10 +493,70 @@ export const ContentStudioModal: React.FC = () => {
             </div>
           )}
 
+          {activeTab === "leetcode" && (
+            <div className="space-y-5">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="text-xs font-mono text-amber-600 dark:text-amber-400 font-semibold">
+                  LeetCode Account Configuration
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                    LeetCode Profile URL
+                  </label>
+                  <input
+                    type="url"
+                    value={personal.leetcodeUrl}
+                    onChange={(e) => updatePersonal({ ...personal, leetcodeUrl: e.target.value })}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Customize top-level LeetCode & DSA summary cards (stored in <code>src/data/codingStats.ts</code>):
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {codingStats.map((stat, idx) => (
+                    <div
+                      key={stat.id}
+                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2"
+                    >
+                      <div className="flex items-center justify-between text-xs font-mono text-blue-600 dark:text-blue-400">
+                        <span>{stat.index} / {stat.label}</span>
+                        <span>{stat.title}</span>
+                      </div>
+                      <input
+                        type="text"
+                        value={stat.value}
+                        onChange={(e) => {
+                          const next = [...codingStats];
+                          next[idx] = { ...stat, value: e.target.value };
+                          updateCodingStats(next);
+                        }}
+                        className="w-full px-3 py-1.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                      <textarea
+                        rows={2}
+                        value={stat.description}
+                        onChange={(e) => {
+                          const next = [...codingStats];
+                          next[idx] = { ...stat, description: e.target.value };
+                          updateCodingStats(next);
+                        }}
+                        className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === "coding" && (
             <div className="space-y-4">
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                No fabricated problem counts are shown by default. Enter your real LeetCode or coding metrics below:
+                Update your Coding Journey metrics below:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {personal.codingJourney.metrics.map((metric, idx) => (

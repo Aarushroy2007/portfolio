@@ -15,13 +15,14 @@ import { FeaturedGitHubProjectCard } from "../components/FeaturedGitHubProjectCa
 import { FeaturedProjectDetailModal } from "../components/FeaturedProjectDetailModal";
 import { animateSectionReveal, refreshScrollTriggers } from "../animations/scrollAnimations";
 
-type CategoryFilter = "ALL" | "LIVE" | "WORKING" | "IN DEVELOPMENT";
+type CategoryFilter = "ALL" | "LIVE" | "WORKING" | "IN DEVELOPMENT" | "EXPERIMENTAL";
 
 const CATEGORY_PRIORITY: Record<ProjectCategoryType, number> = {
   LIVE: 1,
   WORKING: 2,
   "IN DEVELOPMENT": 3,
-  ARCHIVED: 4,
+  EXPERIMENTAL: 4,
+  ARCHIVED: 5,
 };
 
 export const Projects: React.FC = () => {
@@ -46,7 +47,7 @@ export const Projects: React.FC = () => {
     return animateSectionReveal(sectionRef.current);
   }, []);
 
-  // Build Featured Projects collection by matching featuredFullNames against live fetched repositories
+  // Build Featured Projects collection by matching featuredFullNames against live fetched public repositories
   const featuredRepositories = useMemo(() => {
     const orderMap = new Map<string, number>();
     featuredFullNames.forEach((fullName, idx) => {
@@ -63,45 +64,49 @@ export const Projects: React.FC = () => {
         continue;
       }
 
-      const curated = CURATED_FEATURED_PROJECTS.find(
-        (c) => c.fullName.toLowerCase() === lower
-      );
-      if (curated) {
-        const [ownerLogin, repoName] = curated.fullName.split("/");
-        matched.push({
-          id: 0,
-          name: repoName,
-          full_name: curated.fullName,
-          description: curated.curatedSummary,
-          html_url: `https://github.com/${curated.fullName}`,
-          homepage: curated.verifiedLiveUrl,
-          verifiedLiveUrl: curated.verifiedLiveUrl,
-          deploymentVerification: curated.verifiedLiveUrl ? "verified-live" : "no-deployment",
-          category: curated.category,
-          language: curated.technologies[0] || null,
-          topics: [],
-          technologies: curated.technologies,
-          stargazers_count: 0,
-          forks_count: 0,
-          size: 100,
-          has_pages: Boolean(curated.verifiedLiveUrl?.includes("github.io")),
-          updated_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-          pushed_at: new Date().toISOString(),
-          fork: false,
-          archived: false,
-          owner: {
-            login: ownerLogin,
-            avatar_url: "",
-            html_url: `https://github.com/${ownerLogin}`,
-          },
-          sourceProfile: ownerLogin,
-          sourceProfileUrl: `https://github.com/${ownerLogin}`,
-          displayTitle: curated.displayTitle,
-          curatedSummary: curated.curatedSummary,
-          architectureHighlights: curated.architectureHighlights,
-          previewImage: curated.previewImage,
-        });
+      // Only use curated offline fallback when live API repositories haven't loaded yet
+      if (repositories.length === 0) {
+        const curated = CURATED_FEATURED_PROJECTS.find(
+          (c) => c.fullName.toLowerCase() === lower
+        );
+        if (curated) {
+          const [ownerLogin, repoName] = curated.fullName.split("/");
+          matched.push({
+            id: 0,
+            name: repoName,
+            full_name: curated.fullName,
+            description: curated.curatedSummary,
+            html_url: `https://github.com/${curated.fullName}`,
+            homepage: curated.verifiedLiveUrl,
+            verifiedLiveUrl: curated.verifiedLiveUrl,
+            deploymentVerification: curated.verifiedLiveUrl ? "verified-live" : "no-deployment",
+            category: curated.category,
+            language: curated.technologies[0] || null,
+            topics: [],
+            technologies: curated.technologies,
+            stargazers_count: 0,
+            forks_count: 0,
+            size: 100,
+            has_pages: Boolean(curated.verifiedLiveUrl?.includes("github.io")),
+            updated_at: new Date().toISOString(),
+            created_at: new Date().toISOString(),
+            pushed_at: new Date().toISOString(),
+            fork: false,
+            archived: false,
+            visibility: "public",
+            owner: {
+              login: ownerLogin,
+              avatar_url: "",
+              html_url: `https://github.com/${ownerLogin}`,
+            },
+            sourceProfile: ownerLogin,
+            sourceProfileUrl: `https://github.com/${ownerLogin}`,
+            displayTitle: curated.displayTitle,
+            curatedSummary: curated.curatedSummary,
+            architectureHighlights: curated.architectureHighlights,
+            previewImage: curated.previewImage,
+          });
+        }
       }
     }
 

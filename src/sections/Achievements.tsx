@@ -21,7 +21,7 @@ export const Achievements: React.FC = () => {
     >
       <div className="container-1200">
         <SectionHeading
-          index="08"
+          index="09"
           kicker="Achievements"
           title="Academic, Technical & Personal Achievements"
           description="Structured ledger for certifications, academic accomplishments, competitions, hackathons, and technical builds. Placeholder slots are formatted as [ADD: ...] for honest, zero-fabrication updates."

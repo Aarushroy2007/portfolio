@@ -33,27 +33,42 @@ export function formatShortDate(isoString: string | null | undefined): string {
   });
 }
 
-function renderStatusLabel(category: ProjectCategoryType) {
-  switch (category) {
+function renderStatusLabel(repo: GitHubRepository) {
+  switch (repo.category) {
     case "LIVE":
       return (
         <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
           <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-          <span>LIVE</span>
+          <span>VERIFIED LIVE</span>
         </span>
       );
     case "WORKING":
       return (
         <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold">
           <Cpu className="w-3 h-3" aria-hidden="true" />
-          <span>WORKING</span>
+          <span>WORKING · REPO ONLY</span>
         </span>
       );
     case "IN DEVELOPMENT":
       return (
         <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
           <Clock className="w-3 h-3" aria-hidden="true" />
-          <span>IN DEVELOPMENT</span>
+          <span>
+            {repo.deploymentVerification === "auth-gated"
+              ? "IN DEV · AUTH-GATED DEMO"
+              : repo.deploymentVerification === "unverified"
+                ? "IN DEV · DEPLOYMENT UNVERIFIED"
+                : "IN DEVELOPMENT"}
+          </span>
+        </span>
+      );
+    case "EXPERIMENTAL":
+      return (
+        <span className="inline-flex items-center gap-1 text-violet-600 dark:text-violet-400 font-semibold">
+          <Cpu className="w-3 h-3" aria-hidden="true" />
+          <span>
+            {repo.verifiedLiveUrl ? "EXPERIMENTAL · PAGES PREVIEW" : "EXPERIMENTAL · REPO ONLY"}
+          </span>
         </span>
       );
     case "ARCHIVED":
@@ -77,7 +92,8 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
 
   const updatedFormatted = formatShortDate(repo.updated_at);
   const createdFormatted = formatShortDate(repo.created_at);
-  const isLive = repo.category === "LIVE" && Boolean(repo.verifiedLiveUrl);
+  const hasVerifiedDemo =
+    repo.deploymentVerification === "verified-live" && Boolean(repo.verifiedLiveUrl);
   const descriptionText =
     repo.curatedSummary ||
     repo.description ||
@@ -117,7 +133,15 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
               @{repo.owner.login}
             </a>
             <span aria-hidden="true">·</span>
-            {renderStatusLabel(repo.category)}
+            {renderStatusLabel(repo)}
+            {repo.language && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-[#111318] dark:text-slate-300 font-semibold">
+                  {repo.language}
+                </span>
+              </>
+            )}
             {repo.fork && (
               <>
                 <span aria-hidden="true">·</span>
@@ -237,7 +261,7 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
 
-          {isLive && repo.verifiedLiveUrl && (
+          {hasVerifiedDemo && repo.verifiedLiveUrl && (
             <a
               href={repo.verifiedLiveUrl}
               target="_blank"
@@ -247,7 +271,7 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
               className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
               <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Live Demo</span>
+              <span>{repo.category === "EXPERIMENTAL" ? "Pages Preview" : "Live Demo"}</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           )}

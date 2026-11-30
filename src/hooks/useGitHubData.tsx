@@ -24,7 +24,7 @@ interface GitHubDataContextType {
   isRepoFeatured: (fullName: string) => boolean;
 }
 
-const FEATURED_STORAGE_KEY = "aarush_roy_featured_repo_full_names_v3";
+const FEATURED_STORAGE_KEY = "aarush_roy_featured_repo_full_names_v4";
 
 const GitHubDataContext = createContext<GitHubDataContextType | undefined>(undefined);
 

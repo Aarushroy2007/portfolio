@@ -16,117 +16,102 @@ export interface SkillCategory {
 
 export const defaultSkillCategories: SkillCategory[] = [
   {
-    id: "languages",
+    id: "comfortable-with",
     index: "01",
-    title: "Programming Languages",
-    subtitle: "Core computation & algorithmic implementation",
+    title: "Comfortable with",
+    subtitle: "Core languages, web markup & daily workflow tools",
     description:
-      "Languages used for data structures, system fundamentals, object-oriented programming, and scripting.",
+      "Technologies and tools backed by regular problem-solving practice on LeetCode (@Aarush2025) and completed web repositories across @Aarushroy2007 and @Rikverse.",
     skills: [
       {
-        id: "lang-c",
-        name: "C",
-        context: "Pointers, memory management & foundational data structures",
-      },
-      {
-        id: "lang-java",
+        id: "cw-java",
         name: "Java",
-        context: "Object-oriented design, collections & algorithmic problem solving",
+        context: "75 accepted LeetCode solutions (@Aarush2025), object-oriented programming, and core DSA implementation.",
       },
       {
-        id: "lang-python",
-        name: "Python",
-        context: "Rapid prototyping, AI workflows & automation scripting",
+        id: "cw-c",
+        name: "C",
+        context: "18 accepted LeetCode solutions, pointers, arrays, linked lists, and foundational CSE coursework at KIIT.",
       },
       {
-        id: "lang-js",
+        id: "cw-html-css",
+        name: "HTML5 & CSS3",
+        context: "Semantic markup, responsive layouts, and custom styling across Roy Family Tree, Score-card, Time-Table, and login-page.",
+      },
+      {
+        id: "cw-js",
         name: "JavaScript (ES6+)",
-        context: "Asynchronous web architecture, DOM manipulation & state logic",
-      },
-    ],
-  },
-  {
-    id: "frontend",
-    index: "02",
-    title: "Frontend Engineering",
-    subtitle: "Interactive user interfaces & modern web applications",
-    description:
-      "Crafting accessible, responsive, and motion-refined interfaces with component-driven architectures.",
-    skills: [
-      {
-        id: "fe-html",
-        name: "HTML5",
-        context: "Semantic document structure & accessible web standards",
+        context: "DOM scripting, interactive browser state, and game logic in Team Connect Memory Game and Score-card.",
       },
       {
-        id: "fe-css",
-        name: "CSS3 & Tailwind CSS",
-        context: "Responsive grid layouts, custom design systems & dark-first styling",
+        id: "cw-git-github",
+        name: "Git & GitHub",
+        context: "Source control, repository management, and GitHub Pages / Vercel deployments across @Aarushroy2007 and @Rikverse.",
       },
       {
-        id: "fe-js",
-        name: "JavaScript / TypeScript",
-        context: "Type-safe component state, custom hooks & event handling",
-      },
-      {
-        id: "fe-react",
-        name: "React",
-        context: "Modular single-page applications, stateful views & interactive UI",
-      },
-    ],
-  },
-  {
-    id: "backend-db",
-    index: "03",
-    title: "Backend & Database",
-    subtitle: "Server-side architecture & persistent storage",
-    description:
-      "Server runtimes, systems programming, full-stack application rendering, and relational database querying.",
-    skills: [
-      {
-        id: "be-node",
-        name: "Node.js",
-        context: "REST API routing, asynchronous server-side runtime & backend services",
-      },
-      {
-        id: "be-rust",
-        name: "Rust",
-        context: "High-performance systems programming, memory safety & backend tooling",
-      },
-      {
-        id: "be-react",
-        name: "React",
-        context: "Full-stack component architecture, server-integrated UI & API consumption",
-      },
-      {
-        id: "be-sql",
-        name: "SQL",
-        context: "Relational database schema design, indexing & structured data querying",
-      },
-    ],
-  },
-  {
-    id: "tools",
-    index: "04",
-    title: "Development Tools",
-    subtitle: "Version control & engineering environment",
-    description:
-      "Daily toolchain for collaborative version control, debugging, and iterative software delivery.",
-    skills: [
-      {
-        id: "tool-git",
-        name: "Git",
-        context: "Branching workflows, commit hygiene & version history management",
-      },
-      {
-        id: "tool-github",
-        name: "GitHub",
-        context: "Repository hosting, project documentation & collaborative review",
-      },
-      {
-        id: "tool-vscode",
+        id: "cw-vscode",
         name: "VS Code",
-        context: "Integrated debugging, linting & custom workspace configuration",
+        context: "Primary code editor for development, debugging, and project management.",
+      },
+    ],
+  },
+  {
+    id: "currently-learning",
+    index: "02",
+    title: "Currently learning",
+    subtitle: "Modern web development & algorithmic problem solving",
+    description:
+      "Active areas of study and project building as a B.Tech CSE student at KIIT.",
+    skills: [
+      {
+        id: "cl-react-ts",
+        name: "React & TypeScript",
+        context: "Component architecture, typed props/hooks, and state management used in Mausam, Athenaeum Digital Library, FlowPilot, and this portfolio.",
+      },
+      {
+        id: "cl-tailwind",
+        name: "Tailwind CSS",
+        context: "Responsive grid layouts and dark/light theme styling across Vite + React web applications.",
+      },
+      {
+        id: "cl-dsa",
+        name: "Data Structures & Algorithms",
+        context: "95 problems solved on LeetCode (32 Easy, 52 Medium, 11 Hard) spanning arrays, strings, hashing, sorting, two pointers, and dynamic programming.",
+      },
+      {
+        id: "cl-python",
+        name: "Python",
+        context: "Used for algorithmic scripting and problem solving on LeetCode (Python3).",
+      },
+      {
+        id: "cl-node-express",
+        name: "Node.js & Express",
+        context: "Building REST API routes and backend server entry points in chatbot and full-stack Vite applications.",
+      },
+    ],
+  },
+  {
+    id: "exploring",
+    index: "03",
+    title: "Exploring",
+    subtitle: "AI integrations, interactive visualization & motion",
+    description:
+      "Libraries and concepts currently being explored through prototype builds and experiments.",
+    skills: [
+      {
+        id: "ex-gemini",
+        name: "Gemini GenAI SDK & AI Workflows",
+        context: "Exploring LLM API integration and human-in-the-loop agent workflow prototypes in FlowPilot, WCC-coders, Operon, and CodeLens.",
+      },
+      {
+        id: "ex-motion-gsap",
+        name: "GSAP ScrollTrigger & Motion",
+        context: "Scroll-driven section reveals, timeline progress animations, and spring-based UI interactions in this portfolio.",
+      },
+      {
+        id: "ex-dataviz",
+        name: "Interactive Visualization (Recharts, React Flow, KaTeX)",
+        context: "Experimenting with charts, node graphs, and formula rendering in Mausam, FlowPilot, and Remix AI Concept Lab.",
       },
     ],
   },

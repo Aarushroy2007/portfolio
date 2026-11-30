@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   ArrowUpRight,
   Code,
@@ -8,18 +8,11 @@ import {
   Code2,
   Network,
   Award,
-  AlertCircle,
 } from "lucide-react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import { CodingStatIconType } from "../data/codingStats";
-import {
-  LeetCodeProfileData,
-  VERIFIED_LEETCODE_SNAPSHOT,
-} from "../data/leetcode";
-import { fetchLeetCodeStatistics } from "../services/leetcode";
+import { VERIFIED_LEETCODE_SNAPSHOT } from "../data/leetcode";
 import { SectionHeading } from "../components/SectionHeading";
-import { LeetCodeProfile } from "../components/LeetCodeProfile";
-import { LeetCodeStats } from "../components/LeetCodeStats";
 import { gsap, registerGsapPlugins, prefersReducedMotion } from "../animations/gsapConfig";
 
 function renderStatIcon(icon: CodingStatIconType, accent: "blue" | "violet") {
@@ -51,40 +44,7 @@ function sanitizeDisplayValue(raw: string): string {
 
 export const CodingJourney: React.FC = () => {
   const { personal, codingStats, setIsStudioOpen } = usePortfolioData();
-  const [leetCodeData, setLeetCodeData] = useState<LeetCodeProfileData>(
-    VERIFIED_LEETCODE_SNAPSHOT
-  );
-  const [loadingLeetCode, setLoadingLeetCode] = useState<boolean>(true);
-  const [refreshingLeetCode, setRefreshingLeetCode] = useState<boolean>(false);
-  const [leetCodeNotice, setLeetCodeNotice] = useState<string | null>(null);
-
   const sectionRef = useRef<HTMLElement>(null);
-
-  const loadLeetCode = useCallback(async (forceRefresh = false) => {
-    if (forceRefresh) {
-      setRefreshingLeetCode(true);
-    } else {
-      setLoadingLeetCode(true);
-    }
-    setLeetCodeNotice(null);
-
-    try {
-      const result = await fetchLeetCodeStatistics({ forceRefresh });
-      setLeetCodeData(result.data);
-      setLeetCodeNotice(result.warning);
-    } catch {
-      setLeetCodeNotice(
-        "Displaying verified LeetCode profile snapshot for @Aarush2025."
-      );
-    } finally {
-      setLoadingLeetCode(false);
-      setRefreshingLeetCode(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadLeetCode(false);
-  }, [loadLeetCode]);
 
   useEffect(() => {
     const container = sectionRef.current;
@@ -150,16 +110,11 @@ export const CodingJourney: React.FC = () => {
     return () => mm.revert();
   }, []);
 
-  const resolvedStatCards = codingStats.map((card) => {
-    if (card.id === "problems-solved" && (card.value === "95" || card.value === "—")) {
-      return {
-        ...card,
-        value: String(leetCodeData.totalSolved),
-        description: `${leetCodeData.easySolved} Easy · ${leetCodeData.mediumSolved} Medium · ${leetCodeData.hardSolved} Hard solved on LeetCode (@${leetCodeData.username}).`,
-      };
-    }
-    return card;
-  });
+  const scrollToLeetCode = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const el = document.getElementById("leetcode");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <section
@@ -170,10 +125,10 @@ export const CodingJourney: React.FC = () => {
     >
       <div className="container-1200">
         <SectionHeading
-          index="06"
+          index="07"
           kicker="Coding Journey"
-          title="Coding Journey & LeetCode Statistics"
-          description="Integrated with my live LeetCode profile (@Aarush2025) and GitHub accounts (@Aarushroy2007 and @Rikverse), tracking algorithmic problem solving across Java, C, Python, and JavaScript."
+          title="Coding Journey & Engineering Progression"
+          description="High-level summary of algorithmic problem-solving milestones, core programming languages (Java, C, Python, JavaScript), and systems progression across KIIT coursework and independent builds."
           align="split"
           headingId="coding-journey-heading"
         />
@@ -185,14 +140,12 @@ export const CodingJourney: React.FC = () => {
         >
           <div className="flex flex-wrap items-center gap-3">
             <a
-              href={leetCodeData.profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#leetcode"
+              onClick={scrollToLeetCode}
               className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
               <Code className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>LeetCode · @{leetCodeData.username}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>View Dedicated LeetCode Tab (@{VERIFIED_LEETCODE_SNAPSHOT.username})</span>
             </a>
 
             <a
@@ -230,7 +183,7 @@ export const CodingJourney: React.FC = () => {
 
         {/* 1. Four Sophisticated Top-Level Statistic Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10 items-stretch">
-          {resolvedStatCards.map((card) => {
+          {codingStats.map((card) => {
             const displayValue = sanitizeDisplayValue(card.value);
             const isBlue = card.accent === "blue";
 
@@ -296,27 +249,7 @@ export const CodingJourney: React.FC = () => {
           })}
         </div>
 
-        {/* Optional Status Notice */}
-        {leetCodeNotice && (
-          <div className="mb-8 rounded-lg border border-blue-500/30 bg-blue-500/5 px-4 py-3 flex items-center gap-2.5 text-xs font-mono text-[#525767] dark:text-slate-300">
-            <AlertCircle className="w-4 h-4 text-blue-500 shrink-0" aria-hidden="true" />
-            <span>{leetCodeNotice}</span>
-          </div>
-        )}
-
-        {/* 2. Dedicated LeetCode Profile & Statistics Dashboard */}
-        <div className="space-y-8 mb-12">
-          <LeetCodeProfile
-            data={leetCodeData}
-            loading={loadingLeetCode}
-            refreshing={refreshingLeetCode}
-            onRefresh={() => loadLeetCode(true)}
-          />
-
-          <LeetCodeStats data={leetCodeData} />
-        </div>
-
-        {/* 3. Problem-Solving Progression Milestones */}
+        {/* 2. Problem-Solving Progression Milestones */}
         <div
           data-gsap-reveal
           className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8"
@@ -324,7 +257,7 @@ export const CodingJourney: React.FC = () => {
           <div className="pb-5 mb-6 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
             <div>
               <span className="mono-kicker text-blue-600 dark:text-blue-400">
-                04 / Algorithmic Engineering Milestones
+                Algorithmic Engineering Milestones
               </span>
               <h3 className="text-xl font-bold font-display text-slate-950 dark:text-white mt-1">
                 Problem-Solving & Systems Progression

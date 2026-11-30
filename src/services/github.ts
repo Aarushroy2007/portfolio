@@ -20,7 +20,7 @@ export type {
   DeploymentVerificationState,
 };
 
-const SESSION_CACHE_KEY = "aarush_roy_github_collection_v3";
+const SESSION_CACHE_KEY = "aarush_roy_github_collection_v4";
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 interface CachedPayload {
@@ -53,30 +53,13 @@ export function normalizeExternalUrl(rawUrl: string | null | undefined): string 
   }
 }
 
-/**
- * Browser-safe reachability probe for unknown deployment URLs.
- */
-export async function probeUrlReachability(url: string): Promise<boolean> {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-    await fetch(url, {
-      method: "HEAD",
-      mode: "no-cors",
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function classifyAndEnrichRepository(
-  raw: Record<string, any>,
+  raw: Record<string, unknown>,
   account: GitHubAccountConfig
 ): GitHubRepository {
-  const fullName: string = raw.full_name || `${account.username}/${raw.name}`;
+  const rawName = typeof raw.name === "string" ? raw.name : "repository";
+  const fullName: string =
+    typeof raw.full_name === "string" ? raw.full_name : `${account.username}/${rawName}`;
   const lowerFullName = fullName.toLowerCase();
 
   const curatedMatch = CURATED_FEATURED_PROJECTS.find(
@@ -97,34 +80,36 @@ function classifyAndEnrichRepository(
     verifiedLiveUrl = curatedMatch.verifiedLiveUrl;
     deploymentVerification = "verified-live";
   } else if (rawHomepage && !normalizedHomepage) {
-    // Homepage pointed back to github.com
     verifiedLiveUrl = null;
     deploymentVerification = "invalid-github-self-link";
   } else if (normalizedHomepage) {
-    verifiedLiveUrl = normalizedHomepage;
-    deploymentVerification = "verified-live";
+    // Unknown external homepage that has not been verified via HTTP inspection
+    verifiedLiveUrl = null;
+    deploymentVerification = "unverified";
   }
 
   const isArchived = Boolean(raw.archived);
   const size = typeof raw.size === "number" ? raw.size : 0;
-  const language: string | null = raw.language ?? null;
-  const topics: string[] = Array.isArray(raw.topics) ? raw.topics : [];
+  const language: string | null = typeof raw.language === "string" ? raw.language : null;
+  const topics: string[] = Array.isArray(raw.topics)
+    ? raw.topics.filter((t): t is string => typeof t === "string")
+    : [];
 
   // Determine honest ProjectCategoryType
   let category: ProjectCategoryType = "IN DEVELOPMENT";
 
   if (isArchived) {
     category = "ARCHIVED";
+  } else if (knownDeployment?.categoryOverride) {
+    category = knownDeployment.categoryOverride;
   } else if (curatedMatch) {
     category = curatedMatch.category;
   } else if (verifiedLiveUrl && deploymentVerification === "verified-live") {
     category = "LIVE";
-  } else if (
-    size > 15 &&
-    language &&
-    !/^(trial|tiral|demo|sih)$/i.test(raw.name)
-  ) {
+  } else if (size > 30 && language) {
     category = "WORKING";
+  } else if (size <= 15) {
+    category = "EXPERIMENTAL";
   } else {
     category = "IN DEVELOPMENT";
   }
@@ -138,13 +123,20 @@ function classifyAndEnrichRepository(
   for (const topic of topics) techSet.add(topic);
 
   const technologies = Array.from(techSet);
+  const rawOwner =
+    typeof raw.owner === "object" && raw.owner !== null
+      ? (raw.owner as Record<string, unknown>)
+      : {};
 
   return {
-    id: raw.id,
-    name: raw.name,
+    id: typeof raw.id === "number" ? raw.id : 0,
+    name: rawName,
     full_name: fullName,
-    description: raw.description ?? null,
-    html_url: raw.html_url,
+    description: typeof raw.description === "string" ? raw.description : null,
+    html_url:
+      typeof raw.html_url === "string"
+        ? raw.html_url
+        : `https://github.com/${fullName}`,
     homepage: rawHomepage || null,
     verifiedLiveUrl,
     deploymentVerification,
@@ -152,23 +144,37 @@ function classifyAndEnrichRepository(
     language,
     topics,
     technologies,
-    stargazers_count: typeof raw.stargazers_count === "number" ? raw.stargazers_count : 0,
+    stargazers_count:
+      typeof raw.stargazers_count === "number" ? raw.stargazers_count : 0,
     forks_count: typeof raw.forks_count === "number" ? raw.forks_count : 0,
     size,
     has_pages: Boolean(raw.has_pages),
-    updated_at: raw.updated_at,
-    created_at: raw.created_at,
-    pushed_at: raw.pushed_at || raw.updated_at,
+    updated_at:
+      typeof raw.updated_at === "string" ? raw.updated_at : new Date().toISOString(),
+    created_at:
+      typeof raw.created_at === "string" ? raw.created_at : new Date().toISOString(),
+    pushed_at:
+      typeof raw.pushed_at === "string"
+        ? raw.pushed_at
+        : typeof raw.updated_at === "string"
+          ? raw.updated_at
+          : new Date().toISOString(),
     fork: Boolean(raw.fork),
     archived: isArchived,
+    visibility: typeof raw.visibility === "string" ? raw.visibility : "public",
     owner: {
-      login: raw.owner?.login || account.username,
-      avatar_url: raw.owner?.avatar_url || "",
-      html_url: raw.owner?.html_url || account.profileUrl,
+      login:
+        typeof rawOwner.login === "string" ? rawOwner.login : account.username,
+      avatar_url:
+        typeof rawOwner.avatar_url === "string" ? rawOwner.avatar_url : "",
+      html_url:
+        typeof rawOwner.html_url === "string"
+          ? rawOwner.html_url
+          : account.profileUrl,
     },
     sourceProfile: account.username,
     sourceProfileUrl: account.profileUrl,
-    displayTitle: curatedMatch?.displayTitle || raw.name,
+    displayTitle: curatedMatch?.displayTitle || rawName,
     curatedSummary: curatedMatch?.curatedSummary,
     architectureHighlights: curatedMatch?.architectureHighlights,
     previewImage: curatedMatch?.previewImage,
@@ -295,7 +301,14 @@ async function fetchAllProfileRepositories(
     }
 
     for (const item of rawPage) {
-      const repo = classifyAndEnrichRepository(item, account);
+      if (typeof item !== "object" || item === null) continue;
+      const record = item as Record<string, unknown>;
+      // Never include private or non-public repositories
+      if (record.private === true) continue;
+      if (typeof record.visibility === "string" && record.visibility !== "public") {
+        continue;
+      }
+      const repo = classifyAndEnrichRepository(record, account);
       allRepos.push(repo);
     }
 

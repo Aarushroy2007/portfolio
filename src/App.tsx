@@ -10,12 +10,14 @@ import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { ContentStudioModal } from "./components/ContentStudioModal";
 import { CursorFloatingTarget } from "./components/CursorFloatingTarget";
+import { LayeredBackground } from "./components/LayeredBackground";
 import { Hero } from "./sections/Hero";
 import { About } from "./sections/About";
 import { Education } from "./sections/Education";
 import { Skills } from "./sections/Skills";
 import { Projects } from "./sections/Projects";
 import { GitHubArchive } from "./sections/GitHubArchive";
+import { LeetCodeSection } from "./sections/LeetCodeSection";
 import { CodingJourney } from "./sections/CodingJourney";
 import { Timeline } from "./sections/Timeline";
 import { Achievements } from "./sections/Achievements";
@@ -29,6 +31,7 @@ const SECTION_IDS = [
   "skills",
   "projects",
   "github-archive",
+  "leetcode",
   "coding-journey",
   "timeline",
   "achievements",
@@ -92,8 +95,8 @@ function PortfolioLayout() {
 
   return (
     <div className="min-h-screen w-full max-w-full bg-[#f6f5f1] text-[#111318] dark:bg-[#0a0b10] dark:text-[#f3f4f8] transition-colors duration-300 overflow-x-clip relative">
-      {/* Subtle Film-Grain Texture Overlay */}
-      <div aria-hidden="true" className="bg-film-grain fixed inset-0 z-10 pointer-events-none" />
+      {/* Unified 6-Layer Lightweight Site Background System */}
+      <LayeredBackground activeSection={activeSection} />
 
       {/* Skip-to-Content Link for Keyboard & Screen Reader Users */}
       <a
@@ -112,6 +115,7 @@ function PortfolioLayout() {
         <Skills />
         <Projects />
         <GitHubArchive />
+        <LeetCodeSection />
         <CodingJourney />
         <Timeline />
         <Achievements />

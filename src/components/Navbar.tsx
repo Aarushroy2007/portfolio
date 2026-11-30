@@ -12,6 +12,7 @@ const PRIMARY_NAV_ITEMS = [
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
   { id: "github-archive", label: "GitHub" },
+  { id: "leetcode", label: "LeetCode" },
   { id: "coding-journey", label: "Journey" },
 ];
 
@@ -22,10 +23,11 @@ const MOBILE_NAV_ITEMS = [
   { id: "skills", label: "03 / Technical Skills" },
   { id: "projects", label: "04 / Featured Projects" },
   { id: "github-archive", label: "05 / GitHub Archive" },
-  { id: "coding-journey", label: "06 / Coding & LeetCode" },
-  { id: "timeline", label: "07 / Timeline" },
-  { id: "achievements", label: "08 / Achievements" },
-  { id: "contact", label: "09 / Contact" },
+  { id: "leetcode", label: "06 / LeetCode" },
+  { id: "coding-journey", label: "07 / Coding Journey" },
+  { id: "timeline", label: "08 / Timeline" },
+  { id: "achievements", label: "09 / Achievements" },
+  { id: "contact", label: "10 / Contact" },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
@@ -104,10 +106,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           {personal.monogram} · {personal.name}
         </a>
 
-        {/* Zone 2: 5 concise single-line text navigation links */}
+        {/* Zone 2: Concise single-line text navigation tabs */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-8 text-sm font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const isActive =

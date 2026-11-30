@@ -16,68 +16,126 @@ export const GITHUB_ACCOUNTS: GitHubAccountConfig[] = [
 ];
 
 /**
- * Manually curated Featured Projects selected by their exact GitHub repository `full_name`.
- * Every entry below has been verified against the live GitHub REST API, package.json, README,
- * and live HTTP deployment endpoints across @Aarushroy2007 and @Rikverse.
+ * Curated Featured Projects selected by their exact public GitHub repository `full_name`.
+ * Every entry below corresponds to a currently public repository verified via the live GitHub REST API,
+ * its actual package.json / metadata.json / README.md, and HTTP-200 deployment checks across
+ * @Aarushroy2007 and @Rikverse. Simple HTML/CSS practice exercises are kept in the full archive.
  */
 export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
   {
-    fullName: "Rikverse/shii",
+    fullName: "Rikverse/SIH",
     displayTitle: "Mausam — Smart Weather Intelligence Platform",
     curatedSummary:
-      "Smart weather and atmospheric intelligence web platform built for SIH 2026 by Team Algnite. Delivers real-time weather, AQI, UV index, humidity, wind, pollen, sea conditions, tides, and soil moisture insights in one unified interface.",
+      "Smart weather and atmospheric intelligence web platform built for SIH 2026 by Team Algnite. Provides location-based insights for weather, AQI, UV index, humidity, wind, pollen, sea conditions, tides, and soil moisture in one interface.",
     technologies: ["React", "TypeScript", "Tailwind CSS", "Recharts", "India SVG Maps", "Vite"],
     verifiedLiveUrl: "https://mausamgovt.vercel.app/",
     category: "LIVE",
     architectureHighlights: [
-      "Real-time multi-parameter atmospheric dashboard covering AQI, UV index, tides, and soil moisture",
-      "Interactive location-based geospatial visualization across Indian regions using SVG map layers",
-      "Data visualization charts engineered with Recharts and responsive Tailwind CSS cards",
-      "Verified live production deployment hosted on Vercel",
+      "Multi-parameter atmospheric dashboard covering AQI, UV index, tides, and soil moisture",
+      "Interactive geospatial visualization across Indian regions using @svg-maps/india",
+      "Data visualization charts built with Recharts and responsive Tailwind CSS components",
+      "Verified live production deployment hosted on Vercel (https://mausamgovt.vercel.app/)",
     ],
   },
   {
-    fullName: "Aarushroy2007/test_library",
+    fullName: "Aarushroy2007/DIGITAL-LIBRARY",
     displayTitle: "Athenaeum Digital Library System",
     curatedSummary:
-      "Institutional digital library web application featuring catalog search, physical accession tracking, patron loans, holds management, a librarian command console, and a distraction-free Digital Reading Room.",
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Express", "Lucide React", "Vite"],
-    verifiedLiveUrl: "https://test-library-ten.vercel.app",
+      "Institutional digital library web application featuring database-backed catalog search, physical accession tracking, patron loans, holds management, a librarian command console, and a distraction-free Digital Reading Room.",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "Express", "Motion", "Vite"],
+    verifiedLiveUrl: "https://test-library-ten.vercel.app/",
     category: "LIVE",
     architectureHighlights: [
-      "Database-backed catalog search with physical accession tracking and patron loan states",
-      "Dedicated Librarian Command Console for managing holds, circulation, and inventory",
+      "Catalog search with physical accession tracking and patron loan state management",
+      "Librarian Command Console for managing holds, circulation, and inventory",
       "Distraction-free Digital Reading Room interface for long-form document reading",
-      "Verified live production deployment hosted on Vercel",
+      "Verified live production deployment hosted on Vercel (https://test-library-ten.vercel.app/)",
+    ],
+  },
+  {
+    fullName: "Aarushroy2007/FLOW-PILOT",
+    displayTitle: "FlowPilot — AI Business Process Automation Platform",
+    curatedSummary:
+      "AI-powered business process automation web application featuring human-in-the-loop approval checkpoints, a visual node-based workflow builder, agent management views, and operational analytics.",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "React Flow (@xyflow/react)", "Recharts", "Gemini GenAI SDK"],
+    verifiedLiveUrl: null,
+    category: "WORKING",
+    previewImage: "/src/assets/images/project_flowpilot_preview_1795890439163.jpg",
+    architectureHighlights: [
+      "Visual directed workflow builder powered by @xyflow/react with step inspection",
+      "Dedicated human-in-the-loop Approvals, Agents, Activity, and Analytics workspaces",
+      "Full-stack React, TypeScript, and Express implementation integrated with @google/genai",
+    ],
+  },
+  {
+    fullName: "Rikverse/Data-forge",
+    displayTitle: "Remix AI Concept Lab — Recurrent Latent Reasoning & BDH",
+    curatedSummary:
+      "Interactive AI educational laboratory designed to make frontier AI concepts click—exploring Recurrent Latent Reasoning and Dragon Hatchling (BDH/BDH-CQ) with interactive experiments, formula rendering, and progress tracking.",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "KaTeX", "Motion", "Vite"],
+    verifiedLiveUrl: "https://data-forge-cyan.vercel.app/",
+    category: "LIVE",
+    architectureHighlights: [
+      "Interactive concept simulations with notebook cells, experiments, and quiz progress tracking",
+      "Integrated KaTeX mathematical typesetting for clean equation and state rendering",
+      "Verified live production deployment hosted on Vercel (https://data-forge-cyan.vercel.app/)",
     ],
   },
   {
     fullName: "Aarushroy2007/WCC-coders",
     displayTitle: "AI Agent Workflow Platform",
     curatedSummary:
-      "Intelligent AI agent orchestration platform designed around 'Autonomy with Accountability'—executing complex multi-step workflows while providing transparent execution state inspection and human-in-the-loop control.",
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Gemini GenAI SDK", "Express", "Framer Motion"],
+      "Intelligent AI agent orchestration platform designed around 'Autonomy with Accountability'—executing multi-step tasks while providing a transparent view of active reasoning, completed steps, and user intervention controls.",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "Gemini GenAI SDK", "Express", "Motion"],
     verifiedLiveUrl: null,
     category: "WORKING",
-    previewImage: "/src/assets/images/project_flowpilot_preview_1795890439163.jpg",
     architectureHighlights: [
-      "Transparent multi-step agent task pipeline showing active reasoning, completed steps, and intervention checkpoints",
-      "Human-in-the-loop approval architecture preventing black-box autonomous execution",
-      "Full-stack TypeScript, React, and Express implementation powered by @google/genai",
+      "Transparent multi-step agent task pipeline showing active reasoning and intervention checkpoints",
+      "Human-in-the-loop approval workflow preventing black-box execution",
+      "TypeScript, React, and Express architecture powered by @google/genai",
     ],
   },
   {
-    fullName: "Rikverse/Data-forge",
-    displayTitle: "ThinkLoop (Data-Forge) — Interactive System Explorer",
+    fullName: "Rikverse/operon",
+    displayTitle: "Operon — Multi-Agent Autonomous Operations Platform",
     curatedSummary:
-      "Interactive conceptual modeling and mathematical visualization web application built to explore dynamic system states ('See. Change. Understand.') with real-time formula rendering.",
-    technologies: ["React", "TypeScript", "Tailwind CSS", "KaTeX", "Framer Motion", "Vite"],
-    verifiedLiveUrl: "https://data-forge-cyan.vercel.app",
-    category: "LIVE",
+      "Multi-agent operations web platform ('Autonomous Operations, Under Human Control') for Support, Finance, HR, and Operations workflows with human-in-the-loop governance and analytics charts.",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "Recharts", "JSZip", "Gemini GenAI SDK"],
+    verifiedLiveUrl: null,
+    category: "WORKING",
     architectureHighlights: [
-      "Interactive parameter manipulation with immediate visual and mathematical feedback",
-      "Integrated KaTeX mathematical typesetting for clean equation and state rendering",
-      "Verified live deployment hosted on Vercel",
+      "Cross-department operational views covering Support, Finance, HR, and Operations",
+      "Interactive analytics charting with Recharts and client-side archive packaging via JSZip",
+      "Express backend configuration integrated with @google/genai",
+    ],
+  },
+  {
+    fullName: "Rikverse/tiral",
+    displayTitle: "CodeLens — Developer Code Comprehension & Debugging App",
+    curatedSummary:
+      "Beginner-friendly developer productivity web application ('Don't just run your code. Understand it.') that explains code line-by-line, diagnoses syntax and logic errors with root-cause context, and supports archive export.",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "JSZip", "Gemini GenAI SDK", "Express"],
+    verifiedLiveUrl: null,
+    category: "WORKING",
+    architectureHighlights: [
+      "Line-by-line code comprehension and root-cause debugging workspace for learners",
+      "Client-side project archive inspection and export powered by JSZip",
+      "React, TypeScript, Tailwind CSS, and Express stack with @google/genai",
+    ],
+  },
+  {
+    fullName: "Aarushroy2007/portfolio",
+    displayTitle: "Aarush Roy — Personal Developer Portfolio",
+    curatedSummary:
+      "Personal developer portfolio engineered with React 19, TypeScript, Tailwind CSS v4, GSAP ScrollTrigger, and Motion—integrating live dual-profile GitHub REST API aggregation and LeetCode statistics.",
+    technologies: ["React 19", "TypeScript", "Tailwind CSS v4", "GSAP ScrollTrigger", "Motion", "GitHub REST API"],
+    verifiedLiveUrl: "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
+    category: "LIVE",
+    previewImage: "/src/assets/images/project_portfolio_preview_1795890438882.jpg",
+    architectureHighlights: [
+      "Live paginated GitHub REST API client merging @Aarushroy2007 and @Rikverse repositories",
+      "Dual-theme design system with GSAP scroll animations and spring-driven floating cursor target",
+      "Verified live deployments on Vercel (https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/) and GitHub Pages (https://aarushroy2007.github.io/portfolio/)",
     ],
   },
   {
@@ -91,95 +149,14 @@ export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     previewImage: "/src/assets/images/project_family_tree_preview_1795890437327.jpg",
     architectureHighlights: [
       "Multi-generational family lineage structure rendered directly in the browser",
-      "Clean custom CSS styling and responsive layout for desktop and mobile viewing",
-      "Verified live deployment published via GitHub Pages",
-    ],
-  },
-  {
-    fullName: "Aarushroy2007/inkloom",
-    displayTitle: "Inkloom — AI Brand & Logo Construction Engine",
-    curatedSummary:
-      "Specialized AI model suite for brand and logo design—combining a brand-analysis constraint model, typography and symbol generators, and a composition engine that produces lockups and clear-space rules.",
-    technologies: ["TypeScript", "Monorepo Architecture", "AI Design Models", "Web Platform"],
-    verifiedLiveUrl: "https://inkloom.art",
-    category: "LIVE",
-    architectureHighlights: [
-      "Multi-package monorepo architecture (@inkloom/api, @inkloom/core, @inkloom/db, @inkloom/email)",
-      "Rule-based composition engine constructing scalable vector marks and typographic lockups",
-      "Verified live platform accessible at inkloom.art",
-    ],
-  },
-  {
-    fullName: "Rikverse/matching-game",
-    displayTitle: "Team Connect Memory Game",
-    curatedSummary:
-      "Interactive browser-based memory and card-matching game engineered with vanilla JavaScript DOM state management and responsive CSS grid animations.",
-    technologies: ["JavaScript", "HTML5", "CSS3", "GitHub Pages"],
-    verifiedLiveUrl: "https://rikverse.github.io/matching-game/",
-    category: "LIVE",
-    architectureHighlights: [
-      "Client-side game loop managing flip states, match validation, and turn counters",
-      "Zero-dependency vanilla JavaScript and CSS implementation",
-      "Verified live deployment published via GitHub Pages",
-    ],
-  },
-  {
-    fullName: "Aarushroy2007/Score-card",
-    displayTitle: "Interactive Sports & Match Scorecard",
-    curatedSummary:
-      "Web-based scorecard utility built with semantic HTML, custom CSS, and JavaScript for tracking live match scores and player statistics.",
-    technologies: ["HTML5", "CSS3", "JavaScript", "GitHub Pages"],
-    verifiedLiveUrl: "https://aarushroy2007.github.io/Score-card/",
-    category: "LIVE",
-    architectureHighlights: [
-      "Clean tabular score tracking interface with instant DOM updates",
-      "Verified live deployment published via GitHub Pages",
-    ],
-  },
-  {
-    fullName: "Rikverse/operon",
-    displayTitle: "Operon — Full-Stack Analytics & Archive Utility",
-    curatedSummary:
-      "TypeScript and React full-stack web application integrating data visualization charts, client-side ZIP archive processing, and Gemini AI capabilities.",
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Recharts", "JSZip", "Express"],
-    verifiedLiveUrl: null,
-    category: "WORKING",
-    architectureHighlights: [
-      "Client-side file packaging and inspection powered by JSZip",
-      "Interactive analytics charting with Recharts and modular React 19 components",
-      "Express backend configuration with Gemini API integration",
-    ],
-  },
-  {
-    fullName: "Rikverse/chatbot",
-    displayTitle: "Conversational Chatbot Backend Service",
-    curatedSummary:
-      "Node.js and Express backend service providing conversational API endpoints with CORS support and environment-driven configuration.",
-    technologies: ["JavaScript", "Node.js", "Express", "REST API"],
-    verifiedLiveUrl: null,
-    category: "WORKING",
-    architectureHighlights: [
-      "Modular Express server architecture with cross-origin resource sharing (CORS)",
-      "Note: Public Vercel preview URL requires Vercel authentication, so it is classified honestly as a Working Project rather than a public Live Demo",
-    ],
-  },
-  {
-    fullName: "Aarushroy2007/Aegis",
-    displayTitle: "Aegis — Autonomous AI Task Execution Platform",
-    curatedSummary:
-      "Next-generation AI agent platform repository focused on autonomous task execution with transparent workflows and human control checkpoints.",
-    technologies: ["AI Agent Architecture", "Workflow Orchestration"],
-    verifiedLiveUrl: null,
-    category: "IN DEVELOPMENT",
-    architectureHighlights: [
-      "Early-stage specification and repository initialization for autonomous agent guardrails",
+      "Custom CSS layout and responsive browser presentation",
+      "Verified live deployment published via GitHub Pages (https://rikverse.github.io/roy-family-wheel/)",
     ],
   },
 ];
 
 /**
  * Default list of repository `full_name` identifiers selected for the Featured Projects showcase.
- * You can add or remove any `owner/repo` string here to control which repositories appear in Featured Projects.
  */
 export const DEFAULT_FEATURED_PROJECT_FULL_NAMES: string[] = CURATED_FEATURED_PROJECTS.map(
   (p) => p.fullName
@@ -188,79 +165,97 @@ export const DEFAULT_FEATURED_PROJECT_FULL_NAMES: string[] = CURATED_FEATURED_PR
 /**
  * Known deployment verification map based on HTTP inspection of homepage and GitHub Pages endpoints:
  * - Prevents self-referential GitHub profile URLs (e.g. `https://github.com/Aarushroy2007`) from being mislabeled as live deployments.
- * - Prevents Vercel authentication-gated URLs (e.g. `https://chatbot-rikverses-projects.vercel.app`) from being mislabeled as public live demos.
- * - Supplies verified HTTP-200 GitHub Pages URLs for repositories with `has_pages: true` where `homepage` was left blank.
+ * - Prevents Vercel authentication-gated URLs (e.g. `https://chatbot-rikverses-projects.vercel.app` and `https://portfolio-sih-8cf5.vercel.app`) from being mislabeled as public live demos.
+ * - Excludes 404 GitHub Pages endpoints (e.g. `https://rikverse.github.io/ethics/`).
  */
 export const KNOWN_VERIFIED_DEPLOYMENTS: Record<
   string,
   {
     verifiedLiveUrl: string | null;
     state: "verified-live" | "auth-gated" | "invalid-github-self-link" | "no-deployment";
+    categoryOverride?: "LIVE" | "WORKING" | "IN DEVELOPMENT" | "EXPERIMENTAL" | "ARCHIVED";
   }
 > = {
-  "rikverse/shii": {
+  "rikverse/sih": {
     verifiedLiveUrl: "https://mausamgovt.vercel.app/",
     state: "verified-live",
+    categoryOverride: "LIVE",
   },
-  "aarushroy2007/test_library": {
-    verifiedLiveUrl: "https://test-library-ten.vercel.app",
+  "aarushroy2007/digital-library": {
+    verifiedLiveUrl: "https://test-library-ten.vercel.app/",
     state: "verified-live",
+    categoryOverride: "LIVE",
   },
   "rikverse/data-forge": {
-    verifiedLiveUrl: "https://data-forge-cyan.vercel.app",
+    verifiedLiveUrl: "https://data-forge-cyan.vercel.app/",
     state: "verified-live",
+    categoryOverride: "LIVE",
   },
-  "aarushroy2007/inkloom": {
-    verifiedLiveUrl: "https://inkloom.art",
+  "aarushroy2007/portfolio": {
+    verifiedLiveUrl: "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
     state: "verified-live",
+    categoryOverride: "LIVE",
   },
   "rikverse/roy-family-wheel": {
     verifiedLiveUrl: "https://rikverse.github.io/roy-family-wheel/",
     state: "verified-live",
+    categoryOverride: "LIVE",
   },
   "rikverse/matching-game": {
     verifiedLiveUrl: "https://rikverse.github.io/matching-game/",
     state: "verified-live",
+    categoryOverride: "LIVE",
   },
   "aarushroy2007/score-card": {
     verifiedLiveUrl: "https://aarushroy2007.github.io/Score-card/",
     state: "verified-live",
+    categoryOverride: "LIVE",
   },
+  // Early HTML/CSS practice & experimental repositories (with verified GitHub Pages previews):
   "aarushroy2007/time-table": {
     verifiedLiveUrl: "https://aarushroy2007.github.io/Time-Table/",
     state: "verified-live",
+    categoryOverride: "EXPERIMENTAL",
   },
   "aarushroy2007/protfolio": {
     verifiedLiveUrl: "https://aarushroy2007.github.io/Protfolio/",
     state: "verified-live",
-  },
-  "rikverse/login-page": {
-    verifiedLiveUrl: "https://rikverse.github.io/login-page/",
-    state: "verified-live",
-  },
-  "rikverse/time-table": {
-    verifiedLiveUrl: "https://rikverse.github.io/time-table/",
-    state: "verified-live",
-  },
-  "rikverse/poprtfolio": {
-    verifiedLiveUrl: "https://rikverse.github.io/poprtfolio/",
-    state: "verified-live",
+    categoryOverride: "EXPERIMENTAL",
   },
   "aarushroy2007/ethics.-final": {
     verifiedLiveUrl: "https://aarushroy2007.github.io/ethics.-final/",
     state: "verified-live",
+    categoryOverride: "EXPERIMENTAL",
   },
-  // Auth-gated or invalid homepage links verified during inspection:
+  "rikverse/login-page": {
+    verifiedLiveUrl: "https://rikverse.github.io/login-page/",
+    state: "verified-live",
+    categoryOverride: "EXPERIMENTAL",
+  },
+  "rikverse/time-table": {
+    verifiedLiveUrl: "https://rikverse.github.io/time-table/",
+    state: "verified-live",
+    categoryOverride: "EXPERIMENTAL",
+  },
+  "rikverse/poprtfolio": {
+    verifiedLiveUrl: "https://rikverse.github.io/poprtfolio/",
+    state: "verified-live",
+    categoryOverride: "EXPERIMENTAL",
+  },
+  // Auth-gated, 404, or self-link repositories verified during HTTP inspection:
   "rikverse/chatbot": {
     verifiedLiveUrl: null,
     state: "auth-gated",
+    categoryOverride: "IN DEVELOPMENT",
   },
   "aarushroy2007/aarushroy2007": {
     verifiedLiveUrl: null,
     state: "invalid-github-self-link",
+    categoryOverride: "EXPERIMENTAL",
   },
   "rikverse/ethics": {
     verifiedLiveUrl: null,
     state: "no-deployment",
+    categoryOverride: "EXPERIMENTAL",
   },
 };

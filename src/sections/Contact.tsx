@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Mail, Github, Linkedin, ArrowUpRight, Copy, Check, Send } from "lucide-react";
+import { Mail, Github, Linkedin, ArrowUpRight, Copy, Check, Send, Code } from "lucide-react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import { SectionHeading } from "../components/SectionHeading";
 import { animateSectionReveal } from "../animations/scrollAnimations";
@@ -42,11 +42,11 @@ export const Contact: React.FC = () => {
       id="contact"
       ref={sectionRef}
       aria-labelledby="contact-heading"
-      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80 bg-[#eeece6]/50 dark:bg-[#0d0f17]"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
     >
       <div className="container-1200">
         <SectionHeading
-          index="09"
+          index="10"
           kicker="Contact"
           title="Let's Collaborate on Engineering & Digital Products"
           description="Open to software development internships, collaborative engineering projects, hackathon teams, and discussions on web architecture or AI workflows."
@@ -140,24 +140,46 @@ export const Contact: React.FC = () => {
                   </a>
 
                   <a
-                    href={personal.linkedinUrl}
+                    href={personal.leetcodeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
                   >
                     <div className="flex items-center gap-3">
-                      <Linkedin className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                      <Code className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                       <div>
                         <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
-                          LinkedIn
+                          LeetCode · @Aarush2025
                         </div>
                         <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-                          Academic & professional network
+                          Algorithmic problem solving & DSA profile
                         </div>
                       </div>
                     </div>
                     <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
                   </a>
+
+                  {personal.linkedinUrl && (
+                    <a
+                      href={personal.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Linkedin className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                        <div>
+                          <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
+                            LinkedIn
+                          </div>
+                          <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
+                            Academic & professional network
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>

@@ -30,7 +30,7 @@ export const Skills: React.FC = () => {
           index="03"
           kicker="Skills"
           title="Categorized Engineering Stack & Toolchain"
-          description="Organized by functional domain across core programming languages, frontend architecture, backend & database systems, and development tools."
+          description="Organized honestly by experience tier—separating core tools I am comfortable building with from technologies I am currently learning and emerging concepts I am actively exploring."
           align="left"
           headingId="skills-heading"
         />

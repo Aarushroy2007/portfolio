@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUp, Github, Linkedin, Mail, SlidersHorizontal } from "lucide-react";
+import { ArrowUp, Github, Linkedin, Mail, SlidersHorizontal, Code } from "lucide-react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 
 export const Footer: React.FC = () => {
@@ -45,6 +45,7 @@ export const Footer: React.FC = () => {
               { id: "skills", label: "Skills" },
               { id: "projects", label: "Projects" },
               { id: "github-archive", label: "GitHub Archive" },
+              { id: "leetcode", label: "LeetCode" },
               { id: "coding-journey", label: "Journey" },
               { id: "timeline", label: "Timeline" },
               { id: "achievements", label: "Achievements" },
@@ -108,15 +109,27 @@ export const Footer: React.FC = () => {
               <span>@Rikverse</span>
             </a>
             <a
-              href={personal.linkedinUrl}
+              href={personal.leetcodeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="LinkedIn Profile"
+              aria-label="LeetCode Profile Aarush2025"
               className="min-h-[44px] inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
             >
-              <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>LinkedIn</span>
+              <Code className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>LeetCode</span>
             </a>
+            {personal.linkedinUrl && (
+              <a
+                href={personal.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn Profile"
+                className="min-h-[44px] inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
+              >
+                <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>LinkedIn</span>
+              </a>
+            )}
             <a
               href={`mailto:${personal.email}`}
               aria-label="Email Aarush Roy"

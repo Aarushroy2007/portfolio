@@ -166,7 +166,7 @@
   text-wrap: balance;
 }
 
-/* Subtle architectural grid overlay */
+/* Subtle architectural grid overlay (retained for blueprint cards) */
 .bg-architectural-grid {
   background-size: 48px 48px;
   background-image:
@@ -180,11 +180,265 @@
     linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
 }
 
-/* Subtle film-grain noise overlay (~4% opacity) */
-.film-grain-overlay {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
-  background-size: 24px 24px;
+/* ==========================================================================
+   Layered, Lightweight Site Background System (LayeredBackground.tsx)
+   - Zero CSS filter:blur() animation; pre-blurred via multi-stop radial gradients
+   - Only transform & opacity are animated
+   - Maintains >= 4.5:1 WCAG AA contrast in both Dark (#0a0b10) and Light (#f6f5f1)
+   ========================================================================== */
+
+.layered-site-bg {
+  /* Light Theme Defaults (Warm Off-White #f6f5f1 with soft 6-8% washes) */
+  --bg-top-tint: #fbfaf7;
+  --glow-primary-rgb: 37, 87, 214;
+  --glow-secondary-rgb: 109, 40, 217;
+  --glow-primary-alpha: 0.07;
+  --glow-secondary-alpha: 0.06;
+  --glow-primary-shift-x: 0%;
+  --glow-primary-shift-y: 0%;
+  --glow-secondary-shift-x: 0%;
+  --glow-secondary-shift-y: 0%;
+  --dot-grid-color: rgba(18, 20, 28, 0.032);
+  --grain-dot-color: rgba(18, 20, 28, 0.03);
+  --spotlight-rgb: 37, 87, 214;
+  --spotlight-alpha: 0.065;
+  contain: layout paint style;
 }
+
+.dark .layered-site-bg {
+  /* Dark Theme Defaults (Deep Obsidian #0a0b10 with 8-13% electric blue & violet glows) */
+  --bg-top-tint: #10131d;
+  --glow-primary-rgb: 79, 124, 255;
+  --glow-secondary-rgb: 139, 92, 246;
+  --glow-primary-alpha: 0.125;
+  --glow-secondary-alpha: 0.105;
+  --dot-grid-color: rgba(232, 234, 240, 0.042);
+  --grain-dot-color: rgba(255, 255, 255, 0.035);
+  --spotlight-rgb: 79, 124, 255;
+  --spotlight-alpha: 0.095;
+}
+
+/* Layer 5: Section Identity — subtle 600ms shifts in glow mood & offset per section */
+.layered-site-bg[data-bg-section="home"] {
+  --glow-primary-shift-x: 0%;
+  --glow-primary-shift-y: 0%;
+  --glow-secondary-shift-x: 0%;
+  --glow-secondary-shift-y: 0%;
+}
+
+.layered-site-bg[data-bg-section="about"],
+.layered-site-bg[data-bg-section="education"],
+.layered-site-bg[data-bg-section="skills"] {
+  --glow-primary-shift-x: 5%;
+  --glow-primary-shift-y: 6%;
+  --glow-secondary-shift-x: -4%;
+  --glow-secondary-shift-y: -5%;
+}
+
+/* Projects & GitHub Archive: Violet-led mood */
+.layered-site-bg[data-bg-section="projects"],
+.layered-site-bg[data-bg-section="github-archive"] {
+  --glow-primary-rgb: 139, 92, 246;
+  --glow-secondary-rgb: 79, 124, 255;
+  --glow-primary-shift-x: 10%;
+  --glow-primary-shift-y: 10%;
+  --glow-secondary-shift-x: -8%;
+  --glow-secondary-shift-y: -8%;
+}
+
+html:not(.dark) .layered-site-bg[data-bg-section="projects"],
+html:not(.dark) .layered-site-bg[data-bg-section="github-archive"] {
+  --glow-primary-rgb: 109, 40, 217;
+  --glow-secondary-rgb: 37, 87, 214;
+}
+
+/* LeetCode, Coding Journey & Timeline: Subtle emerald-cyan terminal accent */
+.layered-site-bg[data-bg-section="leetcode"],
+.layered-site-bg[data-bg-section="coding-journey"],
+.layered-site-bg[data-bg-section="timeline"] {
+  --glow-primary-rgb: 79, 124, 255;
+  --glow-secondary-rgb: 16, 185, 129;
+  --glow-primary-shift-x: -4%;
+  --glow-primary-shift-y: 12%;
+  --glow-secondary-shift-x: -10%;
+  --glow-secondary-shift-y: -12%;
+}
+
+html:not(.dark) .layered-site-bg[data-bg-section="leetcode"],
+html:not(.dark) .layered-site-bg[data-bg-section="coding-journey"],
+html:not(.dark) .layered-site-bg[data-bg-section="timeline"] {
+  --glow-primary-rgb: 37, 87, 214;
+  --glow-secondary-rgb: 5, 150, 105;
+}
+
+/* Achievements & Contact: Balanced electric blue & deep violet */
+.layered-site-bg[data-bg-section="achievements"],
+.layered-site-bg[data-bg-section="contact"] {
+  --glow-primary-rgb: 99, 102, 241;
+  --glow-secondary-rgb: 139, 92, 246;
+  --glow-primary-shift-x: 6%;
+  --glow-primary-shift-y: 15%;
+  --glow-secondary-shift-x: -6%;
+  --glow-secondary-shift-y: -10%;
+}
+
+/* Layer 1: Base vertical gradient canvas */
+.bg-layer-base {
+  background-color: var(--bg-canvas);
+  background-image: linear-gradient(
+    180deg,
+    var(--bg-top-tint) 0%,
+    var(--bg-canvas) 42%,
+    var(--bg-canvas) 100%
+  );
+}
+
+/* Layer 2: Pre-blurred Ambient Radial Glows (No CSS filter:blur()) */
+.bg-layer-glow-primary {
+  top: -18%;
+  left: -12%;
+  width: min(76vw, 940px);
+  height: min(76vw, 940px);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--glow-primary-rgb), var(--glow-primary-alpha)) 0%,
+    rgba(var(--glow-primary-rgb), calc(var(--glow-primary-alpha) * 0.52)) 34%,
+    rgba(var(--glow-primary-rgb), calc(var(--glow-primary-alpha) * 0.16)) 62%,
+    rgba(var(--glow-primary-rgb), 0) 78%
+  );
+  transform: translate3d(var(--glow-primary-shift-x), var(--glow-primary-shift-y), 0);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), background 600ms ease;
+  will-change: transform;
+}
+
+.bg-layer-glow-secondary {
+  bottom: -22%;
+  right: -12%;
+  width: min(74vw, 900px);
+  height: min(74vw, 900px);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--glow-secondary-rgb), var(--glow-secondary-alpha)) 0%,
+    rgba(var(--glow-secondary-rgb), calc(var(--glow-secondary-alpha) * 0.52)) 35%,
+    rgba(var(--glow-secondary-rgb), calc(var(--glow-secondary-alpha) * 0.16)) 62%,
+    rgba(var(--glow-secondary-rgb), 0) 78%
+  );
+  transform: translate3d(var(--glow-secondary-shift-x), var(--glow-secondary-shift-y), 0);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), background 600ms ease;
+  will-change: transform;
+}
+
+/* Slow 48s & 56s transform-only ambient drift on desktop fine-pointer viewports */
+@keyframes ambientDriftPrimary {
+  0%,
+  100% {
+    transform: translate3d(var(--glow-primary-shift-x), var(--glow-primary-shift-y), 0)
+      scale(1);
+  }
+  50% {
+    transform: translate3d(
+        calc(var(--glow-primary-shift-x) + 4.5%),
+        calc(var(--glow-primary-shift-y) + 3.5%),
+        0
+      )
+      scale(1.04);
+  }
+}
+
+@keyframes ambientDriftSecondary {
+  0%,
+  100% {
+    transform: translate3d(var(--glow-secondary-shift-x), var(--glow-secondary-shift-y), 0)
+      scale(1);
+  }
+  50% {
+    transform: translate3d(
+        calc(var(--glow-secondary-shift-x) - 4.5%),
+        calc(var(--glow-secondary-shift-y) - 3.5%),
+        0
+      )
+      scale(1.05);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .bg-layer-glow-primary {
+    animation: ambientDriftPrimary 48s ease-in-out infinite;
+  }
+
+  .bg-layer-glow-secondary {
+    animation: ambientDriftSecondary 56s ease-in-out infinite;
+  }
+
+  .layered-site-bg[data-bg-paused="true"] .bg-layer-glow-primary,
+  .layered-site-bg[data-bg-paused="true"] .bg-layer-glow-secondary {
+    animation-play-state: paused;
+  }
+}
+
+/* Layer 3a: Faint 1px dot grid with radial fade toward edges and subtle softening behind center prose */
+.bg-layer-dot-grid {
+  background-image: radial-gradient(circle, var(--dot-grid-color) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(
+    ellipse 82% 76% at 50% 42%,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.95) 45%,
+    rgba(0, 0, 0, 0.35) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 82% 76% at 50% 42%,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.95) 45%,
+    rgba(0, 0, 0, 0.35) 76%,
+    transparent 100%
+  );
+}
+
+/* Layer 3b: Subtle film-grain overlay (~3.5% opacity) */
+.bg-layer-film-grain {
+  background-image:
+    radial-gradient(var(--grain-dot-color) 1px, transparent 0),
+    radial-gradient(var(--grain-dot-color) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+  opacity: 0.85;
+}
+
+/* Layer 4: Cursor Spotlight (Desktop fine-pointer only) */
+.bg-layer-cursor-spotlight {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--spotlight-rgb), var(--spotlight-alpha)) 0%,
+    rgba(var(--spotlight-rgb), calc(var(--spotlight-alpha) * 0.45)) 36%,
+    rgba(var(--spotlight-rgb), 0) 72%
+  );
+}
+
+/* Layer 6: Top & Bottom Vignette preserving >= 4.5:1 AA text contrast */
+.bg-layer-vignette {
+  background: linear-gradient(
+    180deg,
+    rgba(246, 245, 241, 0.48) 0%,
+    rgba(246, 245, 241, 0) 14%,
+    rgba(246, 245, 241, 0) 84%,
+    rgba(246, 245, 241, 0.65) 100%
+  );
+}
+
+.dark .bg-layer-vignette {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 16, 0.55) 0%,
+    rgba(10, 11, 16, 0) 15%,
+    rgba(10, 11, 16, 0) 83%,
+    rgba(10, 11, 16, 0.72) 100%
+  );
+}
+
 
 /* Floating Cursor Target: hide native cursor only over active data-cursor="target" surfaces, restore over data-cursor="none" */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {

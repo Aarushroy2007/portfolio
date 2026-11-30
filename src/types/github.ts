@@ -1,4 +1,9 @@
-export type ProjectCategoryType = "LIVE" | "WORKING" | "IN DEVELOPMENT" | "ARCHIVED";
+export type ProjectCategoryType =
+  | "LIVE"
+  | "WORKING"
+  | "IN DEVELOPMENT"
+  | "EXPERIMENTAL"
+  | "ARCHIVED";
 
 export type DeploymentVerificationState =
   | "verified-live"
@@ -53,6 +58,7 @@ export interface GitHubRepository {
   pushed_at: string;
   fork: boolean;
   archived: boolean;
+  visibility: string;
   owner: {
     login: string;
     avatar_url: string;
@@ -77,15 +83,15 @@ export interface GitHubRepositoryCollection {
 
 export interface FeaturedProjectMetadata {
   /**
-   * Exact GitHub repository `full_name` (e.g., "Rikverse/shii" or "Aarushroy2007/test_library")
+   * Exact GitHub repository `full_name` (e.g., "Rikverse/SIH" or "Aarushroy2007/DIGITAL-LIBRARY")
    */
   fullName: string;
   /**
-   * Authentic project title derived from the repository's README or deployed <title>
+   * Authentic project title derived from the repository's README, metadata.json, or deployed <title>
    */
   displayTitle: string;
   /**
-   * Verified description derived from the repository's actual README or GitHub description
+   * Verified description derived from the repository's actual README, metadata.json, or GitHub description
    */
   curatedSummary: string;
   /**

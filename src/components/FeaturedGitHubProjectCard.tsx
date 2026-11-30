@@ -10,6 +10,7 @@ import {
   Cpu,
   Clock,
   Archive,
+  Star,
 } from "lucide-react";
 import { GitHubRepository, ProjectCategoryType } from "../types/github";
 import { formatShortDate } from "./GitHubRepoCard";
@@ -29,14 +30,14 @@ function renderStatusText(category: ProjectCategoryType) {
       return (
         <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>LIVE</span>
+          <span>VERIFIED LIVE</span>
         </span>
       );
     case "WORKING":
       return (
         <span className="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-semibold">
           <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>WORKING</span>
+          <span>WORKING · REPO ONLY</span>
         </span>
       );
     case "IN DEVELOPMENT":
@@ -44,6 +45,13 @@ function renderStatusText(category: ProjectCategoryType) {
         <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
           <Clock className="w-3.5 h-3.5" aria-hidden="true" />
           <span>IN DEVELOPMENT</span>
+        </span>
+      );
+    case "EXPERIMENTAL":
+      return (
+        <span className="inline-flex items-center gap-1.5 text-violet-600 dark:text-violet-400 font-semibold">
+          <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>EXPERIMENTAL</span>
         </span>
       );
     case "ARCHIVED":
@@ -283,33 +291,51 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
               >
                 @{repo.owner.login}
               </a>
+              {repo.language && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#111318] dark:text-slate-300 font-semibold">
+                    {repo.language}
+                  </span>
+                </>
+              )}
             </div>
 
-            <button
-              type="button"
-              data-cursor="none"
-              onClick={(e) => {
-                e.stopPropagation();
-                onTogglePin(repo.full_name);
-              }}
-              title={
-                isPinned
-                  ? "Remove from Featured Showcase"
-                  : "Include in Featured Showcase"
-              }
-              aria-label={
-                isPinned
-                  ? `Remove ${repo.full_name} from featured projects`
-                  : `Add ${repo.full_name} to featured projects`
-              }
-              className="w-11 h-11 -my-2 -mr-2 inline-flex items-center justify-center rounded-lg text-[#525767] dark:text-[#949bb0] hover:text-blue-500 transition-colors cursor-pointer"
-            >
-              {isPinned ? (
-                <BookmarkCheck className="w-4 h-4 text-blue-500" aria-hidden="true" />
-              ) : (
-                <Bookmark className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span
+                className="inline-flex items-center gap-1 tabular-nums text-[#111318] dark:text-slate-300"
+                title="GitHub Stars"
+              >
+                <Star className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                <span>{repo.stargazers_count}</span>
+              </span>
+
+              <button
+                type="button"
+                data-cursor="none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onTogglePin(repo.full_name);
+                }}
+                title={
+                  isPinned
+                    ? "Remove from Featured Showcase"
+                    : "Include in Featured Showcase"
+                }
+                aria-label={
+                  isPinned
+                    ? `Remove ${repo.full_name} from featured projects`
+                    : `Add ${repo.full_name} to featured projects`
+                }
+                className="w-11 h-11 -my-2 -mr-2 inline-flex items-center justify-center rounded-lg text-[#525767] dark:text-[#949bb0] hover:text-blue-500 transition-colors cursor-pointer"
+              >
+                {isPinned ? (
+                  <BookmarkCheck className="w-4 h-4 text-blue-500" aria-hidden="true" />
+                ) : (
+                  <Bookmark className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Project Title */}

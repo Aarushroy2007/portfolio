@@ -95,11 +95,11 @@ export const Timeline: React.FC = () => {
       id="timeline"
       ref={sectionRef}
       aria-labelledby="timeline-heading"
-      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80 bg-[#eeece6]/50 dark:bg-[#0d0f17]"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
     >
       <div className="container-1200">
         <SectionHeading
-          index="07"
+          index="08"
           kicker="Timeline"
           title="Development & Learning Timeline"
           description="Documenting academic milestones at KIIT, foundational technologies explored, key applications built, and forward engineering goals."

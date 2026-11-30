@@ -88,6 +88,12 @@ export const FeaturedProjectDetailModal: React.FC<FeaturedProjectDetailModalProp
                 <span>IN DEVELOPMENT</span>
               </span>
             )}
+            {repo.category === "EXPERIMENTAL" && (
+              <span className="inline-flex items-center gap-1 text-violet-600 dark:text-violet-400 font-semibold">
+                <Cpu className="w-3.5 h-3.5" />
+                <span>EXPERIMENTAL</span>
+              </span>
+            )}
             {repo.category === "ARCHIVED" && (
               <span className="inline-flex items-center gap-1 text-slate-500 font-semibold">
                 <Archive className="w-3.5 h-3.5" />

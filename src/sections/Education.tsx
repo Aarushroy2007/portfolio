@@ -144,7 +144,7 @@ export const Education: React.FC = () => {
       id="education"
       ref={sectionRef}
       aria-labelledby="education-heading"
-      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80 bg-[#eeece6]/50 dark:bg-[#0d0f17]"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
     >
       <div className="container-1200">
         <SectionHeading
@@ -201,7 +201,7 @@ export const Education: React.FC = () => {
             >
               <ArrowUpDown className="w-3.5 h-3.5 text-blue-500 shrink-0" aria-hidden="true" />
               <span>
-                Order: {sortOrder === "latest-first" ? "Latest First (2025 → 2010)" : "Chronological (2010 → 2025)"}
+                Order: {sortOrder === "latest-first" ? "Latest First (KIIT → 2010)" : "Chronological (2010 → KIIT)"}
               </span>
             </button>
 

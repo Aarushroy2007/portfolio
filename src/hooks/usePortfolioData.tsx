@@ -26,7 +26,7 @@ interface PortfolioDataContextType {
   setIsStudioOpen: (open: boolean) => void;
 }
 
-const STORAGE_KEY = "aarush_roy_portfolio_data_v8";
+const STORAGE_KEY = "aarush_roy_portfolio_data_v9";
 
 const PortfolioDataContext = createContext<PortfolioDataContextType | undefined>(undefined);
 

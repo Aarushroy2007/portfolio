@@ -15,6 +15,7 @@ import { GitHubRepoCard } from "../components/GitHubRepoCard";
 import { animateSectionReveal, refreshScrollTriggers } from "../animations/scrollAnimations";
 
 type SortOption = "updated" | "stars" | "created" | "alphabetical";
+type ArchiveCategoryTab = "all" | "featured" | "in-development" | "experimental" | "archived";
 
 const INITIAL_VISIBLE_COUNT = 12;
 const LOAD_MORE_STEP = 12;
@@ -35,6 +36,7 @@ export const GitHubArchive: React.FC = () => {
   } = useGitHubData();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<ArchiveCategoryTab>("all");
   const [selectedLanguage, setSelectedLanguage] = useState<string>("all");
   const [selectedProfile, setSelectedProfile] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("updated");
@@ -54,7 +56,17 @@ export const GitHubArchive: React.FC = () => {
 
   useEffect(() => {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [searchQuery, selectedLanguage, selectedProfile, sortBy]);
+  }, [searchQuery, selectedCategory, selectedLanguage, selectedProfile, sortBy]);
+
+  const categoryTabCounts = useMemo(() => {
+    return {
+      all: repositories.length,
+      featured: repositories.filter((r) => isRepoFeatured(r.full_name)).length,
+      "in-development": repositories.filter((r) => r.category === "IN DEVELOPMENT").length,
+      experimental: repositories.filter((r) => r.category === "EXPERIMENTAL").length,
+      archived: repositories.filter((r) => r.category === "ARCHIVED" || r.archived).length,
+    };
+  }, [repositories, isRepoFeatured]);
 
   const availableLanguages = useMemo(() => {
     const langSet = new Set<string>();
@@ -80,6 +92,19 @@ export const GitHubArchive: React.FC = () => {
     const query = searchQuery.trim().toLowerCase();
 
     const filtered = repositories.filter((repo) => {
+      if (selectedCategory === "featured" && !isRepoFeatured(repo.full_name)) {
+        return false;
+      }
+      if (selectedCategory === "in-development" && repo.category !== "IN DEVELOPMENT") {
+        return false;
+      }
+      if (selectedCategory === "experimental" && repo.category !== "EXPERIMENTAL") {
+        return false;
+      }
+      if (selectedCategory === "archived" && repo.category !== "ARCHIVED" && !repo.archived) {
+        return false;
+      }
+
       if (
         selectedProfile !== "all" &&
         repo.sourceProfile.toLowerCase() !== selectedProfile.toLowerCase() &&
@@ -97,11 +122,12 @@ export const GitHubArchive: React.FC = () => {
       if (query) {
         const nameMatch = repo.name.toLowerCase().includes(query);
         const fullNameMatch = repo.full_name.toLowerCase().includes(query);
-        const descMatch = repo.description
-          ? repo.description.toLowerCase().includes(query)
-          : false;
+        const titleMatch = (repo.displayTitle || "").toLowerCase().includes(query);
+        const descMatch = (repo.curatedSummary || repo.description || "")
+          .toLowerCase()
+          .includes(query);
         const topicMatch = repo.topics.some((t) => t.toLowerCase().includes(query));
-        if (!nameMatch && !fullNameMatch && !descMatch && !topicMatch) {
+        if (!nameMatch && !fullNameMatch && !titleMatch && !descMatch && !topicMatch) {
           return false;
         }
       }
@@ -127,7 +153,15 @@ export const GitHubArchive: React.FC = () => {
       }
       return 0;
     });
-  }, [repositories, searchQuery, selectedLanguage, selectedProfile, sortBy]);
+  }, [
+    repositories,
+    searchQuery,
+    selectedCategory,
+    selectedLanguage,
+    selectedProfile,
+    sortBy,
+    isRepoFeatured,
+  ]);
 
   const visibleRepos = filteredAndSortedRepos.slice(0, visibleCount);
   const hasMore = visibleCount < filteredAndSortedRepos.length;
@@ -140,6 +174,7 @@ export const GitHubArchive: React.FC = () => {
 
   const clearAllFilters = () => {
     setSearchQuery("");
+    setSelectedCategory("all");
     setSelectedLanguage("all");
     setSelectedProfile("all");
     setSortBy("updated");
@@ -150,7 +185,7 @@ export const GitHubArchive: React.FC = () => {
       id="github-archive"
       ref={sectionRef}
       aria-labelledby="github-archive-heading"
-      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80 bg-[#eeece6]/50 dark:bg-[#0d0f17]"
+      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
     >
       <div className="container-1200">
         <SectionHeading
@@ -289,6 +324,40 @@ export const GitHubArchive: React.FC = () => {
 
         {/* 2. Search, Filter & Sort Control Deck */}
         <div className="mb-8 space-y-4">
+          {/* Repository Category Classification Tabs */}
+          <div
+            role="group"
+            aria-label="Filter repositories by project classification"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-200/80 dark:bg-[#12141c] border border-slate-300/70 dark:border-slate-800 w-fit"
+          >
+            {[
+              { id: "all", label: `All Repositories (${categoryTabCounts.all})` },
+              { id: "featured", label: `Featured Projects (${categoryTabCounts.featured})` },
+              {
+                id: "in-development",
+                label: `In Development (${categoryTabCounts["in-development"]})`,
+              },
+              {
+                id: "experimental",
+                label: `Experimental (${categoryTabCounts.experimental})`,
+              },
+              { id: "archived", label: `Archived (${categoryTabCounts.archived})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSelectedCategory(tab.id as ArchiveCategoryTab)}
+                className={`min-h-[44px] px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  selectedCategory === tab.id
+                    ? "bg-white dark:bg-blue-600 text-slate-950 dark:text-white shadow-xs"
+                    : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
             {/* Search by Repository Name, Description, or Topic */}
             <div className="relative flex-1 max-w-xl">
@@ -429,7 +498,10 @@ export const GitHubArchive: React.FC = () => {
             matching repositories
           </span>
 
-          {(searchQuery || selectedLanguage !== "all" || selectedProfile !== "all") && (
+          {(searchQuery ||
+            selectedCategory !== "all" ||
+            selectedLanguage !== "all" ||
+            selectedProfile !== "all") && (
             <button
               type="button"
               onClick={clearAllFilters}
@@ -469,7 +541,10 @@ export const GitHubArchive: React.FC = () => {
                 ? "No public repositories were returned from GitHub. Check your network connection or API rate limit."
                 : "No public repositories match your current search query or language/profile filters."}
             </p>
-            {(searchQuery || selectedLanguage !== "all" || selectedProfile !== "all") && (
+            {(searchQuery ||
+              selectedCategory !== "all" ||
+              selectedLanguage !== "all" ||
+              selectedProfile !== "all") && (
               <button
                 type="button"
                 onClick={clearAllFilters}
