@@ -13,6 +13,13 @@ export interface PersonalData {
   leetcodeUrl: string;
   heroSummary: string;
   interests: string[];
+  aboutIntro: {
+    photo: string;
+    photo600: string;
+    alt: string;
+    heading: string;
+    paragraphs: string[];
+  };
   about: {
     kicker: string;
     headline: string;
@@ -68,6 +75,16 @@ export const defaultPersonalData: PersonalData = {
     "AI Workflows",
     "Interactive Web Applications",
   ],
+  aboutIntro: {
+    photo: "/src/assets/images/aarush-roy.webp",
+    photo600: "/src/assets/images/aarush-roy-600.webp",
+    alt: "Portrait of Aarush Roy",
+    heading: "Aarush Roy — CSE Undergraduate & Software Developer",
+    paragraphs: [
+      "I am Aarush Roy, an undergraduate Computer Science and Engineering student at KIIT learning software engineering by building real web projects and practicing algorithmic problem solving.",
+      "[ADD: 2-3 sentences about who you are, what you enjoy building and what drives you]",
+    ],
+  },
   about: {
     kicker: "01. Identity & Perspective",
     headline: "Building web applications and strengthening core computer science foundations.",

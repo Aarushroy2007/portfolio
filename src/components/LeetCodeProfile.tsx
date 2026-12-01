@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import React from "react";
 import {
+  Code,
   ArrowUpRight,
   RefreshCw,
   Award,
+  CheckCircle2,
   Flame,
   Calendar,
-  CheckCircle2,
-  Code2,
 } from "lucide-react";
 import { LeetCodeProfileData } from "../data/leetcode";
 
@@ -23,183 +23,194 @@ export const LeetCodeProfile: React.FC<LeetCodeProfileProps> = ({
   refreshing,
   onRefresh,
 }) => {
-  const [badgeIconError, setBadgeIconError] = useState(false);
-
-  const formattedRank =
-    data.globalRanking !== null
-      ? `#${data.globalRanking.toLocaleString("en-US")}`
-      : "—";
-
   return (
-    <article
-      data-gsap-reveal
-      className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden"
-    >
-      <div
-        aria-hidden="true"
-        className="hidden lg:block pointer-events-none absolute -top-24 -right-24 w-60 h-60 rounded-full bg-amber-500/10 dark:bg-amber-500/12 blur-3xl"
-      />
-
-      <div>
-        {/* Top Attribution Row */}
-        <div className="relative flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#525767] dark:text-[#949bb0] pb-4 mb-5 border-b border-slate-200/80 dark:border-slate-800/80">
-          <div className="flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-amber-500" aria-hidden="true" />
-            <span className="font-semibold text-slate-900 dark:text-white">
-              LeetCode Profile
+    <article className="card-surface p-6 sm:p-8">
+      {/* Top Terminal Status Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-hairline text-xs font-mono text-muted">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-accent-text font-semibold">
+            <span
+              aria-hidden="true"
+              className="inline-block w-2 h-2 rounded-xs bg-ember"
+            />
+            <Code className="w-4 h-4" aria-hidden="true" />
+            <span>LEETCODE TERMINAL // VERIFIED SNAPSHOT</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className="text-ink font-semibold">@{data.username}</span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1 text-accent-text">
+            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>
+              {data.sourceMode === "live-api"
+                ? "Live Synced"
+                : "Verified Snapshot"}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">
-              @{data.username}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>
-                {data.sourceMode === "live-api" ? "Live Synced" : "Verified GraphQL Data"}
-              </span>
-            </span>
-
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={loading || refreshing}
-              title="Refresh LeetCode statistics"
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0a0b10] text-[#111318] dark:text-slate-300 hover:border-blue-500 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <RefreshCw
-                aria-hidden="true"
-                className={`w-3.5 h-3.5 text-blue-500 ${
-                  loading || refreshing ? "animate-spin" : ""
-                }`}
-              />
-              <span>{refreshing ? "Syncing..." : "Refresh"}</span>
-            </button>
-          </div>
+          </span>
         </div>
 
-        {/* Identity & Open Profile Action */}
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h3 className="text-2xl font-bold font-display tracking-tight text-slate-950 dark:text-white">
-              {data.realName} · <span className="font-mono text-lg text-amber-500">@{data.username}</span>
-            </h3>
-            <p className="text-xs font-mono text-[#525767] dark:text-[#949bb0] mt-1">
-              Global Ranking: <strong className="text-slate-900 dark:text-slate-200 tabular-nums">{formattedRank}</strong> · Active Years: {data.activeYears.join(", ")}
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={loading || refreshing}
+            className="btn-secondary disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={`w-3.5 h-3.5 text-accent-text ${
+                loading || refreshing ? "animate-spin" : ""
+              }`}
+            />
+            <span>{refreshing ? "Syncing..." : "Refresh Stats"}</span>
+          </button>
 
           <a
             href={data.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto shadow-xs"
+            className="btn-primary group"
           >
-            <span>Open LeetCode Profile</span>
-            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Open LeetCode</span>
+            <ArrowUpRight
+              className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </a>
-        </div>
-
-        {/* Key Profile Metrics Strip */}
-        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-slate-200/80 dark:border-slate-800/80">
-          <div>
-            <div className="mono-kicker text-[#525767] dark:text-[#949bb0]">
-              Acceptance Rate
-            </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-slate-950 dark:text-white tabular-nums mt-0.5">
-              {data.acceptanceRate !== null ? `${data.acceptanceRate}%` : "—"}
-            </div>
-            <div className="text-[11px] text-[#525767] dark:text-[#949bb0] tabular-nums">
-              {data.totalAcSubmissions} AC / {data.totalSubmissions} Subs
-            </div>
-          </div>
-
-          <div>
-            <div className="mono-kicker text-[#525767] dark:text-[#949bb0]">
-              Active Coding Days
-            </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-slate-950 dark:text-white tabular-nums mt-0.5 inline-flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-blue-500" aria-hidden="true" />
-              <span>{data.activeDays ?? "—"}</span>
-            </div>
-            <div className="text-[11px] text-[#525767] dark:text-[#949bb0]">
-              Verified submission days
-            </div>
-          </div>
-
-          <div>
-            <div className="mono-kicker text-[#525767] dark:text-[#949bb0]">
-              Max Streak
-            </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-slate-950 dark:text-white tabular-nums mt-0.5 inline-flex items-center gap-1.5">
-              <Flame className="w-4 h-4 text-amber-500" aria-hidden="true" />
-              <span>{data.maxStreak !== null ? `${data.maxStreak} Days` : "—"}</span>
-            </div>
-            <div className="text-[11px] text-[#525767] dark:text-[#949bb0]">
-              Consecutive active streak
-            </div>
-          </div>
-
-          <div>
-            <div className="mono-kicker text-[#525767] dark:text-[#949bb0]">
-              Contest Rating
-            </div>
-            <div className="text-lg sm:text-xl font-bold font-mono text-slate-950 dark:text-white tabular-nums mt-0.5">
-              {data.contestRating !== null ? Math.round(data.contestRating) : "—"}
-            </div>
-            <div className="text-[11px] text-[#525767] dark:text-[#949bb0]">
-              {data.contestRating !== null
-                ? "Top Global Contestant"
-                : "No rated contests attended"}
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* Earned LeetCode Badges */}
-      <div className="relative pt-4 mt-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {data.badges && data.badges.length > 0 ? (
-            data.badges.map((badge) => (
-              <div
-                key={badge.id}
-                className="inline-flex items-center gap-2.5 text-xs font-mono text-[#111318] dark:text-slate-200"
-              >
-                {!badgeIconError && badge.icon ? (
-                  <img
-                    src={badge.icon}
-                    alt={badge.displayName}
-                    width={24}
-                    height={24}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => setBadgeIconError(true)}
-                    className="w-6 h-6 object-contain"
-                  />
-                ) : (
-                  <Award className="w-4 h-4 text-amber-500" aria-hidden="true" />
-                )}
-                <span className="font-semibold text-amber-600 dark:text-amber-400">
-                  {badge.displayName}
-                </span>
-                <span className="text-[#525767] dark:text-[#949bb0]">
-                  · Earned {badge.creationDate}
-                </span>
-              </div>
-            ))
+      {/* Main Identity & Badges Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left 7 Cols: Avatar, Handle, Ranking & Activity */}
+        <div className="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          {data.avatarUrl ? (
+            <img
+              src={data.avatarUrl}
+              alt={`${data.realName} (@${data.username}) LeetCode avatar`}
+              width={72}
+              height={72}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-xs object-cover border border-hairline shrink-0"
+            />
           ) : (
-            <span className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-              Active LeetCode Problem Solver
-            </span>
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xs border border-hairline bg-raised flex items-center justify-center shrink-0">
+              <Code className="w-8 h-8 text-accent-text" aria-hidden="true" />
+            </div>
           )}
+
+          <div className="space-y-2 min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <h3 className="text-3xl sm:text-4xl font-display text-ink leading-none">
+                {data.realName}
+              </h3>
+              <a
+                href={data.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-mono text-accent-text hover:underline"
+              >
+                @{data.username}
+              </a>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted leading-relaxed">
+              Consistent algorithmic problem-solving across fundamental,
+              intermediate, and advanced data structures using{" "}
+              <strong className="text-ink font-medium">
+                {data.languages.map((l) => l.languageName).join(", ")}
+              </strong>
+              .
+            </p>
+
+            {/* Quick Metric Ledger Chips */}
+            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono text-muted">
+              {data.globalRanking !== null && (
+                <>
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <span className="text-muted">GLOBAL RANK:</span>
+                    <strong className="text-ink">
+                      #{data.globalRanking.toLocaleString()}
+                    </strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Calendar
+                  className="w-3.5 h-3.5 text-accent-text"
+                  aria-hidden="true"
+                />
+                <strong className="text-ink">{data.activeDays ?? 0}</strong>
+                <span>active days</span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Flame
+                  className="w-3.5 h-3.5 text-ember"
+                  aria-hidden="true"
+                />
+                <strong className="text-ink">{data.maxStreak ?? 0}</strong>
+                <span>day max streak</span>
+              </span>
+            </div>
+          </div>
         </div>
 
-        <span className="text-[11px] font-mono text-[#525767] dark:text-[#949bb0] tabular-nums">
-          leetcode.com/u/{data.username}
-        </span>
+        {/* Right 5 Cols: Earned LeetCode Badges */}
+        <div className="lg:col-span-5 lg:border-l border-hairline lg:pl-8">
+          <div className="flex items-center justify-between text-xs font-mono text-muted mb-3">
+            <span className="mono-kicker text-accent-text inline-flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Earned LeetCode Badges ({data.badges.length})</span>
+            </span>
+          </div>
+
+          {data.badges.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {data.badges.map((badge) => (
+                <div
+                  key={badge.id}
+                  className="p-3 rounded-xs border border-hairline bg-canvas flex items-center gap-3"
+                >
+                  {badge.icon ? (
+                    <img
+                      src={badge.icon}
+                      alt={badge.displayName}
+                      width={36}
+                      height={36}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-9 h-9 object-contain shrink-0"
+                    />
+                  ) : (
+                    <Award
+                      className="w-7 h-7 text-accent-text shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-xs font-mono font-semibold text-ink truncate">
+                      {badge.displayName}
+                    </div>
+                    {badge.creationDate && (
+                      <div className="text-[11px] font-mono text-muted tabular-nums">
+                        Earned {badge.creationDate}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs font-mono text-muted">
+              Active problem solver on LeetCode (@{data.username}).
+            </p>
+          )}
+        </div>
       </div>
     </article>
   );

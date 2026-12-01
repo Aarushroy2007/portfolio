@@ -40,6 +40,9 @@ jobs:
           GITHUB_PAGES: "true"
         run: npm run build
 
+      - name: Create SPA 404 fallback for GitHub Pages
+        run: cp dist/index.html dist/404.html
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

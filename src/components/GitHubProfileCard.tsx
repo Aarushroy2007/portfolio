@@ -1,127 +1,128 @@
-import React, { useState } from "react";
-import { ArrowUpRight, Github, Users, BookMarked } from "lucide-react";
-import { GitHubProfile } from "../services/github";
+import React from "react";
+import { Github, ArrowUpRight, Users, BookMarked, Filter } from "lucide-react";
+import { GitHubProfile } from "../types/github";
 
 interface GitHubProfileCardProps {
   profile: GitHubProfile;
-  isSelectedSource?: boolean;
-  onFilterByProfile?: (username: string) => void;
+  isSelectedSource: boolean;
+  onFilterByProfile: (username: string) => void;
 }
 
 export const GitHubProfileCard: React.FC<GitHubProfileCardProps> = ({
   profile,
-  isSelectedSource = false,
+  isSelectedSource,
   onFilterByProfile,
 }) => {
-  const [avatarError, setAvatarError] = useState(false);
+  const isPrimary = profile.login.toLowerCase() === "aarushroy2007";
 
   return (
     <article
-      className={`rounded-xl transition-all duration-200 bg-white dark:bg-[#12141c] p-6 sm:p-7 flex flex-col justify-between ${
-        isSelectedSource
-          ? "border border-blue-500/80 dark:border-blue-500/80"
-          : "surface-gradient-border"
+      className={`card-interactive p-6 sm:p-7 flex flex-col justify-between ${
+        isSelectedSource ? "border-ink bg-raised" : ""
       }`}
     >
       <div>
-        {/* Top Metadata Row */}
-        <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] pb-4 mb-5 border-b border-slate-200/80 dark:border-slate-800/80">
-          <span className="mono-kicker text-blue-600 dark:text-blue-400">
-            {profile.roleLabel}
-          </span>
-          <span>@{profile.login}</span>
-        </div>
-
-        {/* Avatar & Identity Header */}
-        <div className="flex items-start gap-4 mb-5">
-          <div className="w-14 h-14 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 shrink-0 flex items-center justify-center">
-            {!avatarError && profile.avatar_url ? (
-              <img
-                src={profile.avatar_url}
-                alt={`@${profile.login} GitHub avatar`}
-                width={56}
-                height={56}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
-                onError={() => setAvatarError(true)}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <Github className="w-6 h-6 text-blue-400" aria-hidden="true" />
-            )}
+        {/* Top Kicker & Filter Trigger */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+          <div className="flex items-center gap-2 text-xs font-mono">
+            <Github
+              className="w-3.5 h-3.5 text-accent-text"
+              aria-hidden="true"
+            />
+            <span className="mono-kicker text-accent-text font-semibold">
+              {isPrimary ? "Primary GitHub Account" : "Secondary GitHub Account"}
+            </span>
           </div>
 
+          <button
+            type="button"
+            onClick={() => onFilterByProfile(profile.login)}
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono uppercase tracking-[0.08em] rounded-xs border transition-colors cursor-pointer ${
+              isSelectedSource
+                ? "bg-accent text-on-accent border-transparent font-semibold"
+                : "border-hairline bg-canvas text-muted hover:text-ink hover:border-ink"
+            }`}
+          >
+            <Filter className="w-3 h-3" aria-hidden="true" />
+            <span>
+              {isSelectedSource ? "Showing Only This Account" : "Filter Repos"}
+            </span>
+          </button>
+        </div>
+
+        {/* Profile Identity Row */}
+        <div className="flex items-start gap-4 mb-5">
+          {profile.avatar_url ? (
+            <img
+              src={profile.avatar_url}
+              alt={`${profile.login} GitHub avatar`}
+              width={56}
+              height={56}
+              loading="lazy"
+              decoding="async"
+              className="w-14 h-14 rounded-xs object-cover border border-hairline shrink-0"
+            />
+          ) : (
+            <div className="w-14 h-14 rounded-xs border border-hairline bg-raised flex items-center justify-center shrink-0">
+              <Github className="w-6 h-6 text-muted" aria-hidden="true" />
+            </div>
+          )}
+
           <div className="min-w-0 flex-1">
-            <h3 className="text-lg sm:text-xl font-bold font-display tracking-tight text-slate-950 dark:text-white truncate">
+            <h3 className="text-2xl font-display text-ink truncate leading-tight">
               {profile.name || profile.login}
             </h3>
             <a
               href={profile.html_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline mt-0.5"
+              className="inline-flex items-center gap-1 text-xs font-mono text-accent-text hover:underline"
             >
-              <span>github.com/{profile.login}</span>
+              <span>@{profile.login}</span>
               <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
             </a>
+
+            <p className="text-sm text-muted leading-relaxed mt-2">
+              {profile.bio ||
+                (isPrimary
+                  ? "Primary engineering GitHub account hosting web applications, systems tools, and coursework projects."
+                  : "Secondary GitHub account hosting experimental prototypes, interactive web builds, and creative tools.")}
+            </p>
           </div>
         </div>
-
-        {/* Public Bio */}
-        <p className="text-sm text-[#525767] dark:text-[#949bb0] leading-relaxed mb-6">
-          {profile.bio
-            ? profile.bio
-            : `Public software repositories and open-source code published under @${profile.login}.`}
-        </p>
       </div>
 
-      {/* Authentic Public Profile Metrics & Actions */}
-      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4 text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-          <span className="inline-flex items-center gap-1.5">
-            <BookMarked className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
-            <strong className="text-slate-950 dark:text-white tabular-nums">
-              {profile.public_repos}
-            </strong>
-            <span>Public Repos</span>
+      {/* Footer Metrics & Direct Profile Link */}
+      <div className="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4 font-mono text-muted">
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            <BookMarked
+              className="w-3.5 h-3.5 text-accent-text"
+              aria-hidden="true"
+            />
+            <strong className="text-ink">{profile.public_repos}</strong>
+            <span>public repos</span>
           </span>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-            ·
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5 text-violet-500" aria-hidden="true" />
-            <strong className="text-slate-950 dark:text-white tabular-nums">
-              {profile.followers}
-            </strong>
-            <span>Followers</span>
+
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            <Users className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+            <strong className="text-ink">{profile.followers}</strong>
+            <span>followers</span>
+            <span aria-hidden="true">·</span>
+            <strong className="text-ink">{profile.following}</strong>
+            <span>following</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          {onFilterByProfile && (
-            <button
-              type="button"
-              onClick={() => onFilterByProfile(profile.login)}
-              className={`min-h-[44px] px-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                isSelectedSource
-                  ? "text-blue-600 dark:text-blue-400 underline underline-offset-4"
-                  : "text-[#525767] dark:text-[#949bb0] hover:text-slate-950 dark:hover:text-white"
-              }`}
-            >
-              {isSelectedSource ? "Showing Repos" : "Filter Repos"}
-            </button>
-          )}
-          <a
-            href={profile.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 whitespace-nowrap shrink-0"
-          >
-            <span>Open Profile</span>
-            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
-        </div>
+        <a
+          href={profile.html_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-[44px] inline-flex items-center gap-1 font-mono uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent-text transition-colors"
+        >
+          <span>GitHub Profile</span>
+          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </a>
       </div>
     </article>
   );

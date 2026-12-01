@@ -1,11 +1,22 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useRef,
+  useMemo,
+} from "react";
 import {
   GitHubProfile,
   GitHubRepository,
   GitHubRepositoryCollection,
   fetchCombinedGitHubCollection,
+  buildFallbackGitHubCollection,
 } from "../services/github";
-import { DEFAULT_FEATURED_PROJECT_FULL_NAMES } from "../data/featuredProjects";
+import {
+  DEFAULT_FEATURED_PROJECT_FULL_NAMES,
+  SHOW_ONLY_LIVE_PROJECTS,
+} from "../data/featuredProjects";
 
 interface GitHubDataContextType {
   profiles: GitHubProfile[];
@@ -18,21 +29,25 @@ interface GitHubDataContextType {
   rateLimitRemaining: number | null;
   rateLimitReset: string | null;
   refreshGitHubData: () => Promise<void>;
+  ensureGitHubDataLoaded: () => Promise<void>;
   featuredFullNames: string[];
   toggleFeaturedRepo: (fullName: string) => void;
   resetFeaturedRepos: () => void;
   isRepoFeatured: (fullName: string) => boolean;
 }
 
-const FEATURED_STORAGE_KEY = "aarush_roy_featured_repo_full_names_v4";
+const FEATURED_STORAGE_KEY = "aarush_roy_featured_repo_full_names_v5";
 
 const GitHubDataContext = createContext<GitHubDataContextType | undefined>(undefined);
 
 export const GitHubDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [collection, setCollection] = useState<GitHubRepositoryCollection | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [collection, setCollection] = useState<GitHubRepositoryCollection>(() =>
+    buildFallbackGitHubCollection()
+  );
+  const [loading, setLoading] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const hasFetchedRef = useRef<boolean>(false);
 
   const [featuredFullNames, setFeaturedFullNames] = useState<string[]>(() => {
     try {
@@ -47,6 +62,18 @@ export const GitHubDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return DEFAULT_FEATURED_PROJECT_FULL_NAMES;
   });
 
+  const exposedRepositories = useMemo(() => {
+    if (!SHOW_ONLY_LIVE_PROJECTS) {
+      return collection.repositories;
+    }
+    return collection.repositories.filter(
+      (repo) =>
+        repo.deploymentVerification === "verified-live" &&
+        repo.verifiedLiveUrl !== null &&
+        repo.verifiedLiveUrl.trim().length > 0
+    );
+  }, [collection.repositories]);
+
   const loadData = useCallback(async (forceRefresh = false) => {
     if (forceRefresh) {
       setRefreshing(true);
@@ -58,20 +85,23 @@ export const GitHubDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       const result = await fetchCombinedGitHubCollection({ forceRefresh });
       setCollection(result);
-    } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Unable to load GitHub repositories from Aarushroy2007 and Rikverse.";
-      setError(msg);
+      hasFetchedRef.current = true;
+    } catch {
+      // Fall back to curated baseline without throwing or logging console errors
+      setCollection((prev) => prev ?? buildFallbackGitHubCollection());
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   }, []);
 
-  useEffect(() => {
-    loadData(false);
+  /**
+   * Called only when /github, /projects, or a visible Home teaser requests live GitHub data.
+   */
+  const ensureGitHubDataLoaded = useCallback(async () => {
+    if (hasFetchedRef.current) return;
+    hasFetchedRef.current = true;
+    await loadData(false);
   }, [loadData]);
 
   const refreshGitHubData = useCallback(async () => {
@@ -114,16 +144,17 @@ export const GitHubDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   return (
     <GitHubDataContext.Provider
       value={{
-        profiles: collection?.profiles ?? [],
-        repositories: collection?.repositories ?? [],
+        profiles: collection.profiles,
+        repositories: exposedRepositories,
         loading,
         refreshing,
         error,
-        partialErrors: collection?.partialErrors ?? [],
-        fetchedAt: collection?.fetchedAt ?? null,
-        rateLimitRemaining: collection?.rateLimitRemaining ?? null,
-        rateLimitReset: collection?.rateLimitReset ?? null,
+        partialErrors: collection.partialErrors,
+        fetchedAt: collection.fetchedAt,
+        rateLimitRemaining: collection.rateLimitRemaining,
+        rateLimitReset: collection.rateLimitReset,
         refreshGitHubData,
+        ensureGitHubDataLoaded,
         featuredFullNames,
         toggleFeaturedRepo,
         resetFeaturedRepos,

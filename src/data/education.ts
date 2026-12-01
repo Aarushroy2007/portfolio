@@ -10,6 +10,7 @@ export interface EducationEntry {
   department?: string;
   status?: string;
   isCurrent?: boolean;
+  hidden?: boolean;
   summary: string;
   focusAreas: string[];
   iconType: "school" | "secondary" | "higher-secondary" | "university";
@@ -24,6 +25,7 @@ export const defaultEducationHistory: EducationEntry[] = [
     duration: "2010–2013",
     stageLabel: "Early Foundation",
     levelCategory: "foundation",
+    hidden: true,
     summary:
       "Formative early schooling in Tarakeswar establishing foundational reading, mathematics, and classroom learning habits.",
     focusAreas: ["Foundational Mathematics", "General Science", "Language & Reading"],
@@ -37,6 +39,7 @@ export const defaultEducationHistory: EducationEntry[] = [
     duration: "2013–2016",
     stageLabel: "Primary Education",
     levelCategory: "foundation",
+    hidden: true,
     summary:
       "Primary schooling at Kendriya Vidyalaya, Tarakeswar building analytical thinking, structured study habits, and early familiarity with computers.",
     focusAreas: ["Mathematics", "Environmental Studies", "Introductory Computing"],

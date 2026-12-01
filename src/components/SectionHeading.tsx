@@ -1,12 +1,33 @@
 import React from "react";
 
+export type HeadingAlignment = "left" | "offset" | "split";
+
 interface SectionHeadingProps {
   index: string;
   kicker: string;
   title: string;
   description?: string;
-  align?: "left" | "split" | "offset";
+  align?: HeadingAlignment;
+  rightSlot?: React.ReactNode;
   headingId?: string;
+}
+
+/**
+ * Formats a heading so that one emphasized word is rendered in Instrument Serif italic.
+ */
+function renderTitleWithItalicWord(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 1) {
+    return <em className="italic text-accent-text font-normal">{title}</em>;
+  }
+  const lastWord = words[words.length - 1];
+  const leading = words.slice(0, -1).join(" ");
+  return (
+    <>
+      {leading}{" "}
+      <em className="italic text-accent-text font-normal">{lastWord}</em>
+    </>
+  );
 }
 
 export const SectionHeading: React.FC<SectionHeadingProps> = ({
@@ -14,84 +35,101 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   kicker,
   title,
   description,
-  align = "split",
+  align = "left",
+  rightSlot,
   headingId,
 }) => {
-  if (align === "offset") {
-    return (
-      <div
-        data-gsap-reveal
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-10 mb-12 border-b border-slate-300/80 dark:border-white/10 items-baseline"
-      >
-        <div className="lg:col-span-3">
-          <div className="mono-kicker text-xs font-semibold text-[#2557d6] dark:text-[#4f7cff]">
-            {index} / {kicker}
-          </div>
-        </div>
-        <div className="lg:col-span-9 space-y-4">
-          <h2
-            id={headingId}
-            className="section-heading-fluid font-bold text-[#12141c] dark:text-[#e8eaf0] text-balance"
-          >
-            {title}
-          </h2>
-          {description && (
-            <p className="body-prose-fluid text-[#525767] dark:text-[#949bb0]">
-              {description}
-            </p>
-          )}
-        </div>
-      </div>
-    );
-  }
-
   if (align === "split") {
     return (
       <div
         data-gsap-reveal
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-10 mb-12 border-b border-slate-300/80 dark:border-white/10 items-end"
+        className="mb-12 lg:mb-16 pb-8 border-b border-hairline grid grid-cols-1 lg:grid-cols-12 gap-6 items-end"
       >
-        <div className="lg:col-span-7">
-          <div className="mono-kicker text-xs font-semibold text-[#2557d6] dark:text-[#4f7cff] mb-3">
-            {index} / {kicker}
+        <div className="lg:col-span-7 space-y-3">
+          <div className="flex items-center gap-2.5 mono-kicker text-accent-text font-semibold">
+            <span className="tabular-nums">{index}</span>
+            <span aria-hidden="true">/</span>
+            <span>{kicker}</span>
           </div>
           <h2
             id={headingId}
-            className="section-heading-fluid font-bold text-[#12141c] dark:text-[#e8eaf0] text-balance"
+            className="section-heading-fluid text-ink text-balance"
           >
-            {title}
+            {renderTitleWithItalicWord(title)}
           </h2>
         </div>
-        {description && (
-          <div className="lg:col-span-5">
-            <p className="body-prose-fluid text-[#525767] dark:text-[#949bb0]">
+
+        <div className="lg:col-span-5 flex flex-col items-start lg:items-end justify-between gap-4">
+          {description && (
+            <p className="text-sm sm:text-base text-muted leading-relaxed lg:text-right max-w-md">
               {description}
             </p>
-          </div>
-        )}
+          )}
+          {rightSlot && <div>{rightSlot}</div>}
+        </div>
       </div>
     );
   }
 
+  if (align === "offset") {
+    return (
+      <div
+        data-gsap-reveal
+        className="mb-12 lg:mb-16 pb-8 border-b border-hairline grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      >
+        <div className="lg:col-span-3 pt-1">
+          <div className="inline-flex items-center gap-2 mono-kicker text-accent-text font-semibold">
+            <span className="tabular-nums">{index}</span>
+            <span aria-hidden="true">/</span>
+            <span>{kicker}</span>
+          </div>
+        </div>
+
+        <div className="lg:col-span-9 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <h2
+              id={headingId}
+              className="section-heading-fluid text-ink text-balance"
+            >
+              {renderTitleWithItalicWord(title)}
+            </h2>
+            {description && (
+              <p className="text-sm sm:text-base text-muted leading-relaxed">
+                {description}
+              </p>
+            )}
+          </div>
+          {rightSlot && <div className="shrink-0">{rightSlot}</div>}
+        </div>
+      </div>
+    );
+  }
+
+  // Default: "left"
   return (
     <div
       data-gsap-reveal
-      className="pb-10 mb-12 border-b border-slate-300/80 dark:border-white/10 max-w-3xl"
+      className="mb-12 lg:mb-16 pb-8 border-b border-hairline flex flex-col lg:flex-row lg:items-end justify-between gap-6"
     >
-      <div className="mono-kicker text-xs font-semibold text-[#2557d6] dark:text-[#4f7cff] mb-3">
-        {index} / {kicker}
+      <div className="space-y-3 max-w-3xl">
+        <div className="flex items-center gap-2.5 mono-kicker text-accent-text font-semibold">
+          <span className="tabular-nums">{index}</span>
+          <span aria-hidden="true">/</span>
+          <span>{kicker}</span>
+        </div>
+        <h2
+          id={headingId}
+          className="section-heading-fluid text-ink text-balance"
+        >
+          {renderTitleWithItalicWord(title)}
+        </h2>
+        {description && (
+          <p className="text-sm sm:text-base text-muted leading-relaxed">
+            {description}
+          </p>
+        )}
       </div>
-      <h2
-        id={headingId}
-        className="section-heading-fluid font-bold text-[#12141c] dark:text-[#e8eaf0] text-balance mb-4"
-      >
-        {title}
-      </h2>
-      {description && (
-        <p className="body-prose-fluid text-[#525767] dark:text-[#949bb0]">
-          {description}
-        </p>
-      )}
+      {rightSlot && <div className="shrink-0">{rightSlot}</div>}
     </div>
   );
 };

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
-import { SectionHeading } from "../components/SectionHeading";
 import { gsap, registerGsapPlugins, prefersReducedMotion } from "../animations/gsapConfig";
 
 export const Timeline: React.FC = () => {
@@ -19,14 +18,15 @@ export const Timeline: React.FC = () => {
 
     mm.add(
       {
-        isDesktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        isMobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+        isDesktop:
+          "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        isMobile:
+          "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
       },
       (context) => {
         const { isDesktop } = context.conditions as { isDesktop: boolean };
-        const translateY = isDesktop ? 20 : 12;
+        const translateY = isDesktop ? 18 : 10;
 
-        // Subtle section header reveal
         const headingItems = container.querySelectorAll("[data-gsap-reveal]");
         if (headingItems.length > 0) {
           gsap.fromTo(
@@ -35,8 +35,8 @@ export const Timeline: React.FC = () => {
             {
               y: 0,
               opacity: 1,
-              duration: 0.65,
-              stagger: 0.07,
+              duration: 0.6,
+              stagger: 0.06,
               ease: "power3.out",
               scrollTrigger: {
                 trigger: container,
@@ -47,7 +47,6 @@ export const Timeline: React.FC = () => {
           );
         }
 
-        // Signature Moment #3: Timeline line that draws on scroll
         if (progressLineRef.current) {
           gsap.fromTo(
             progressLineRef.current,
@@ -73,7 +72,7 @@ export const Timeline: React.FC = () => {
             {
               y: 0,
               opacity: 1,
-              duration: 0.6,
+              duration: 0.55,
               ease: "power3.out",
               scrollTrigger: {
                 trigger: row,
@@ -95,76 +94,111 @@ export const Timeline: React.FC = () => {
       id="timeline"
       ref={sectionRef}
       aria-labelledby="timeline-heading"
-      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
+      className="section-padding border-b border-hairline"
     >
       <div className="container-1200">
-        <SectionHeading
-          index="08"
-          kicker="Timeline"
-          title="Development & Learning Timeline"
-          description="Documenting academic milestones at KIIT, foundational technologies explored, key applications built, and forward engineering goals."
-          align="offset"
-          headingId="timeline-heading"
-        />
-
-        <div data-timeline-track className="relative pl-6 sm:pl-10">
-          {/* Static Background Track Line */}
+        {/* Asymmetric Two-Column Layout with Sticky Side Label */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left 3 Cols: Sticky Side Label */}
           <div
-            aria-hidden="true"
-            className="absolute left-2 sm:left-3 top-2 bottom-2 w-px bg-slate-300 dark:bg-slate-800"
-          />
+            data-gsap-reveal
+            className="lg:col-span-3 lg:sticky lg:top-28 space-y-3 pb-6 lg:pb-0 border-b lg:border-b-0 border-hairline"
+          >
+            <div className="font-mono text-5xl font-semibold text-muted/40 tabular-nums leading-none">
+              04
+            </div>
+            <div className="mono-kicker text-accent-text font-semibold">
+              04 / ENGINEERING JOURNEY
+            </div>
+            <p className="text-xs font-mono text-muted leading-relaxed">
+              Chronological milestones documenting coursework, web architecture,
+              algorithmic practice, and product engineering.
+            </p>
+            <div className="h-[2px] w-12 bg-accent" />
+          </div>
 
-          {/* Signature Moment #3: Scroll-Drawn Gradient Timeline Spine */}
-          <div
-            ref={progressLineRef}
-            aria-hidden="true"
-            className="absolute left-2 sm:left-3 top-2 bottom-2 w-0.5 bg-linear-to-b from-blue-500 via-violet-500 to-emerald-400 origin-top"
-          />
-
-          <div className="divide-y divide-slate-200/80 dark:divide-slate-800/80 border-t border-b border-slate-200/80 dark:border-slate-800/80">
-            {timeline.map((item, idx) => (
-              <article
-                key={item.id}
-                data-timeline-row
-                className="relative py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start group"
+          {/* Right 9 Cols: Heading & Scroll-Drawn Timeline Spine */}
+          <div className="lg:col-span-9 space-y-8">
+            <div
+              data-gsap-reveal
+              className="space-y-3 pb-6 border-b border-hairline"
+            >
+              <h2
+                id="timeline-heading"
+                className="section-heading-fluid text-ink text-balance"
               >
-                {/* Node Dot on the Drawn Spine */}
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-[19px] sm:-left-[31px] top-10 w-3 h-3 rounded-full border-2 border-blue-500 bg-[#f6f5f1] dark:bg-[#0d0f17] group-hover:scale-125 group-hover:bg-blue-500 transition-transform duration-200"
-                />
+                Development & Learning{" "}
+                <em className="italic text-accent-text font-normal">
+                  Timeline
+                </em>
+              </h2>
+              <p className="text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
+                Documenting academic milestones at KIIT, foundational
+                technologies explored, key applications built, and forward
+                engineering goals.
+              </p>
+            </div>
 
-                {/* Phase & Index Column */}
-                <div className="lg:col-span-3">
-                  <div className="mono-kicker text-blue-600 dark:text-blue-400">
-                    {item.phase}
-                  </div>
-                  <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0] mt-1">
-                    {item.category} · Step 0{idx + 1}
-                  </div>
-                </div>
+            <div data-timeline-track className="relative pl-6 sm:pl-10">
+              {/* Static Background Track Line */}
+              <div
+                aria-hidden="true"
+                className="absolute left-2 sm:left-3 top-2 bottom-2 w-px bg-hairline"
+              />
 
-                {/* Title & Narrative Column */}
-                <div className="lg:col-span-6 space-y-2">
-                  <h3 className="text-xl font-bold font-display text-slate-950 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    {item.title}
-                  </h3>
-                  <div className="text-xs font-medium text-[#525767] dark:text-[#949bb0]">
-                    {item.subtitle}
-                  </div>
-                  <p className="text-sm text-[#525767] dark:text-[#949bb0] leading-relaxed pt-1">
-                    {item.description}
-                  </p>
-                </div>
+              {/* Scroll-Drawn Acid Accent Timeline Spine */}
+              <div
+                ref={progressLineRef}
+                aria-hidden="true"
+                className="absolute left-2 sm:left-3 top-2 bottom-2 w-[2px] bg-accent origin-top"
+              />
 
-                {/* Unboxed Technologies List */}
-                <div className="lg:col-span-3 lg:text-right">
-                  <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-                    {item.technologies.join(" · ")}
-                  </div>
-                </div>
-              </article>
-            ))}
+              <div className="divide-y divide-hairline border-t border-b border-hairline">
+                {timeline.map((item, idx) => (
+                  <article
+                    key={item.id}
+                    data-timeline-row
+                    className="relative py-8 sm:py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-start group"
+                  >
+                    {/* Square Node Marker on the Drawn Spine */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[19px] sm:-left-[31px] top-10 w-3 h-3 rounded-xs border-2 border-accent bg-canvas group-hover:scale-125 group-hover:bg-accent transition-transform duration-150"
+                    />
+
+                    {/* Phase & Index Column */}
+                    <div className="md:col-span-3">
+                      <div className="mono-kicker text-accent-text font-semibold">
+                        {item.phase}
+                      </div>
+                      <div className="text-xs font-mono text-muted mt-1">
+                        {item.category} · Step 0{idx + 1}
+                      </div>
+                    </div>
+
+                    {/* Title & Narrative Column */}
+                    <div className="md:col-span-6 space-y-2">
+                      <h3 className="text-2xl sm:text-3xl font-display text-ink group-hover:text-accent-text transition-colors leading-tight">
+                        {item.title}
+                      </h3>
+                      <div className="text-xs font-mono text-muted">
+                        {item.subtitle}
+                      </div>
+                      <p className="text-sm text-muted leading-relaxed pt-1">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    {/* Unboxed Technologies List */}
+                    <div className="md:col-span-3 md:text-right">
+                      <div className="text-xs font-mono text-ink">
+                        {item.technologies.join(" · ")}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

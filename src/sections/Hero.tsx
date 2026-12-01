@@ -1,29 +1,109 @@
-import React, { useState, useEffect, useRef } from "react";
-import { ArrowDownRight, Github, Linkedin, SlidersHorizontal, Code } from "lucide-react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  Github,
+  Linkedin,
+  SlidersHorizontal,
+  Code,
+} from "lucide-react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
-import { ThemeToggle } from "../components/ThemeToggle";
-import { gsap, ScrollTrigger, registerGsapPlugins, prefersReducedMotion } from "../animations/gsapConfig";
+import { resolveAssetUrl } from "../components/FeaturedGitHubProjectCard";
+import { MarqueeStrip } from "../components/MarqueeStrip";
+import {
+  gsap,
+  ScrollTrigger,
+  registerGsapPlugins,
+  prefersReducedMotion,
+} from "../animations/gsapConfig";
 
-interface HeroProps {
-  theme: "dark" | "light";
-  onToggleTheme: () => void;
+const HERO_STACK_ORDER = [
+  "C",
+  "Java",
+  "Python",
+  "JavaScript",
+  "React",
+  "TypeScript",
+  "Tailwind",
+  "GSAP",
+];
+
+function formatKolkataTime(): string {
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    })
+      .format(new Date())
+      .toUpperCase();
+  } catch {
+    return "";
+  }
 }
 
-export const Hero: React.FC<HeroProps> = ({ theme, onToggleTheme }) => {
-  const { personal, setIsStudioOpen } = usePortfolioData();
+export const Hero: React.FC = () => {
+  const { personal, skillCategories, setIsStudioOpen, canUseStudio } =
+    usePortfolioData();
   const [interestIndex, setInterestIndex] = useState(0);
-  const heroRef = useRef<HTMLElement>(null);
+  const [photoLoaded, setPhotoLoaded] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
+  const [localTime, setLocalTime] = useState<string>(() => formatKolkataTime());
 
-  // Rotate interests smoothly
+  const heroRef = useRef<HTMLElement>(null);
+  const desktopImgRef = useRef<HTMLImageElement>(null);
+  const mobileImgRef = useRef<HTMLImageElement>(null);
+
+  // Check if cached image is already complete on mount
   useEffect(() => {
-    if (!personal.interests.length) return;
-    const interval = setInterval(() => {
+    if (
+      (desktopImgRef.current?.complete &&
+        desktopImgRef.current?.naturalWidth > 0) ||
+      (mobileImgRef.current?.complete &&
+        mobileImgRef.current?.naturalWidth > 0)
+    ) {
+      setPhotoLoaded(true);
+    }
+  }, []);
+
+  // Live local time (Asia/Kolkata), updated every 30 seconds
+  useEffect(() => {
+    setLocalTime(formatKolkataTime());
+    const timer = window.setInterval(() => {
+      setLocalTime(formatKolkataTime());
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Rotate interests on desktop (>= 768px) only; static on mobile & prefers-reduced-motion
+  useEffect(() => {
+    if (!personal.interests.length || typeof window === "undefined") return;
+    if (prefersReducedMotion()) return;
+    const desktopMq = window.matchMedia("(min-width: 768px)");
+    if (!desktopMq.matches) return;
+
+    const interval = window.setInterval(() => {
       setInterestIndex((prev) => (prev + 1) % personal.interests.length);
-    }, 2800);
-    return () => clearInterval(interval);
+    }, 3200);
+    return () => window.clearInterval(interval);
   }, [personal.interests]);
 
-  // Signature Moment #1: GSAP Hero Text Mask Reveal + subtle element stagger using gsap.matchMedia()
+  // Derive stack items from src/data/ (personal.codingJourney.primaryLanguages + skillCategories)
+  const stackTickerItems = useMemo(() => {
+    const rawPool = [
+      ...personal.codingJourney.primaryLanguages,
+      ...skillCategories.flatMap((cat) => cat.skills.map((s) => s.name)),
+    ].join(" · ");
+
+    const matched = HERO_STACK_ORDER.filter((token) =>
+      rawPool.toLowerCase().includes(token.toLowerCase())
+    );
+    return matched.length > 0 ? matched : HERO_STACK_ORDER;
+  }, [personal.codingJourney.primaryLanguages, skillCategories]);
+
+  // Hero Text Mask Reveal — LCP Safe (NO opacity: 0 on heading or intro; animates yPercent inside overflow-hidden only)
   useEffect(() => {
     const container = heroRef.current;
     if (!container) return;
@@ -35,37 +115,33 @@ export const Hero: React.FC<HeroProps> = ({ theme, onToggleTheme }) => {
 
     mm.add(
       {
-        isDesktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        isMobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+        isDesktop:
+          "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        isMobile:
+          "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
       },
       (context) => {
         const { isDesktop } = context.conditions as { isDesktop: boolean };
 
-        // 1. Signature Hero Text Mask Reveal (yPercent: 108 -> 0 inside overflow-hidden mask)
         gsap.fromTo(
           "[data-hero-mask-line]",
-          { yPercent: 108, opacity: 0 },
+          { yPercent: 102 },
           {
             yPercent: 0,
-            opacity: 1,
-            duration: isDesktop ? 0.95 : 0.7,
-            stagger: 0.1,
+            duration: isDesktop ? 0.85 : 0.65,
+            stagger: 0.08,
             ease: "power4.out",
-            delay: 0.08,
           }
         );
 
-        // 2. Subtle 16-20px fade/translate on supporting hero elements
         gsap.fromTo(
-          "[data-hero-reveal]",
-          { y: isDesktop ? 20 : 12, opacity: 0 },
+          "[data-hero-secondary]",
+          { y: isDesktop ? 12 : 6 },
           {
             y: 0,
-            opacity: 1,
-            duration: isDesktop ? 0.7 : 0.5,
-            stagger: 0.08,
+            duration: isDesktop ? 0.6 : 0.45,
+            stagger: 0.06,
             ease: "power3.out",
-            delay: 0.22,
           }
         );
       },
@@ -81,221 +157,344 @@ export const Hero: React.FC<HeroProps> = ({ theme, onToggleTheme }) => {
     return () => mm.revert();
   }, []);
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
+  const nameParts = personal.name.trim().split(/\s+/);
+  const firstName = nameParts.slice(0, -1).join(" ") || personal.name;
+  const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "";
+
+  const photo1200 = resolveAssetUrl(
+    personal.aboutIntro?.photo || "/src/assets/images/aarush-roy.webp"
+  );
+  const photo600 = resolveAssetUrl(
+    personal.aboutIntro?.photo600 || "/src/assets/images/aarush-roy-600.webp"
+  );
+  const photoAlt = personal.aboutIntro?.alt || `Portrait of ${personal.name}`;
+  const portraitCaption = `${personal.name} · ${personal.location}`;
+  const trimmedLinkedin = personal.linkedinUrl?.trim() || "";
+
+  // Format "Bhubaneswar, India" -> "Bhubaneswar, IN"
+  const shortLocation = personal.location.replace(/,\s*India$/i, ", IN");
 
   return (
     <section
       id="home"
       ref={heroRef}
       aria-labelledby="hero-main-heading"
-      className="relative min-h-screen pt-28 pb-16 flex flex-col justify-between overflow-hidden border-b border-slate-300/80 dark:border-white/10"
+      className="relative min-h-[86vh] pt-28 pb-12 flex flex-col justify-between overflow-hidden border-b border-hairline"
     >
       <div className="container-1200 w-full my-auto">
-        {/* Utility Workspace Bar (Theme Toggle & Content Studio Trigger) */}
-        <div
-          data-hero-reveal
-          className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 border-b border-slate-300/80 dark:border-white/10"
-        >
-          <div className="mono-kicker flex flex-wrap items-center gap-2 text-xs text-[#525767] dark:text-[#949bb0]">
-            <span>00 / PORTFOLIO</span>
+        {/* Rule 1 of 2: Top Utility Bar (KIIT mentioned once here; live Asia/Kolkata local time on right) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-8 lg:mb-10 border-b border-hairline">
+          <div className="mono-kicker flex flex-wrap items-center gap-2.5 text-xs text-muted">
+            <span
+              aria-hidden="true"
+              className="inline-block w-2 h-2 rounded-full bg-ember"
+            />
+            <span className="text-ink font-semibold">00 / PORTFOLIO</span>
             <span aria-hidden="true">·</span>
-            <span>{personal.degree}</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-[#2557d6] dark:text-[#4f7cff] font-semibold">KIIT</span>
+            <span className="text-accent-text font-semibold">
+              KIIT UNIVERSITY
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setIsStudioOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs font-medium rounded-md border border-slate-300/80 dark:border-white/10 bg-white/90 dark:bg-[#12141c]/90 text-[#12141c] dark:text-[#e8eaf0] hover:border-[#2557d6] dark:hover:border-[#4f7cff] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#2557d6] dark:text-[#4f7cff]" />
-              <span>Customize Content</span>
-            </button>
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="mono-kicker text-xs text-muted tabular-nums">
+              <span className="text-ink font-medium">{shortLocation}</span>
+              {localTime && (
+                <>
+                  <span aria-hidden="true" className="mx-2">
+                    ·
+                  </span>
+                  <span>{localTime} IST</span>
+                </>
+              )}
+            </div>
+
+            {canUseStudio && (
+              <button
+                type="button"
+                onClick={() => setIsStudioOpen(true)}
+                className="btn-secondary cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-accent-text" />
+                <span>Customize Content</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Main Editorial Hero Content with Signature Text Mask Reveal */}
-        <div className="space-y-8">
-          <div className="space-y-5">
-            <div className="overflow-hidden">
-              <p
-                data-hero-mask-line
-                className="mono-kicker text-xs sm:text-sm font-semibold text-[#2557d6] dark:text-[#4f7cff]"
+        {/* 12-Column Hero Grid: Text in Cols 1-7, Portrait in Cols 8-12 (380-440px wide, 4:5) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Column (Cols 1-7): Greeting, Giant Name aligned with lower third of portrait, Quiet Role Subtitle, Bio, CTAs & Current Focus */}
+          <div className="lg:col-span-7 flex flex-col justify-between">
+            {/* Mobile Top Row: Portrait (120-140px) beside Greeting + Giant Name */}
+            <div className="flex items-end justify-between gap-4 lg:block lg:pt-14 xl:pt-20">
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="overflow-hidden">
+                  <p
+                    data-hero-mask-line
+                    className="mono-kicker text-xs font-semibold text-accent-text"
+                  >
+                    {personal.greeting}
+                  </p>
+                </div>
+
+                {/* Single Giant H1 in Instrument Serif — baseline aligns with lower third of desktop portrait */}
+                <div className="overflow-hidden py-0.5">
+                  <h1
+                    id="hero-main-heading"
+                    data-hero-mask-line
+                    tabIndex={-1}
+                    className="hero-display-fluid text-ink text-balance focus:outline-none"
+                  >
+                    {firstName}{" "}
+                    {lastName && (
+                      <em className="italic text-accent-text font-normal">
+                        {lastName}
+                      </em>
+                    )}
+                  </h1>
+                </div>
+              </div>
+
+              {/* Mobile Portrait (~120-140px wide, 4:5 aspect ratio) beside greeting and name */}
+              <div
+                data-hero-secondary
+                className="lg:hidden relative shrink-0 w-[120px] sm:w-[136px] aspect-4/5"
               >
-                {personal.greeting}
-              </p>
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xs border border-accent/45 pointer-events-none"
+                />
+                <div className="relative w-full h-full rounded-xs border border-hairline bg-surface overflow-hidden flex items-center justify-center">
+                  {(!photoLoaded || photoError) && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 flex flex-col items-center justify-center bg-raised text-ink select-none"
+                    >
+                      <span className="font-display text-3xl text-accent-text leading-none">
+                        {personal.monogram}
+                      </span>
+                    </div>
+                  )}
+                  {!photoError && (
+                    <img
+                      ref={mobileImgRef}
+                      src={photo1200}
+                      srcSet={`${photo600} 600w, ${photo1200} 1200w`}
+                      sizes="(max-width: 1023px) 136px, 420px"
+                      width={600}
+                      height={750}
+                      fetchPriority="high"
+                      decoding="async"
+                      alt={photoAlt}
+                      onLoad={() => setPhotoLoaded(true)}
+                      onError={() => setPhotoError(true)}
+                      className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
+                        photoLoaded ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  )}
+                </div>
+              </div>
             </div>
 
-            {/* Single H1 on the page with fluid clamp(3.5rem, 11.5vw, 10.5rem) and mask reveal */}
-            <div className="overflow-hidden py-1">
-              <h1
-                id="hero-main-heading"
-                data-hero-mask-line
-                className="hero-display-fluid font-bold text-[#12141c] dark:text-[#e8eaf0] text-balance"
-              >
-                {personal.name}
-              </h1>
-            </div>
-
-            <div className="overflow-hidden">
+            {/* Quiet Role Subtitle: clamp(1.25rem, 2.4vw, 2rem), same font family */}
+            <div className="overflow-hidden mt-4">
               <p
                 data-hero-mask-line
-                className="font-display text-xl sm:text-3xl lg:text-4xl font-semibold text-[#12141c]/90 dark:text-[#e8eaf0]/90 tracking-tight text-balance"
+                className="hero-role-subtitle text-ink/90 text-balance"
               >
                 {personal.role}
               </p>
             </div>
 
-            <p
-              data-hero-reveal
-              className="body-prose-fluid text-[#525767] dark:text-[#949bb0]"
-            >
+            {/* Hero Intro Paragraph */}
+            <p className="body-prose-fluid text-muted mt-4">
               {personal.heroSummary}
             </p>
 
-            {/* Dynamic Rotating Interest Focus Line */}
-            <div
-              data-hero-reveal
-              className="pt-2 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-mono text-[#525767] dark:text-[#949bb0]"
-            >
-              <span className="mono-kicker text-xs">Current Focus</span>
-              <span aria-hidden="true">/</span>
-              <span
-                key={interestIndex}
-                className="text-[#12141c] dark:text-white font-semibold underline decoration-[#2557d6] dark:decoration-[#4f7cff] decoration-2 underline-offset-4 transition-opacity duration-200"
-              >
-                {personal.interests[interestIndex]}
-              </span>
+            {/* CTAs & Social Profiles (No horizontal rule above; full-width stacked on mobile) */}
+            <div data-hero-secondary className="mt-7 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+                  <Link
+                    to="/projects"
+                    className="btn-primary group w-full sm:w-auto whitespace-nowrap shrink-0"
+                  >
+                    <span>Explore Projects</span>
+                    <ArrowRight
+                      className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+
+                  <Link
+                    to="/contact"
+                    className="btn-secondary group w-full sm:w-auto whitespace-nowrap shrink-0"
+                  >
+                    <span>Get in Touch</span>
+                    <ArrowDownRight
+                      className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono text-muted">
+                  <Link
+                    to="/github"
+                    aria-label="GitHub"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-ink transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Github
+                      className="w-4 h-4 text-accent-text"
+                      aria-hidden="true"
+                    />
+                    <span>GitHub</span>
+                  </Link>
+                  <span aria-hidden="true" className="text-muted">
+                    ·
+                  </span>
+                  <Link
+                    to="/leetcode"
+                    aria-label="LeetCode"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-ink transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Code
+                      className="w-4 h-4 text-accent-text"
+                      aria-hidden="true"
+                    />
+                    <span>LeetCode</span>
+                  </Link>
+                  {trimmedLinkedin && (
+                    <>
+                      <span aria-hidden="true" className="text-muted">
+                        ·
+                      </span>
+                      <a
+                        href={trimmedLinkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="LinkedIn"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-ink transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <Linkedin
+                          className="w-4 h-4 text-accent-text"
+                          aria-hidden="true"
+                        />
+                        <span>LinkedIn</span>
+                      </a>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* "Current Focus": one small line under the CTAs; static on mobile */}
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted">
+                <span className="mono-kicker text-xs text-muted">
+                  Current Focus:
+                </span>
+                <span className="md:hidden text-ink font-medium">
+                  {personal.interests.slice(0, 3).join(" · ")}
+                </span>
+                <span
+                  key={interestIndex}
+                  className="hidden md:inline-block text-accent-text font-semibold transition-opacity duration-200"
+                >
+                  {personal.interests[interestIndex]}
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* CTAs & Social Profiles (All touch targets >= 44px) */}
+          {/* Right Column (Cols 8-12): Desktop 4:5 Portrait Frame (~380-440px wide) with Accent Offset Outline & Vertical Rotated Mono Caption */}
           <div
-            data-hero-reveal
-            className="pt-6 flex flex-wrap items-center justify-between gap-6 border-t border-slate-300/80 dark:border-white/10"
+            data-hero-secondary
+            className="hidden lg:flex lg:col-span-5 items-start justify-end gap-3"
           >
-            <div className="flex flex-wrap items-center gap-3.5">
-              <a
-                href="#projects"
-                onClick={(e) => scrollToSection(e, "projects")}
-                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 text-sm font-semibold text-white bg-[#2557d6] dark:bg-[#4f7cff] hover:opacity-95 rounded-md transition-opacity duration-150 whitespace-nowrap shrink-0"
-              >
-                <span>Explore Projects</span>
-                <ArrowDownRight className="w-4 h-4" />
-              </a>
+            <div className="relative w-full max-w-[380px] xl:max-w-[420px] aspect-4/5 shrink-0">
+              {/* Accent Offset Outline */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 translate-x-3 translate-y-3 rounded-xs border border-accent/55 pointer-events-none"
+              />
 
-              <a
-                href="#contact"
-                onClick={(e) => scrollToSection(e, "contact")}
-                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 text-sm font-semibold text-[#12141c] dark:text-[#e8eaf0] bg-white dark:bg-[#12141c] border border-slate-300/90 dark:border-white/10 hover:border-[#2557d6] dark:hover:border-[#4f7cff] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0"
-              >
-                <span>Get in Touch</span>
-              </a>
+              <div className="relative w-full h-full rounded-xs border border-hairline bg-surface overflow-hidden flex items-center justify-center">
+                {(!photoLoaded || photoError) && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-raised select-none"
+                  >
+                    <span className="font-display text-6xl text-accent-text leading-none">
+                      {personal.monogram}
+                    </span>
+                    <span className="mono-kicker text-xs text-muted mt-3">
+                      {personal.name}
+                    </span>
+                  </div>
+                )}
+
+                {!photoError && (
+                  <img
+                    ref={desktopImgRef}
+                    src={photo1200}
+                    srcSet={`${photo600} 600w, ${photo1200} 1200w`}
+                    sizes="(max-width: 1023px) 136px, 420px"
+                    width={600}
+                    height={750}
+                    fetchPriority="high"
+                    decoding="async"
+                    alt={photoAlt}
+                    onLoad={() => setPhotoLoaded(true)}
+                    onError={() => setPhotoError(true)}
+                    className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
+                      photoLoaded ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-medium text-[#525767] dark:text-[#949bb0]">
-              <a
-                href="https://github.com/Aarushroy2007"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Aarush Roy primary GitHub profile @Aarushroy2007"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-[#12141c] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+            {/* Thin Vertical Mono Caption along the Portrait's Edge (Rotated 90 degrees, min 12px) */}
+            <div
+              aria-hidden="true"
+              className="shrink-0 pt-2 select-none flex items-center"
+            >
+              <span
+                className="mono-kicker text-xs text-muted whitespace-nowrap"
+                style={{
+                  writingMode: "vertical-rl",
+                  transform: "rotate(180deg)",
+                }}
               >
-                <Github className="w-4 h-4" />
-                <span>@Aarushroy2007</span>
-              </a>
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                ·
+                {portraitCaption}
               </span>
-              <a
-                href="https://github.com/Rikverse"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Aarush Roy secondary GitHub profile @Rikverse"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-[#12141c] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                <Github className="w-4 h-4" />
-                <span>@Rikverse</span>
-              </a>
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                ·
-              </span>
-              <a
-                href={personal.leetcodeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Aarush Roy LeetCode profile @Aarush2025"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-[#12141c] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                <Code className="w-4 h-4" />
-                <span>LeetCode</span>
-              </a>
-              {personal.linkedinUrl && (
-                <>
-                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                    ·
-                  </span>
-                  <a
-                    href={personal.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Aarush Roy LinkedIn profile"
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-2 hover:text-[#12141c] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    <span>LinkedIn</span>
-                  </a>
-                </>
-              )}
             </div>
           </div>
         </div>
 
-        {/* Full-Width Key Discipline Row Below Hero */}
+        {/* Bottom Stack Marquee Ticker + Desktop Transform-Only Scroll Cue (No extra horizontal rules) */}
         <div
-          data-hero-reveal
-          className="mt-14 pt-8 border-t border-slate-300/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          data-hero-secondary
+          className="mt-12 lg:mt-14 flex items-center justify-between gap-6"
         >
-          <div>
-            <div className="mono-kicker text-[11px] text-[#525767] dark:text-[#949bb0] mb-1">
-              Academic Track
-            </div>
-            <div className="text-sm font-semibold text-[#12141c] dark:text-[#e8eaf0]">
-              B.Tech CSE (Core) · KIIT
-            </div>
+          <div className="min-w-0 flex-1">
+            <MarqueeStrip
+              slim
+              items={stackTickerItems}
+              ariaLabel="Core programming languages and web engineering stack"
+            />
           </div>
-          <div>
-            <div className="mono-kicker text-[11px] text-[#525767] dark:text-[#949bb0] mb-1">
-              Core Languages
+
+          {/* Desktop-Only "Scroll" Mono Cue with Transform-Axis Moving Line */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:flex items-center gap-3 shrink-0 pl-2"
+          >
+            <span className="mono-kicker text-xs text-muted">Scroll</span>
+            <div className="relative w-[1px] h-9 bg-hairline overflow-hidden">
+              <div className="w-full h-full bg-accent animate-scroll-cue-line" />
             </div>
-            <div className="text-sm font-semibold text-[#12141c] dark:text-[#e8eaf0]">
-              C · Java · Python · JavaScript
-            </div>
-          </div>
-          <div>
-            <div className="mono-kicker text-[11px] text-[#525767] dark:text-[#949bb0] mb-1">
-              Web & Frontend Stack
-            </div>
-            <div className="text-sm font-semibold text-[#12141c] dark:text-[#e8eaf0]">
-              React · TypeScript · Tailwind CSS · HTML/CSS
-            </div>
-          </div>
-          <div className="flex items-center justify-between sm:justify-start lg:justify-end">
-            <a
-              href="#about"
-              onClick={(e) => scrollToSection(e, "about")}
-              className="inline-flex items-center gap-2 min-h-[44px] mono-kicker text-xs font-semibold text-[#2557d6] dark:text-[#4f7cff] hover:underline"
-            >
-              <span>Scroll to Explore</span>
-              <ArrowDownRight className="w-4 h-4" />
-            </a>
           </div>
         </div>
       </div>

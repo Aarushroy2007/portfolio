@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/sitemap.xml

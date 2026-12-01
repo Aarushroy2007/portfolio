@@ -52,11 +52,13 @@ export interface LeetCodeProfileData {
   submissionCalendar: Record<string, number>;
   recentSubmissions: LeetCodeRecentSubmission[];
   sourceMode: "live-api" | "verified-snapshot";
+  snapshotDate: string;
   fetchedAt: string;
 }
 
 export const LEETCODE_USERNAME = "Aarush2025";
 export const LEETCODE_PROFILE_URL = "https://leetcode.com/u/Aarush2025/";
+export const LEETCODE_SNAPSHOT_DATE = "2026-11-30";
 
 /**
  * Verified baseline snapshot retrieved directly from LeetCode's public GraphQL endpoint
@@ -221,5 +223,6 @@ export const VERIFIED_LEETCODE_SNAPSHOT: LeetCodeProfileData = {
     },
   ],
   sourceMode: "verified-snapshot",
-  fetchedAt: new Date().toISOString(),
+  snapshotDate: LEETCODE_SNAPSHOT_DATE,
+  fetchedAt: "2026-11-30T00:00:00.000Z",
 };

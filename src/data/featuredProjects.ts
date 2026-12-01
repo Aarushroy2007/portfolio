@@ -16,12 +16,15 @@ export const GITHUB_ACCOUNTS: GitHubAccountConfig[] = [
 ];
 
 /**
- * Curated Featured Projects selected by their exact public GitHub repository `full_name`.
- * Every entry below corresponds to a currently public repository verified via the live GitHub REST API,
- * its actual package.json / metadata.json / README.md, and HTTP-200 deployment checks across
- * @Aarushroy2007 and @Rikverse. Simple HTML/CSS practice exercises are kept in the full archive.
+ * Global toggle to show only projects with a verified, publicly reachable live website.
+ * Set to `false` to restore non-deployed working repositories (FLOW-PILOT, WCC-coders, operon, tiral).
  */
-export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
+export const SHOW_ONLY_LIVE_PROJECTS = true;
+
+/**
+ * Complete manifest of curated Featured Projects selected by their exact public GitHub repository `full_name`.
+ */
+const ALL_CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
   {
     fullName: "Rikverse/SIH",
     displayTitle: "Mausam — Smart Weather Intelligence Platform",
@@ -60,7 +63,7 @@ export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["React", "TypeScript", "Tailwind CSS", "React Flow (@xyflow/react)", "Recharts", "Gemini GenAI SDK"],
     verifiedLiveUrl: null,
     category: "WORKING",
-    previewImage: "/src/assets/images/project_flowpilot_preview_1795890439163.jpg",
+    previewImage: "/src/assets/images/project_flowpilot_preview_1795890439163.webp",
     architectureHighlights: [
       "Visual directed workflow builder powered by @xyflow/react with step inspection",
       "Dedicated human-in-the-loop Approvals, Agents, Activity, and Analytics workspaces",
@@ -131,7 +134,7 @@ export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["React 19", "TypeScript", "Tailwind CSS v4", "GSAP ScrollTrigger", "Motion", "GitHub REST API"],
     verifiedLiveUrl: "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
     category: "LIVE",
-    previewImage: "/src/assets/images/project_portfolio_preview_1795890438882.jpg",
+    previewImage: "/src/assets/images/project_portfolio_preview_1795890438882.webp",
     architectureHighlights: [
       "Live paginated GitHub REST API client merging @Aarushroy2007 and @Rikverse repositories",
       "Dual-theme design system with GSAP scroll animations and spring-driven floating cursor target",
@@ -146,7 +149,7 @@ export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["HTML5", "CSS3", "JavaScript", "GitHub Pages"],
     verifiedLiveUrl: "https://rikverse.github.io/roy-family-wheel/",
     category: "LIVE",
-    previewImage: "/src/assets/images/project_family_tree_preview_1795890437327.jpg",
+    previewImage: "/src/assets/images/project_family_tree_preview_1795890437327.webp",
     architectureHighlights: [
       "Multi-generational family lineage structure rendered directly in the browser",
       "Custom CSS layout and responsive browser presentation",
@@ -155,12 +158,48 @@ export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
   },
 ];
 
+const NON_LIVE_EXCLUDED_FULL_NAMES = new Set([
+  "aarushroy2007/flow-pilot",
+  "aarushroy2007/wcc-coders",
+  "rikverse/operon",
+  "rikverse/tiral",
+]);
+
+export const CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] =
+  SHOW_ONLY_LIVE_PROJECTS
+    ? ALL_CURATED_FEATURED_PROJECTS.filter(
+        (p) =>
+          Boolean(p.verifiedLiveUrl) &&
+          !NON_LIVE_EXCLUDED_FULL_NAMES.has(p.fullName.toLowerCase())
+      )
+    : ALL_CURATED_FEATURED_PROJECTS;
+
 /**
  * Default list of repository `full_name` identifiers selected for the Featured Projects showcase.
  */
 export const DEFAULT_FEATURED_PROJECT_FULL_NAMES: string[] = CURATED_FEATURED_PROJECTS.map(
   (p) => p.fullName
 );
+
+/**
+ * Generates a deterministic, URL-safe route slug for any repository or featured project
+ * (used for `/projects/:slug`).
+ */
+export function getProjectSlug(
+  input: string | { name?: string; full_name?: string; fullName?: string }
+): string {
+  const fullName =
+    typeof input === "string"
+      ? input
+      : input.full_name || input.fullName || input.name || "";
+  const parts = fullName.split("/");
+  const rawName = parts[parts.length - 1] || fullName;
+  return rawName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 /**
  * Known deployment verification map based on HTTP inspection of homepage and GitHub Pages endpoints:

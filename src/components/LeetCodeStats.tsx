@@ -1,384 +1,397 @@
-import React, { useMemo } from "react";
-import { ArrowUpRight, CheckCircle2, Code, Activity, Layers } from "lucide-react";
-import { LeetCodeProfileData } from "../data/leetcode";
+import React, { useState } from "react";
+import {
+  CheckCircle2,
+  Layers,
+  Terminal,
+  Activity,
+  ArrowUpRight,
+} from "lucide-react";
+import { LeetCodeProfileData, LeetCodeTopicStat } from "../data/leetcode";
 
 interface LeetCodeStatsProps {
   data: LeetCodeProfileData;
 }
 
+type TopicTierFilter = "all" | "fundamental" | "intermediate" | "advanced";
+
 export const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ data }) => {
+  const [tierFilter, setTierFilter] = useState<TopicTierFilter>("all");
+  const [showAllTopics, setShowAllTopics] = useState(false);
+
+  const easyPercentOfPool =
+    data.totalEasy > 0
+      ? ((data.easySolved / data.totalEasy) * 100).toFixed(1)
+      : "0.0";
+  const mediumPercentOfPool =
+    data.totalMedium > 0
+      ? ((data.mediumSolved / data.totalMedium) * 100).toFixed(1)
+      : "0.0";
+  const hardPercentOfPool =
+    data.totalHard > 0
+      ? ((data.hardSolved / data.totalHard) * 100).toFixed(1)
+      : "0.0";
+
   const easyShareOfSolved =
-    data.totalSolved > 0 ? Math.round((data.easySolved / data.totalSolved) * 100) : 0;
+    data.totalSolved > 0
+      ? Math.round((data.easySolved / data.totalSolved) * 100)
+      : 0;
   const mediumShareOfSolved =
-    data.totalSolved > 0 ? Math.round((data.mediumSolved / data.totalSolved) * 100) : 0;
+    data.totalSolved > 0
+      ? Math.round((data.mediumSolved / data.totalSolved) * 100)
+      : 0;
   const hardShareOfSolved =
-    data.totalSolved > 0 ? Math.round((data.hardSolved / data.totalSolved) * 100) : 0;
+    data.totalSolved > 0
+      ? Math.max(0, 100 - easyShareOfSolved - mediumShareOfSolved)
+      : 0;
 
-  const monthlyActivity = useMemo(() => {
-    const monthMap = new Map<string, { label: string; sortKey: number; count: number; days: number }>();
+  const filteredTopics: LeetCodeTopicStat[] =
+    tierFilter === "all"
+      ? data.topTopics
+      : data.topTopics.filter((t) => t.tier === tierFilter);
 
-    for (const [tsStr, countVal] of Object.entries(data.submissionCalendar)) {
-      const tsSec = parseInt(tsStr, 10);
-      if (Number.isNaN(tsSec) || typeof countVal !== "number") continue;
-      const date = new Date(tsSec * 1000);
-      const year = date.getUTCFullYear();
-      const month = date.getUTCMonth();
-      const key = `${year}-${String(month + 1).padStart(2, "0")}`;
-      const label = date.toLocaleDateString("en-US", {
-        month: "short",
-        year: "2-digit",
-        timeZone: "UTC",
-      });
+  const displayedTopics = showAllTopics
+    ? filteredTopics
+    : filteredTopics.slice(0, 12);
 
-      const existing = monthMap.get(key);
-      if (existing) {
-        existing.count += countVal;
-        existing.days += 1;
-      } else {
-        monthMap.set(key, {
-          label,
-          sortKey: year * 100 + month,
-          count: countVal,
-          days: 1,
-        });
-      }
-    }
-
-    return Array.from(monthMap.values()).sort((a, b) => a.sortKey - b.sortKey);
-  }, [data.submissionCalendar]);
-
-  const maxMonthlyCount = useMemo(() => {
-    if (monthlyActivity.length === 0) return 1;
-    return Math.max(...monthlyActivity.map((m) => m.count), 1);
-  }, [monthlyActivity]);
-
-  const maxLangSolved = useMemo(() => {
-    if (!data.languages.length) return 1;
-    return Math.max(...data.languages.map((l) => l.problemsSolved), 1);
-  }, [data.languages]);
+  const maxLanguageSolved =
+    data.languages.length > 0
+      ? Math.max(...data.languages.map((l) => l.problemsSolved), 1)
+      : 1;
 
   return (
     <div className="space-y-8">
-      {/* Row 1: Difficulty Distribution + Language & Submission Activity */}
+      {/* Row 1: Terminal Ledger Difficulty Bars + Language Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* Left Card (6 cols): Difficulty Breakdown & Visual Radial Ring */}
-        <article
-          data-gsap-reveal
-          className="lg:col-span-6 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8 flex flex-col justify-between"
-        >
+        {/* Left 7 Cols: Terminal Ledger Difficulty Breakdown */}
+        <article className="lg:col-span-7 card-surface p-6 sm:p-8 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
-              <span className="mono-kicker text-blue-600 dark:text-blue-400">
-                01 / Difficulty Distribution
+            <div className="flex items-center justify-between text-xs font-mono text-muted pb-4 mb-6 border-b border-hairline">
+              <span className="mono-kicker text-accent-text font-semibold">
+                01 / TERMINAL DIFFICULTY LEDGER
               </span>
               <span className="tabular-nums">
-                {data.totalSolved} / {data.totalQuestions} Total Solved
+                {data.totalSolved} / {data.totalQuestions} Total Pool
               </span>
             </div>
 
-            {/* Radial SVG Progress + Difficulty Summary */}
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center mb-6">
-              {/* SVG Multi-Segment Ring */}
-              <div className="sm:col-span-5 flex flex-col items-center justify-center">
-                <div className="relative w-36 h-36 flex items-center justify-center">
-                  <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden="true">
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="48"
-                      fill="none"
-                      strokeWidth="10"
-                      className="stroke-slate-200 dark:stroke-slate-800"
-                    />
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="48"
-                      fill="none"
-                      strokeWidth="10"
-                      strokeDasharray={`${(easyShareOfSolved / 100) * 301.6} 301.6`}
-                      strokeDashoffset="0"
-                      strokeLinecap="round"
-                      className="stroke-blue-500 transition-all duration-700"
-                    />
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="48"
-                      fill="none"
-                      strokeWidth="10"
-                      strokeDasharray={`${(mediumShareOfSolved / 100) * 301.6} 301.6`}
-                      strokeDashoffset={`-${(easyShareOfSolved / 100) * 301.6}`}
-                      strokeLinecap="round"
-                      className="stroke-amber-500 transition-all duration-700"
-                    />
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="48"
-                      fill="none"
-                      strokeWidth="10"
-                      strokeDasharray={`${(hardShareOfSolved / 100) * 301.6} 301.6`}
-                      strokeDashoffset={`-${((easyShareOfSolved + mediumShareOfSolved) / 100) * 301.6}`}
-                      strokeLinecap="round"
-                      className="stroke-violet-500 transition-all duration-700"
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="font-display text-3xl font-bold text-slate-950 dark:text-white tabular-nums leading-none">
-                      {data.totalSolved}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#525767] dark:text-[#949bb0] mt-1">
-                      Solved
-                    </span>
-                  </div>
+            {/* Giant Mono Numeral Summary + Segmented Ledger Bar */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-end pb-6 mb-6 border-b border-hairline">
+              <div className="sm:col-span-5">
+                <div className="mono-kicker text-xs text-muted mb-1">
+                  TOTAL SOLVED
+                </div>
+                <div className="font-mono text-5xl sm:text-6xl font-semibold text-ink tabular-nums leading-none">
+                  {data.totalSolved}
+                </div>
+                <div className="text-xs font-mono text-accent-text mt-2 tabular-nums">
+                  {data.acceptanceRate}% Acceptance ({data.totalAcSubmissions} AC /{" "}
+                  {data.totalSubmissions} Sub)
                 </div>
               </div>
 
-              {/* 3 Difficulty Progress Bars */}
-              <div className="sm:col-span-7 space-y-4">
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono mb-1.5">
-                    <span className="font-semibold text-blue-600 dark:text-blue-400">
-                      Easy
+              <div className="sm:col-span-7 space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono text-muted">
+                  <span>SOLVED DISTRIBUTION BAR</span>
+                  <span className="tabular-nums">
+                    {easyShareOfSolved}% E · {mediumShareOfSolved}% M ·{" "}
+                    {hardShareOfSolved}% H
+                  </span>
+                </div>
+                <div className="w-full h-4 rounded-xs bg-raised border border-hairline p-0.5 flex gap-0.5 overflow-hidden">
+                  <div
+                    className="h-full bg-accent"
+                    style={{ width: `${easyShareOfSolved}%` }}
+                    title={`Easy: ${data.easySolved} (${easyShareOfSolved}%)`}
+                  />
+                  <div
+                    className="h-full bg-ink"
+                    style={{ width: `${mediumShareOfSolved}%` }}
+                    title={`Medium: ${data.mediumSolved} (${mediumShareOfSolved}%)`}
+                  />
+                  <div
+                    className="h-full bg-ember"
+                    style={{ width: `${Math.max(hardShareOfSolved, 2)}%` }}
+                    title={`Hard: ${data.hardSolved} (${hardShareOfSolved}%)`}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted pt-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 bg-accent inline-block" />
+                    <span>EASY ({data.easySolved})</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 bg-ink inline-block" />
+                    <span>MEDIUM ({data.mediumSolved})</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 bg-ember inline-block" />
+                    <span>HARD ({data.hardSolved})</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Individual Difficulty Progress Bars */}
+            <div className="space-y-5">
+              {/* Easy */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-accent-text font-semibold uppercase tracking-[0.08em]">
+                    EASY TIER
+                  </span>
+                  <div className="flex items-center gap-2 tabular-nums">
+                    <strong className="text-ink text-sm">
+                      {data.easySolved}
+                    </strong>
+                    <span className="text-muted">
+                      / {data.totalEasy} ({easyShareOfSolved}% of solved)
                     </span>
-                    <span className="tabular-nums text-[#111318] dark:text-slate-200 font-semibold">
-                      {data.easySolved}{" "}
-                      <span className="text-[#525767] dark:text-[#949bb0] font-normal">
-                        / {data.totalEasy} ({easyShareOfSolved}%)
-                      </span>
-                    </span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-blue-500 transition-all duration-500"
-                      style={{ width: `${Math.max(easyShareOfSolved, 4)}%` }}
-                    />
                   </div>
                 </div>
+                <div className="w-full h-2.5 rounded-xs bg-raised border border-hairline overflow-hidden">
+                  <div
+                    className="h-full bg-accent transition-all duration-500"
+                    style={{
+                      width: `${Math.max(Number(easyPercentOfPool), 6)}%`,
+                    }}
+                  />
+                </div>
+              </div>
 
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono mb-1.5">
-                    <span className="font-semibold text-amber-600 dark:text-amber-400">
-                      Medium
+              {/* Medium */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-ink font-semibold uppercase tracking-[0.08em]">
+                    MEDIUM TIER
+                  </span>
+                  <div className="flex items-center gap-2 tabular-nums">
+                    <strong className="text-ink text-sm">
+                      {data.mediumSolved}
+                    </strong>
+                    <span className="text-muted">
+                      / {data.totalMedium} ({mediumShareOfSolved}% of solved)
                     </span>
-                    <span className="tabular-nums text-[#111318] dark:text-slate-200 font-semibold">
-                      {data.mediumSolved}{" "}
-                      <span className="text-[#525767] dark:text-[#949bb0] font-normal">
-                        / {data.totalMedium} ({mediumShareOfSolved}%)
-                      </span>
-                    </span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-amber-500 transition-all duration-500"
-                      style={{ width: `${Math.max(mediumShareOfSolved, 4)}%` }}
-                    />
                   </div>
                 </div>
+                <div className="w-full h-2.5 rounded-xs bg-raised border border-hairline overflow-hidden">
+                  <div
+                    className="h-full bg-ink transition-all duration-500"
+                    style={{
+                      width: `${Math.max(Number(mediumPercentOfPool), 6)}%`,
+                    }}
+                  />
+                </div>
+              </div>
 
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono mb-1.5">
-                    <span className="font-semibold text-violet-600 dark:text-violet-400">
-                      Hard
-                    </span>
-                    <span className="tabular-nums text-[#111318] dark:text-slate-200 font-semibold">
-                      {data.hardSolved}{" "}
-                      <span className="text-[#525767] dark:text-[#949bb0] font-normal">
-                        / {data.totalHard} ({hardShareOfSolved}%)
-                      </span>
+              {/* Hard */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-ember font-semibold uppercase tracking-[0.08em]">
+                    HARD TIER
+                  </span>
+                  <div className="flex items-center gap-2 tabular-nums">
+                    <strong className="text-ink text-sm">
+                      {data.hardSolved}
+                    </strong>
+                    <span className="text-muted">
+                      / {data.totalHard} ({hardShareOfSolved}% of solved)
                     </span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-violet-500 transition-all duration-500"
-                      style={{ width: `${Math.max(hardShareOfSolved, 4)}%` }}
-                    />
-                  </div>
+                </div>
+                <div className="w-full h-2.5 rounded-xs bg-raised border border-hairline overflow-hidden">
+                  <div
+                    className="h-full bg-ember transition-all duration-500"
+                    style={{
+                      width: `${Math.max(Number(hardPercentOfPool), 3)}%`,
+                    }}
+                  />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Language Breakdown */}
-          <div className="pt-5 border-t border-slate-200/80 dark:border-slate-800/80">
-            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-3">
-              <span className="inline-flex items-center gap-1.5 text-[#111318] dark:text-slate-300 font-semibold">
-                <Code className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
-                <span>Problems Solved by Language</span>
+          <div className="pt-5 mt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted">
+            <span>
+              Total Accepted Submissions:{" "}
+              <strong className="text-ink tabular-nums">
+                {data.totalAcSubmissions}
+              </strong>
+            </span>
+            <span className="tabular-nums">
+              Total Submissions:{" "}
+              <strong className="text-ink">{data.totalSubmissions}</strong>
+            </span>
+          </div>
+        </article>
+
+        {/* Right 5 Cols: Languages & Recent Accepted Submissions */}
+        <article className="lg:col-span-5 card-surface p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs font-mono text-muted pb-4 mb-5 border-b border-hairline">
+              <span className="mono-kicker text-accent-text inline-flex items-center gap-1.5 font-semibold">
+                <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>02 / LANGUAGES & RECENT AC</span>
               </span>
-              <span className="tabular-nums">{data.languages.length} Languages</span>
+              <span className="tabular-nums">
+                {data.languages.length} Languages
+              </span>
             </div>
 
-            <div className="space-y-2.5">
+            {/* Language Distribution Bars */}
+            <div className="space-y-3.5 mb-6">
               {data.languages.map((lang) => {
                 const widthPercent = Math.round(
-                  (lang.problemsSolved / maxLangSolved) * 100
+                  (lang.problemsSolved / maxLanguageSolved) * 100
                 );
                 return (
                   <div key={lang.languageName} className="space-y-1">
                     <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                      <span className="font-semibold text-ink">
                         {lang.languageName}
                       </span>
-                      <span className="tabular-nums text-[#525767] dark:text-[#949bb0]">
-                        {lang.problemsSolved} solved
+                      <span className="tabular-nums text-muted">
+                        <strong className="text-ink">
+                          {lang.problemsSolved}
+                        </strong>{" "}
+                        problems
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div className="w-full h-2 rounded-xs bg-raised border border-hairline overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-linear-to-r from-blue-500 to-violet-500"
-                        style={{ width: `${Math.max(widthPercent, 6)}%` }}
+                        className="h-full bg-accent"
+                        style={{ width: `${Math.max(widthPercent, 4)}%` }}
                       />
                     </div>
                   </div>
                 );
               })}
             </div>
-          </div>
-        </article>
 
-        {/* Right Card (6 cols): Submission Activity Chart & Recent Accepted Solutions */}
-        <article
-          data-gsap-reveal
-          className="lg:col-span-6 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8 flex flex-col justify-between"
-        >
-          <div>
-            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
-              <span className="inline-flex items-center gap-1.5 mono-kicker text-amber-600 dark:text-amber-400">
-                <Activity className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>02 / Submission Activity & Cadence</span>
-              </span>
-              <span className="tabular-nums">
-                {data.totalSubmissions} Submissions · {data.activeDays} Active Days
-              </span>
-            </div>
-
-            {/* Monthly Submission Activity Bar Chart */}
-            {monthlyActivity.length > 0 && (
-              <div className="mb-7">
-                <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-3">
-                  Monthly Submission Distribution (Verified Calendar)
+            {/* Recent Accepted Problems Preview */}
+            {data.recentSubmissions.length > 0 && (
+              <div className="pt-4 border-t border-hairline">
+                <div className="flex items-center justify-between text-xs font-mono text-muted mb-3">
+                  <span className="mono-kicker text-accent-text inline-flex items-center gap-1.5">
+                    <Activity className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Recent Accepted (AC)</span>
+                  </span>
                 </div>
-                <div className="grid grid-cols-6 gap-1.5 sm:gap-3 items-end h-32 pt-4 px-2 sm:px-3 pb-2 rounded-lg bg-[#f6f5f1]/70 dark:bg-[#0a0b10] border border-slate-200/70 dark:border-slate-800/70 overflow-hidden">
-                  {monthlyActivity.map((item) => {
-                    const heightPct = Math.max(
-                      Math.round((item.count / maxMonthlyCount) * 100),
-                      12
-                    );
-                    return (
-                      <div
-                        key={item.label}
-                        className="flex flex-col items-center justify-end h-full gap-1.5 min-w-0"
+
+                <ul className="space-y-2">
+                  {data.recentSubmissions.slice(0, 4).map((sub) => (
+                    <li key={sub.id}>
+                      <a
+                        href={`https://leetcode.com/problems/${sub.titleSlug}/`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-center justify-between gap-2 text-xs font-mono py-1.5 px-2.5 rounded-xs border border-hairline bg-canvas hover:border-ink transition-colors"
                       >
-                        <span className="text-[10px] sm:text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
-                          {item.count}
-                        </span>
-                        <div className="w-full max-w-[34px] bg-slate-200/70 dark:bg-slate-800/60 rounded-t-sm h-full flex items-end overflow-hidden">
-                          <div
-                            className="w-full rounded-t-sm bg-linear-to-t from-blue-600 via-blue-500 to-amber-400 transition-all duration-500"
-                            style={{ height: `${heightPct}%` }}
-                            title={`${item.label}: ${item.count} submissions across ${item.days} active days`}
+                        <span className="inline-flex items-center gap-1.5 text-ink group-hover:text-accent-text truncate">
+                          <CheckCircle2
+                            className="w-3.5 h-3.5 text-accent-text shrink-0"
+                            aria-hidden="true"
                           />
-                        </div>
-                        <span className="text-[9px] sm:text-[10px] font-mono text-[#525767] dark:text-[#949bb0] truncate max-w-full">
-                          {item.label}
+                          <span className="truncate">{sub.title}</span>
                         </span>
-                      </div>
-                    );
-                  })}
-                </div>
+                        <ArrowUpRight
+                          className="w-3 h-3 text-muted shrink-0"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
-          </div>
-
-          {/* Recent Accepted Submissions Feed */}
-          <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
-            <div className="flex items-center justify-between text-xs font-mono text-[#525767] dark:text-[#949bb0] mb-3">
-              <span className="text-[#111318] dark:text-slate-300 font-semibold">
-                Recent Accepted Solutions (AC)
-              </span>
-              <a
-                href={data.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[36px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
-              >
-                <span>View All on LeetCode</span>
-                <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-              </a>
-            </div>
-
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
-              {data.recentSubmissions.slice(0, 5).map((sub, idx) => (
-                <div
-                  key={sub.id}
-                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
-                    <span className="font-mono text-[#525767] dark:text-[#949bb0] tabular-nums">
-                      0{idx + 1}
-                    </span>
-                    <a
-                      href={`https://leetcode.com/problems/${sub.titleSlug}/`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[36px] inline-flex items-center font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 truncate transition-colors"
-                    >
-                      {sub.title}
-                    </a>
-                  </div>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#525767] dark:text-[#949bb0] shrink-0" aria-hidden="true" />
-                </div>
-              ))}
-            </div>
           </div>
         </article>
       </div>
 
-      {/* Row 2: Verified Algorithmic Topic Breakdown from LeetCode Tag Counts */}
-      <article
-        data-gsap-reveal
-        className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-slate-200/80 dark:border-slate-800/80">
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <Layers className="w-4 h-4 text-violet-500" aria-hidden="true" />
-            <span className="mono-kicker text-violet-600 dark:text-violet-400">
-              03 / Verified DSA Topic Mastery (@{data.username})
-            </span>
+      {/* Row 2: Algorithmic Topic Coverage Ledger */}
+      <article className="card-surface p-6 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-hairline">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-mono text-muted">
+              <Layers
+                className="w-3.5 h-3.5 text-accent-text"
+                aria-hidden="true"
+              />
+              <span className="mono-kicker text-accent-text font-semibold">
+                03 / DATA STRUCTURES & ALGORITHMS TOPIC LEDGER
+              </span>
+            </div>
+            <p className="text-xs text-muted mt-1">
+              Verified problem counts solved per topic tag on LeetCode across
+              Fundamental, Intermediate, and Advanced categories.
+            </p>
           </div>
-          <span className="text-xs font-mono text-[#525767] dark:text-[#949bb0] tabular-nums">
-            {data.topTopics.length} Active Algorithmic Domains
-          </span>
+
+          {/* Tier Filter Buttons */}
+          <div
+            role="group"
+            aria-label="Filter LeetCode DSA topics by tier"
+            className="flex flex-wrap items-center gap-1 p-1 rounded-xs bg-canvas border border-hairline"
+          >
+            {(
+              [
+                { id: "all", label: `All (${data.topTopics.length})` },
+                { id: "fundamental", label: "Fundamental" },
+                { id: "intermediate", label: "Intermediate" },
+                { id: "advanced", label: "Advanced" },
+              ] as { id: TopicTierFilter; label: string }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setTierFilter(tab.id)}
+                className={`min-h-[36px] px-3 py-1.5 text-xs font-mono uppercase tracking-[0.08em] rounded-xs transition-colors cursor-pointer ${
+                  tierFilter === tab.id
+                    ? "bg-accent text-on-accent font-semibold"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {data.topTopics.slice(0, 12).map((topic, index) => (
+        {/* Topic Ledger Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          {displayedTopics.map((topic, idx) => (
             <div
               key={topic.tagName}
-              className="p-3.5 rounded-lg border border-slate-200/70 dark:border-slate-800/70 bg-[#f6f5f1]/60 dark:bg-[#0a0b10]/70 flex items-center justify-between gap-3"
+              className="p-3.5 rounded-xs border border-hairline bg-canvas flex flex-col justify-between gap-1.5 hover:border-ink transition-colors"
             >
-              <div className="min-w-0">
-                <div className="text-[10px] font-mono text-[#525767] dark:text-[#949bb0]">
-                  {String(index + 1).padStart(2, "0")} · {topic.tier}
-                </div>
-                <div className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white truncate mt-0.5">
-                  {topic.tagName}
-                </div>
+              <div className="flex items-center justify-between text-[11px] font-mono text-muted">
+                <span className="uppercase">{topic.tier.slice(0, 4)}</span>
+                <span className="tabular-nums">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
               </div>
-              <div className="text-right shrink-0">
-                <span className="font-mono text-sm font-bold text-blue-600 dark:text-blue-400 tabular-nums">
-                  {topic.problemsSolved}
-                </span>
-                <span className="block text-[10px] font-mono text-[#525767] dark:text-[#949bb0]">
-                  solved
-                </span>
+              <div className="text-xs font-mono font-semibold text-ink truncate">
+                {topic.tagName}
+              </div>
+              <div className="text-xs font-mono text-accent-text font-semibold tabular-nums">
+                {topic.problemsSolved} solved
               </div>
             </div>
           ))}
         </div>
+
+        {filteredTopics.length > 12 && (
+          <div className="mt-6 pt-4 border-t border-hairline flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllTopics((prev) => !prev)}
+              className="btn-secondary cursor-pointer"
+            >
+              {showAllTopics
+                ? "Show Top 12 Topics"
+                : `Show All ${filteredTopics.length} Topics`}
+            </button>
+          </div>
+        )}
       </article>
     </div>
   );

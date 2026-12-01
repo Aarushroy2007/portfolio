@@ -3,10 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0b10" />
+    <meta name="theme-color" content="#06100c" />
     <title>Aarush Roy — Software Developer & CSE Portfolio</title>
     <meta name="description" content="B.Tech CSE student at KIIT building web apps and learning data structures, algorithms and AI." />
     <link rel="canonical" href="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/" />
+    <link
+      rel="preload"
+      href="/fonts/instrument-serif-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- TODO: add photo at src/assets/images/aarush-roy.webp (1200x1500, 4:5) and src/assets/images/aarush-roy-600.webp (600x750, 4:5) -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/src/assets/images/aarush-roy-600.webp"
+      imagesrcset="/src/assets/images/aarush-roy-600.webp 600w, /src/assets/images/aarush-roy.webp 1200w"
+      imagesizes="(max-width: 1023px) 136px, 420px"
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/" />
     <meta property="og:site_name" content="Aarush Roy" />
@@ -22,26 +38,47 @@
     <meta name="twitter:description" content="B.Tech CSE student at KIIT building web apps and learning data structures, algorithms and AI." />
     <meta name="twitter:image" content="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/og-image.png" />
     <meta name="twitter:image:alt" content="Aarush Roy — Software Developer & CSE Portfolio" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Aarush Roy",
+          "url": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
+          "image": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/og-image.png",
+          "jobTitle": "Computer Science Undergraduate & Software Developer",
+          "affiliation": {
+            "@type": "CollegeOrUniversity",
+            "name": "Kalinga Institute of Industrial Technology (KIIT)"
+          },
+          "sameAs": [
+            "https://github.com/Aarushroy2007",
+            "https://github.com/Rikverse",
+            "https://leetcode.com/u/Aarush2025/"
+          ]
+        }
+      }
+    </script>
     <script>
       (function () {
         try {
           var saved = localStorage.getItem("aarush_roy_theme");
           var root = document.documentElement;
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
           if (saved === "light") {
             root.classList.remove("dark");
+            if (themeMeta) themeMeta.setAttribute("content", "#f6f5f1");
           } else {
             root.classList.add("dark");
+            if (themeMeta) themeMeta.setAttribute("content", "#06100c");
           }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#f6f5f1] text-[#12141c] dark:bg-[#0a0b10] dark:text-[#e8eaf0] antialiased selection:bg-[#4f7cff] selection:text-white transition-colors duration-300 overflow-x-hidden">
+  <body class="bg-canvas text-ink antialiased selection:bg-accent selection:text-on-accent transition-colors duration-200 overflow-x-hidden">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

@@ -24,6 +24,7 @@ export interface AchievementItem {
   date: string;
   description: string;
   credentialLink?: string;
+  certificateImage?: string;
   isPlaceholder: boolean;
 }
 
@@ -91,6 +92,7 @@ export const defaultAchievements: AchievementItem[] = [
     description:
       "Placeholder entry for verified technical certifications in Computer Science, Web Development, or Artificial Intelligence. Click 'Customize Content' to update with real credentials.",
     credentialLink: "",
+    certificateImage: "",
     isPlaceholder: true,
   },
   {
@@ -103,6 +105,7 @@ export const defaultAchievements: AchievementItem[] = [
     description:
       "Pursuing core Computer Science and Engineering curriculum with focus on software development, data structures, and algorithmic problem solving. [ADD: Dean's List / CGPA / Academic Honors].",
     credentialLink: "",
+    certificateImage: "",
     isPlaceholder: true,
   },
   {
@@ -115,6 +118,7 @@ export const defaultAchievements: AchievementItem[] = [
     description:
       "Reserved for competitive programming contest participations, rankings, or algorithmic challenge milestones. No fabricated scores are displayed.",
     credentialLink: "",
+    certificateImage: "",
     isPlaceholder: true,
   },
   {
@@ -127,6 +131,7 @@ export const defaultAchievements: AchievementItem[] = [
     description:
       "Reserved for 24/48-hour hackathon builds, collaborative team sprints, and rapid prototype recognitions.",
     credentialLink: "",
+    certificateImage: "",
     isPlaceholder: true,
   },
   {
@@ -138,7 +143,8 @@ export const defaultAchievements: AchievementItem[] = [
     date: "2026",
     description:
       "Designed and engineered multi-project software suite spanning AI workflow automation (FlowPilot), hierarchical lineage visualization (Roy Family Tree), and motion-engineered web architecture.",
-    credentialLink: "#projects",
+    credentialLink: "",
+    certificateImage: "",
     isPlaceholder: false,
   },
   {
@@ -150,7 +156,8 @@ export const defaultAchievements: AchievementItem[] = [
     date: "Ongoing",
     description:
       "Established cross-paradigm fluency across procedural (C), object-oriented (Java), scripting/AI (Python), and modern reactive frontend (JavaScript/React) development.",
-    credentialLink: "#coding-journey",
+    credentialLink: "",
+    certificateImage: "",
     isPlaceholder: false,
   },
 ];

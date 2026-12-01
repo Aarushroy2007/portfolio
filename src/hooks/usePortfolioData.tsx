@@ -24,9 +24,28 @@ interface PortfolioDataContextType {
   resetAllData: () => void;
   isStudioOpen: boolean;
   setIsStudioOpen: (open: boolean) => void;
+  /**
+   * Content Studio edits are stored locally in the visitor's browser (localStorage).
+   * Studio buttons and modal are hidden from public visitors unless running in
+   * local development (`import.meta.env.DEV`) or when `?studio=1` is in the URL.
+   */
+  canUseStudio: boolean;
 }
 
-const STORAGE_KEY = "aarush_roy_portfolio_data_v9";
+const STORAGE_KEY = "aarush_roy_portfolio_data_v12";
+
+export function isContentStudioEnabled(): boolean {
+  if (import.meta.env.DEV) return true;
+  if (typeof window !== "undefined") {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("studio") === "1";
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
 
 const PortfolioDataContext = createContext<PortfolioDataContextType | undefined>(undefined);
 
@@ -39,6 +58,7 @@ export const PortfolioDataProvider: React.FC<{ children: React.ReactNode }> = ({
   const [codingStats, setCodingStats] = useState<CodingStatCardData[]>(defaultCodingStats);
   const [educationHistory, setEducationHistory] = useState<EducationEntry[]>(defaultEducationHistory);
   const [isStudioOpen, setIsStudioOpen] = useState(false);
+  const [canUseStudio] = useState<boolean>(() => isContentStudioEnabled());
 
   useEffect(() => {
     try {
@@ -198,8 +218,9 @@ export const PortfolioDataProvider: React.FC<{ children: React.ReactNode }> = ({
         updateCodingStats,
         updateEducationHistory,
         resetAllData,
-        isStudioOpen,
+        isStudioOpen: canUseStudio && isStudioOpen,
         setIsStudioOpen,
+        canUseStudio,
       }}
     >
       {children}

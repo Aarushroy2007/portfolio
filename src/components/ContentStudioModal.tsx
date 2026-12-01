@@ -19,6 +19,7 @@ export const ContentStudioModal: React.FC = () => {
     resetAllData,
     isStudioOpen,
     setIsStudioOpen,
+    canUseStudio,
   } = usePortfolioData();
 
   const [activeTab, setActiveTab] = useState<
@@ -27,7 +28,7 @@ export const ContentStudioModal: React.FC = () => {
   const [copiedJson, setCopiedJson] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  if (!isStudioOpen) return null;
+  if (!canUseStudio || !isStudioOpen) return null;
 
   const handleExportJson = () => {
     const payload = JSON.stringify(
@@ -59,40 +60,46 @@ export const ContentStudioModal: React.FC = () => {
     updateSkillCategories(next);
   };
 
+  const inputClass =
+    "w-full px-3 py-2 text-sm rounded-xs border border-hairline bg-canvas text-ink";
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="studio-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-canvas/85 overflow-y-auto"
       onClick={() => setIsStudioOpen(false)}
     >
       <div
-        className="w-full max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F1A] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden my-8 flex flex-col max-h-[88vh]"
+        className="w-full max-w-4xl rounded-xs border border-hairline bg-surface text-ink overflow-hidden my-8 flex flex-col max-h-[88vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-hairline flex items-center justify-between gap-4">
           <div>
-            <h3 id="studio-modal-title" className="text-lg font-bold text-slate-950 dark:text-white">
-              Portfolio Content Customization Studio
+            <h3
+              id="studio-modal-title"
+              className="text-2xl font-display text-ink"
+            >
+              Portfolio Content Customization Studio (Local Preview)
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Update identity, education journey, project links, technical stack, DSA stats, and achievements live.
+            <p className="text-xs text-muted">
+              Edits are stored locally in your browser (localStorage). Use &ldquo;Copy JSON Config&rdquo; to export changes to <code>src/data/</code>.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsStudioOpen(false)}
             aria-label="Close Customization Studio"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-950 dark:hover:text-white cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xs border border-hairline text-muted hover:text-ink cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-6 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080B14] flex flex-wrap items-center gap-1.5">
+        <div className="px-6 py-2.5 border-b border-hairline bg-canvas flex flex-wrap items-center gap-1.5">
           {[
             { id: "identity", label: "Identity & Links" },
             { id: "education", label: "Education Journey" },
@@ -106,10 +113,10 @@ export const ContentStudioModal: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-mono uppercase tracking-[0.08em] rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === tab.id
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                  ? "bg-accent text-on-accent font-semibold"
+                  : "text-muted hover:text-ink"
               }`}
             >
               {tab.label}
@@ -122,80 +129,94 @@ export const ContentStudioModal: React.FC = () => {
           {activeTab === "identity" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs font-mono text-muted mb-1">
                   Full Name
                 </label>
                 <input
                   type="text"
                   value={personal.name}
-                  onChange={(e) => updatePersonal({ ...personal, name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    updatePersonal({ ...personal, name: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs font-mono text-muted mb-1">
                   Professional Role Headline
                 </label>
                 <input
                   type="text"
                   value={personal.role}
-                  onChange={(e) => updatePersonal({ ...personal, role: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    updatePersonal({ ...personal, role: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs font-mono text-muted mb-1">
                   Email Address
                 </label>
                 <input
                   type="email"
                   value={personal.email}
-                  onChange={(e) => updatePersonal({ ...personal, email: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    updatePersonal({ ...personal, email: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs font-mono text-muted mb-1">
                   GitHub Profile URL
                 </label>
                 <input
                   type="url"
                   value={personal.githubUrl}
-                  onChange={(e) => updatePersonal({ ...personal, githubUrl: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    updatePersonal({ ...personal, githubUrl: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs font-mono text-muted mb-1">
                   LinkedIn Profile URL
                 </label>
                 <input
                   type="url"
                   value={personal.linkedinUrl}
-                  onChange={(e) => updatePersonal({ ...personal, linkedinUrl: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    updatePersonal({ ...personal, linkedinUrl: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs font-mono text-muted mb-1">
                   LeetCode Profile URL
                 </label>
                 <input
                   type="url"
                   value={personal.leetcodeUrl}
-                  onChange={(e) => updatePersonal({ ...personal, leetcodeUrl: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    updatePersonal({ ...personal, leetcodeUrl: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs font-mono text-muted mb-1">
                   Hero Summary Introduction
                 </label>
                 <textarea
                   rows={2}
                   value={personal.heroSummary}
-                  onChange={(e) => updatePersonal({ ...personal, heroSummary: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    updatePersonal({ ...personal, heroSummary: e.target.value })
+                  }
+                  className={inputClass}
                 />
               </div>
             </div>
@@ -203,21 +224,35 @@ export const ContentStudioModal: React.FC = () => {
 
           {activeTab === "education" && (
             <div className="space-y-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-muted">
                 Edit institution names, locations, durations, and academic summaries (stored in <code>src/data/education.ts</code>):
               </p>
               {educationHistory.map((edu, idx) => (
                 <div
                   key={edu.id}
-                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3"
+                  className="p-4 rounded-xs border border-hairline space-y-3"
                 >
-                  <div className="flex items-center justify-between text-xs font-mono text-blue-600 dark:text-blue-400">
-                    <span>{edu.index}. {edu.stageLabel}</span>
-                    <span>{edu.duration}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-accent-text">
+                    <span>
+                      {edu.index}. {edu.stageLabel} ({edu.duration})
+                    </span>
+                    <label className="inline-flex items-center gap-1.5 text-muted cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(edu.hidden)}
+                        onChange={(e) => {
+                          const next = [...educationHistory];
+                          next[idx] = { ...edu, hidden: e.target.checked };
+                          updateEducationHistory(next);
+                        }}
+                        className="rounded-xs border-hairline accent-accent"
+                      />
+                      <span>Hidden by default</span>
+                    </label>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-0.5">
+                      <label className="block text-[11px] font-mono text-muted mb-0.5">
                         Institution Name
                       </label>
                       <input
@@ -228,11 +263,11 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...edu, institution: e.target.value };
                           updateEducationHistory(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-0.5">
+                      <label className="block text-[11px] font-mono text-muted mb-0.5">
                         Location
                       </label>
                       <input
@@ -243,11 +278,11 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...edu, location: e.target.value };
                           updateEducationHistory(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-0.5">
+                      <label className="block text-[11px] font-mono text-muted mb-0.5">
                         Duration
                       </label>
                       <input
@@ -258,12 +293,12 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...edu, duration: e.target.value };
                           updateEducationHistory(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-0.5">
+                    <label className="block text-[11px] font-mono text-muted mb-0.5">
                       Academic Summary
                     </label>
                     <textarea
@@ -274,7 +309,7 @@ export const ContentStudioModal: React.FC = () => {
                         next[idx] = { ...edu, summary: e.target.value };
                         updateEducationHistory(next);
                       }}
-                      className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      className={inputClass}
                     />
                   </div>
                 </div>
@@ -287,11 +322,11 @@ export const ContentStudioModal: React.FC = () => {
               {projects.map((proj, idx) => (
                 <div
                   key={proj.id}
-                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3"
+                  className="p-4 rounded-xs border border-hairline space-y-3"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                      <label className="block text-xs font-mono text-muted mb-1">
                         Project Title
                       </label>
                       <input
@@ -302,11 +337,11 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...proj, title: e.target.value };
                           updateProjects(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                      <label className="block text-xs font-mono text-muted mb-1">
                         Development Status
                       </label>
                       <select
@@ -319,7 +354,7 @@ export const ContentStudioModal: React.FC = () => {
                           };
                           updateProjects(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       >
                         <option value="In Development">In Development</option>
                         <option value="Active Prototype">Active Prototype</option>
@@ -328,7 +363,7 @@ export const ContentStudioModal: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">
+                      <label className="block text-xs font-mono text-muted mb-1">
                         Category
                       </label>
                       <input
@@ -339,13 +374,13 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...proj, category: e.target.value };
                           updateProjects(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">
+                    <label className="block text-xs font-mono text-muted mb-1">
                       Description
                     </label>
                     <textarea
@@ -353,44 +388,14 @@ export const ContentStudioModal: React.FC = () => {
                       value={proj.shortDescription}
                       onChange={(e) => {
                         const next = [...projects];
-                        next[idx] = { ...proj, shortDescription: e.target.value };
+                        next[idx] = {
+                          ...proj,
+                          shortDescription: e.target.value,
+                        };
                         updateProjects(next);
                       }}
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      className={inputClass}
                     />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">
-                        GitHub Repository Link
-                      </label>
-                      <input
-                        type="text"
-                        value={proj.githubUrl}
-                        onChange={(e) => {
-                          const next = [...projects];
-                          next[idx] = { ...proj, githubUrl: e.target.value };
-                          updateProjects(next);
-                        }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">
-                        Live Demonstration Link
-                      </label>
-                      <input
-                        type="text"
-                        value={proj.liveUrl}
-                        onChange={(e) => {
-                          const next = [...projects];
-                          next[idx] = { ...proj, liveUrl: e.target.value };
-                          updateProjects(next);
-                        }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
-                      />
-                    </div>
                   </div>
                 </div>
               ))}
@@ -400,13 +405,13 @@ export const ContentStudioModal: React.FC = () => {
           {activeTab === "skills" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-muted">
                   Customize Backend & Database placeholders or add newly learned technologies.
                 </p>
                 <button
                   type="button"
                   onClick={handleAddBackendSkill}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 cursor-pointer"
+                  className="btn-primary cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Backend Skill</span>
@@ -420,10 +425,10 @@ export const ContentStudioModal: React.FC = () => {
                     {cat.skills.map((skill, sIdx) => (
                       <div
                         key={skill.id}
-                        className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 items-center"
+                        className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 rounded-xs border border-hairline items-center"
                       >
                         <div className="sm:col-span-5">
-                          <label className="block text-[11px] text-slate-500 mb-0.5">
+                          <label className="block text-[11px] font-mono text-muted mb-0.5">
                             Technology Name
                           </label>
                           <input
@@ -442,11 +447,11 @@ export const ContentStudioModal: React.FC = () => {
                               });
                               updateSkillCategories(next);
                             }}
-                            className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                            className={inputClass}
                           />
                         </div>
                         <div className="sm:col-span-6">
-                          <label className="block text-[11px] text-slate-500 mb-0.5">
+                          <label className="block text-[11px] font-mono text-muted mb-0.5">
                             Application / Context
                           </label>
                           <input
@@ -464,7 +469,7 @@ export const ContentStudioModal: React.FC = () => {
                               });
                               updateSkillCategories(next);
                             }}
-                            className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                            className={inputClass}
                           />
                         </div>
                         <div className="sm:col-span-1 flex justify-end pt-4">
@@ -481,7 +486,7 @@ export const ContentStudioModal: React.FC = () => {
                               updateSkillCategories(next);
                             }}
                             aria-label="Remove skill entry"
-                            className="p-1.5 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                            className="p-1.5 text-muted hover:text-ember transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -495,35 +500,42 @@ export const ContentStudioModal: React.FC = () => {
 
           {activeTab === "leetcode" && (
             <div className="space-y-5">
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="text-xs font-mono text-amber-600 dark:text-amber-400 font-semibold">
+              <div className="p-4 rounded-xs border border-hairline space-y-3">
+                <div className="text-xs font-mono text-accent-text font-semibold">
                   LeetCode Account Configuration
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-mono text-muted mb-1">
                     LeetCode Profile URL
                   </label>
                   <input
                     type="url"
                     value={personal.leetcodeUrl}
-                    onChange={(e) => updatePersonal({ ...personal, leetcodeUrl: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                    onChange={(e) =>
+                      updatePersonal({
+                        ...personal,
+                        leetcodeUrl: e.target.value,
+                      })
+                    }
+                    className={inputClass}
                   />
                 </div>
               </div>
 
               <div className="space-y-3">
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-muted">
                   Customize top-level LeetCode & DSA summary cards (stored in <code>src/data/codingStats.ts</code>):
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {codingStats.map((stat, idx) => (
                     <div
                       key={stat.id}
-                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2"
+                      className="p-4 rounded-xs border border-hairline space-y-2"
                     >
-                      <div className="flex items-center justify-between text-xs font-mono text-blue-600 dark:text-blue-400">
-                        <span>{stat.index} / {stat.label}</span>
+                      <div className="flex items-center justify-between text-xs font-mono text-accent-text">
+                        <span>
+                          {stat.index} / {stat.label}
+                        </span>
                         <span>{stat.title}</span>
                       </div>
                       <input
@@ -534,7 +546,7 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...stat, value: e.target.value };
                           updateCodingStats(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                       <textarea
                         rows={2}
@@ -544,7 +556,7 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...stat, description: e.target.value };
                           updateCodingStats(next);
                         }}
-                        className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300"
+                        className={inputClass}
                       />
                     </div>
                   ))}
@@ -555,16 +567,16 @@ export const ContentStudioModal: React.FC = () => {
 
           {activeTab === "coding" && (
             <div className="space-y-4">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-muted">
                 Update your Coding Journey metrics below:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {personal.codingJourney.metrics.map((metric, idx) => (
                   <div
                     key={metric.id}
-                    className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2"
+                    className="p-4 rounded-xs border border-hairline space-y-2"
                   >
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-mono text-ink">
                       {metric.label}
                     </label>
                     <input
@@ -585,7 +597,7 @@ export const ContentStudioModal: React.FC = () => {
                           },
                         });
                       }}
-                      className="w-full px-3 py-1.5 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      className={inputClass}
                     />
                     <input
                       type="text"
@@ -604,7 +616,7 @@ export const ContentStudioModal: React.FC = () => {
                           },
                         });
                       }}
-                      className="w-full px-3 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-500"
+                      className={inputClass}
                     />
                   </div>
                 ))}
@@ -617,16 +629,18 @@ export const ContentStudioModal: React.FC = () => {
               {achievements.map((ach, idx) => (
                 <div
                   key={ach.id}
-                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3"
+                  className="p-4 rounded-xs border border-hairline space-y-3"
                 >
-                  <div className="flex items-center justify-between text-xs font-mono text-blue-600 dark:text-blue-400">
+                  <div className="flex items-center justify-between text-xs font-mono text-accent-text">
                     <span>
                       {ach.index} · {ach.category}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-0.5">Title</label>
+                      <label className="block text-[11px] font-mono text-muted mb-0.5">
+                        Title
+                      </label>
                       <input
                         type="text"
                         value={ach.title}
@@ -639,11 +653,11 @@ export const ContentStudioModal: React.FC = () => {
                           };
                           updateAchievements(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-0.5">
+                      <label className="block text-[11px] font-mono text-muted mb-0.5">
                         Organization / Host
                       </label>
                       <input
@@ -654,11 +668,13 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...ach, organization: e.target.value };
                           updateAchievements(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-0.5">Date / Year</label>
+                      <label className="block text-[11px] font-mono text-muted mb-0.5">
+                        Date / Year
+                      </label>
                       <input
                         type="text"
                         value={ach.date}
@@ -667,12 +683,14 @@ export const ContentStudioModal: React.FC = () => {
                           next[idx] = { ...ach, date: e.target.value };
                           updateAchievements(next);
                         }}
-                        className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-0.5">Description</label>
+                    <label className="block text-[11px] font-mono text-muted mb-0.5">
+                      Description
+                    </label>
                     <textarea
                       rows={2}
                       value={ach.description}
@@ -681,7 +699,7 @@ export const ContentStudioModal: React.FC = () => {
                         next[idx] = { ...ach, description: e.target.value };
                         updateAchievements(next);
                       }}
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      className={inputClass}
                     />
                   </div>
                 </div>
@@ -691,13 +709,13 @@ export const ContentStudioModal: React.FC = () => {
         </div>
 
         {/* Footer Controls */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080B14] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-4 border-t border-hairline bg-canvas flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {!confirmReset ? (
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                className="btn-secondary cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset to Defaults</span>
@@ -710,14 +728,14 @@ export const ContentStudioModal: React.FC = () => {
                     resetAllData();
                     setConfirmReset(false);
                   }}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-500 cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-mono uppercase rounded-xs bg-ember text-canvas font-semibold cursor-pointer"
                 >
                   Confirm Reset
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="px-2.5 py-1.5 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                  className="px-2.5 py-1.5 text-xs font-mono text-muted hover:text-ink cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -729,11 +747,11 @@ export const ContentStudioModal: React.FC = () => {
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500 transition-colors cursor-pointer"
+              className="btn-secondary cursor-pointer"
             >
               {copiedJson ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  <Check className="w-3.5 h-3.5 text-accent-text" />
                   <span>Copied Data JSON</span>
                 </>
               ) : (
@@ -747,7 +765,7 @@ export const ContentStudioModal: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsStudioOpen(false)}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
+              className="btn-primary cursor-pointer"
             >
               Done
             </button>

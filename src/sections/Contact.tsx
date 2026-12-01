@@ -1,7 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Mail, Github, Linkedin, ArrowUpRight, Copy, Check, Send, Code } from "lucide-react";
+import {
+  Mail,
+  Github,
+  Linkedin,
+  ArrowUpRight,
+  Copy,
+  Check,
+  Send,
+  Code,
+} from "lucide-react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
-import { SectionHeading } from "../components/SectionHeading";
 import { animateSectionReveal } from "../animations/scrollAnimations";
 
 export const Contact: React.FC = () => {
@@ -10,7 +18,9 @@ export const Contact: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
-  const [subject, setSubject] = useState("Software Engineering / Project Collaboration");
+  const [subject, setSubject] = useState(
+    "Software Engineering / Project Collaboration"
+  );
   const [message, setMessage] = useState("");
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
@@ -37,155 +47,209 @@ export const Contact: React.FC = () => {
     setTimeout(() => setSubmittedNotice(false), 4000);
   };
 
+  const inputClass =
+    "min-h-[44px] w-full px-3.5 py-2.5 text-sm rounded-xs border border-hairline bg-canvas text-ink placeholder:text-muted";
+
   return (
     <section
       id="contact"
       ref={sectionRef}
       aria-labelledby="contact-heading"
-      className="section-padding border-b border-slate-200/80 dark:border-slate-800/80"
+      className="pb-20 pt-8 border-b border-hairline"
     >
-      <div className="container-1200">
-        <SectionHeading
-          index="10"
-          kicker="Contact"
-          title="Let's Collaborate on Engineering & Digital Products"
-          description="Open to software development internships, collaborative engineering projects, hackathon teams, and discussions on web architecture or AI workflows."
-          align="left"
-          headingId="contact-heading"
-        />
+      <div className="container-1200 space-y-14">
+        {/* STEP 3: Oversized Editorial Email Link Band */}
+        <div
+          data-gsap-reveal
+          className="card-surface p-7 sm:p-10 lg:p-12 space-y-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+            <div className="mono-kicker text-accent-text font-semibold flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block w-2 h-2 rounded-full bg-ember"
+              />
+              <span>01 / DIRECT ELECTRONIC MAIL</span>
+            </div>
+            <span className="text-xs font-mono text-muted">
+              AVAILABLE FOR INTERNSHIPS & COLLABORATIONS
+            </span>
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-          {/* Left Column: Direct Contact Channels */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="min-w-0">
+              <h2 id="contact-heading" className="sr-only">
+                Direct Email and Contact Form
+              </h2>
+              <a
+                href={`mailto:${personal.email}`}
+                className="group inline-flex flex-wrap items-baseline gap-3 font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-ink hover:text-accent-text transition-colors leading-none break-all"
+              >
+                <span>{personal.email}</span>
+                <ArrowUpRight
+                  className="w-7 h-7 sm:w-10 sm:h-10 text-accent-text shrink-0 transition-transform duration-150 group-hover:translate-x-1 group-hover:-translate-y-1"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-label="Copy email address"
+                className="btn-secondary cursor-pointer"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check
+                      className="w-3.5 h-3.5 text-accent-text"
+                      aria-hidden="true"
+                    />
+                    <span>Copied to Clipboard</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Address</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={`mailto:${personal.email}`}
+                className="btn-primary group"
+              >
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Launch Mail App</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Two-Column Split: Developer Profiles Ledger + Direct Message Form */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          {/* Left Column: Developer Profiles */}
           <div
             data-gsap-reveal
             className="lg:col-span-5 flex flex-col justify-between space-y-8"
           >
-            <div className="space-y-6">
-              <div>
-                <div className="mono-kicker text-blue-600 dark:text-blue-400 mb-2">
-                  Direct Electronic Mail
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={`mailto:${personal.email}`}
-                    className="min-h-[44px] inline-flex items-center text-lg sm:text-xl font-bold font-display text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors break-all"
-                  >
-                    {personal.email}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    aria-label="Copy email address"
-                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#12141c] text-[#111318] dark:text-slate-300 hover:border-blue-500 transition-colors cursor-pointer"
-                  >
-                    {copiedEmail ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+            <div className="space-y-4">
+              <div className="mono-kicker text-accent-text font-semibold">
+                02 / PUBLIC DEVELOPER PROFILES
               </div>
 
-              <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 space-y-4">
-                <div className="mono-kicker text-[#525767] dark:text-[#949bb0]">
-                  Developer Profiles
-                </div>
+              <div className="space-y-3">
+                <a
+                  href="https://github.com/Aarushroy2007"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[60px] flex items-center justify-between p-4 card-interactive group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <Github
+                      className="w-5 h-5 text-accent-text shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <div className="text-xl font-display text-ink">
+                        GitHub · @Aarushroy2007
+                      </div>
+                      <div className="text-xs font-mono text-muted">
+                        Primary GitHub profile & repositories
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-muted group-hover:text-ink transition-colors"
+                    aria-hidden="true"
+                  />
+                </a>
 
-                <div className="space-y-3">
+                <a
+                  href="https://github.com/Rikverse"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[60px] flex items-center justify-between p-4 card-interactive group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <Github
+                      className="w-5 h-5 text-accent-text shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <div className="text-xl font-display text-ink">
+                        GitHub · @Rikverse
+                      </div>
+                      <div className="text-xs font-mono text-muted">
+                        Secondary GitHub profile & experimental builds
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-muted group-hover:text-ink transition-colors"
+                    aria-hidden="true"
+                  />
+                </a>
+
+                <a
+                  href={personal.leetcodeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[60px] flex items-center justify-between p-4 card-interactive group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <Code
+                      className="w-5 h-5 text-accent-text shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <div className="text-xl font-display text-ink">
+                        LeetCode · @Aarush2025
+                      </div>
+                      <div className="text-xs font-mono text-muted">
+                        Algorithmic problem solving & DSA ledger
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-muted group-hover:text-ink transition-colors"
+                    aria-hidden="true"
+                  />
+                </a>
+
+                {personal.linkedinUrl && (
                   <a
-                    href="https://github.com/Aarushroy2007"
+                    href={personal.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
+                    className="min-h-[60px] flex items-center justify-between p-4 card-interactive group"
                   >
-                    <div className="flex items-center gap-3">
-                      <Github className="w-5 h-5 text-[#111318] dark:text-slate-300" aria-hidden="true" />
+                    <div className="flex items-center gap-3.5">
+                      <Linkedin
+                        className="w-5 h-5 text-accent-text shrink-0"
+                        aria-hidden="true"
+                      />
                       <div>
-                        <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
-                          GitHub · @Aarushroy2007
+                        <div className="text-xl font-display text-ink">
+                          LinkedIn
                         </div>
-                        <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-                          Primary GitHub profile & repositories
+                        <div className="text-xs font-mono text-muted">
+                          Academic & professional network
                         </div>
                       </div>
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="w-4 h-4 text-muted group-hover:text-ink transition-colors"
+                      aria-hidden="true"
+                    />
                   </a>
-
-                  <a
-                    href="https://github.com/Rikverse"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Github className="w-5 h-5 text-[#111318] dark:text-slate-300" aria-hidden="true" />
-                      <div>
-                        <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
-                          GitHub · @Rikverse
-                        </div>
-                        <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-                          Secondary GitHub profile & repositories
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
-                  </a>
-
-                  <a
-                    href={personal.leetcodeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Code className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-                      <div>
-                        <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
-                          LeetCode · @Aarush2025
-                        </div>
-                        <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-                          Algorithmic problem solving & DSA profile
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
-                  </a>
-
-                  {personal.linkedinUrl && (
-                    <a
-                      href={personal.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[56px] flex items-center justify-between p-4 rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] transition-colors group"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Linkedin className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-                        <div>
-                          <div className="text-sm font-bold font-display text-slate-950 dark:text-white">
-                            LinkedIn
-                          </div>
-                          <div className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-                            Academic & professional network
-                          </div>
-                        </div>
-                      </div>
-                      <ArrowUpRight className="w-4 h-4 text-[#525767] dark:text-[#949bb0] group-hover:text-blue-500 transition-colors" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
+                )}
               </div>
             </div>
 
-            <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-[#525767] dark:text-[#949bb0] space-y-1">
-              <div className="font-semibold text-slate-900 dark:text-slate-200">
+            <div className="pt-6 border-t border-hairline text-xs font-mono text-muted space-y-1">
+              <div className="font-semibold text-ink">
                 {personal.name} · {personal.degree}
               </div>
               <div>
@@ -198,14 +262,19 @@ export const Contact: React.FC = () => {
           <div data-gsap-reveal className="lg:col-span-7">
             <form
               onSubmit={handleComposeEmail}
-              className="rounded-xl surface-gradient-border bg-white dark:bg-[#12141c] p-6 sm:p-8 space-y-5"
+              className="card-surface p-6 sm:p-8 space-y-5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
-                <h3 className="text-lg font-bold font-display text-slate-950 dark:text-white">
-                  Send a Direct Message
-                </h3>
-                <span className="text-xs font-mono text-[#525767] dark:text-[#949bb0]">
-                  Opens Mail Client or Direct Copy
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-hairline">
+                <div>
+                  <div className="mono-kicker text-accent-text font-semibold">
+                    03 / MESSAGE COMPOSER
+                  </div>
+                  <h3 className="text-2xl font-display text-ink mt-1">
+                    Send a Direct Message
+                  </h3>
+                </div>
+                <span className="text-xs font-mono text-muted">
+                  OPENS MAIL CLIENT
                 </span>
               </div>
 
@@ -213,7 +282,7 @@ export const Contact: React.FC = () => {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
+                    className="block text-xs font-mono uppercase tracking-[0.08em] text-muted mb-1.5"
                   >
                     Your Name
                   </label>
@@ -224,13 +293,13 @@ export const Contact: React.FC = () => {
                     placeholder="e.g. Jane Doe"
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    className="min-h-[44px] w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
+                    className={inputClass}
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
+                    className="block text-xs font-mono uppercase tracking-[0.08em] text-muted mb-1.5"
                   >
                     Your Email
                   </label>
@@ -241,7 +310,7 @@ export const Contact: React.FC = () => {
                     placeholder="jane@example.com"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    className="min-h-[44px] w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
+                    className={inputClass}
                   />
                 </div>
               </div>
@@ -249,7 +318,7 @@ export const Contact: React.FC = () => {
               <div>
                 <label
                   htmlFor="contact-subject"
-                  className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
+                  className="block text-xs font-mono uppercase tracking-[0.08em] text-muted mb-1.5"
                 >
                   Topic
                 </label>
@@ -259,14 +328,14 @@ export const Contact: React.FC = () => {
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="min-h-[44px] w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
+                  className={inputClass}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block text-xs font-medium text-[#525767] dark:text-[#949bb0] mb-1.5"
+                  className="block text-xs font-mono uppercase tracking-[0.08em] text-muted mb-1.5"
                 >
                   Message
                 </label>
@@ -277,14 +346,14 @@ export const Contact: React.FC = () => {
                   placeholder="Share details about a project, opportunity, or collaboration..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-800 bg-[#f6f5f1] dark:bg-[#0a0b10] text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xs border border-hairline bg-canvas text-ink placeholder:text-muted"
                 />
               </div>
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="submit"
-                  className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                  className="btn-primary group cursor-pointer"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                   <span>Compose & Send Email</span>
@@ -292,7 +361,7 @@ export const Contact: React.FC = () => {
 
                 <a
                   href={`mailto:${personal.email}`}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-[#525767] dark:text-[#949bb0] hover:text-blue-600 dark:hover:text-blue-400"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-mono text-muted hover:text-ink"
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Or launch default email app</span>
@@ -300,7 +369,10 @@ export const Contact: React.FC = () => {
               </div>
 
               {submittedNotice && (
-                <p role="status" className="text-xs font-mono text-emerald-600 dark:text-emerald-400 pt-2">
+                <p
+                  role="status"
+                  className="text-xs font-mono text-accent-text pt-2"
+                >
                   Opening your email client addressed to {personal.email}...
                 </p>
               )}
