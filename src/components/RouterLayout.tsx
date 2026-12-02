@@ -7,6 +7,7 @@ import { CursorFloatingTarget } from "./CursorFloatingTarget";
 import { LayeredBackground } from "./LayeredBackground";
 import { PageSkeleton } from "./PageSkeleton";
 import { usePortfolioData } from "../hooks/usePortfolioData";
+import { useRouteMoodObserver } from "../hooks/useRouteMoodObserver";
 import { ScrollTrigger, registerGsapPlugins } from "../animations/gsapConfig";
 import {
   CURATED_FEATURED_PROJECTS,
@@ -116,6 +117,7 @@ export const RouterLayout: React.FC = () => {
   const isFirstMount = useRef(true);
 
   const meta = getRouteMeta(location.pathname);
+  const activeMood = useRouteMoodObserver(location.pathname, meta.sectionMood);
 
   useEffect(() => {
     registerGsapPlugins();
@@ -196,11 +198,11 @@ export const RouterLayout: React.FC = () => {
 
   return (
     <div
-      data-route-mood={meta.sectionMood}
+      data-route-mood={activeMood}
       className="min-h-screen w-full max-w-full bg-canvas text-ink transition-colors duration-200 overflow-x-clip relative flex flex-col justify-between"
     >
       {/* Global Cinematic Editorial Background System (mounted once, driven by [data-route-mood] CSS variables) */}
-      <LayeredBackground />
+      <LayeredBackground activeSection={activeMood} />
 
       {/* STEP 5: Short Accent-Colored Page Wipe (~350ms) that never blocks content */}
       {!prefersReducedMotion && (

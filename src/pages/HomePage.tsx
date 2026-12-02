@@ -96,6 +96,8 @@ export const HomePage: React.FC = () => {
 
       {/* 2. 12-Column Bento Explore Directory (Mobile: 1 col in same order: About, Projects, GitHub, LeetCode, Achievements, Contact) */}
       <section
+        id="explore"
+        data-route-mood-section="explore"
         aria-labelledby="home-explore-heading"
         className="py-16 md:py-20 border-b border-hairline"
       >

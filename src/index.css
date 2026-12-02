@@ -472,6 +472,54 @@
   --section-glow: var(--bg-glow-graphite);
 }
 
+[data-route-mood="explore"] {
+  --route-glow-top: -12%;
+  --route-glow-left: 6%;
+  --route-glow-bottom: -14%;
+  --route-glow-right: 4%;
+  --route-glow-1-core: var(--bg-glow-graphite);
+  --route-glow-1-mid: var(--bg-glow-graphite-mid);
+  --route-glow-2-core: var(--bg-glow-bronze);
+  --route-glow-2-mid: var(--bg-glow-bronze-mid);
+  --section-glow: var(--bg-glow-graphite);
+}
+
+[data-route-mood="education"] {
+  --route-glow-top: -15%;
+  --route-glow-left: -4%;
+  --route-glow-bottom: -12%;
+  --route-glow-right: 10%;
+  --route-glow-1-core: var(--bg-glow-graphite);
+  --route-glow-1-mid: var(--bg-glow-graphite-mid);
+  --route-glow-2-core: var(--bg-glow-bronze);
+  --route-glow-2-mid: var(--bg-glow-bronze-mid);
+  --section-glow: var(--bg-glow-graphite);
+}
+
+[data-route-mood="skills"] {
+  --route-glow-top: -10%;
+  --route-glow-left: 14%;
+  --route-glow-bottom: -16%;
+  --route-glow-right: -8%;
+  --route-glow-1-core: var(--bg-glow-bronze);
+  --route-glow-1-mid: var(--bg-glow-bronze-mid);
+  --route-glow-2-core: var(--bg-glow-graphite);
+  --route-glow-2-mid: var(--bg-glow-graphite-mid);
+  --section-glow: var(--bg-glow-bronze);
+}
+
+[data-route-mood="timeline"] {
+  --route-glow-top: -14%;
+  --route-glow-left: -8%;
+  --route-glow-bottom: -10%;
+  --route-glow-right: 12%;
+  --route-glow-1-core: var(--bg-glow-graphite);
+  --route-glow-1-mid: var(--bg-glow-graphite-mid);
+  --route-glow-2-core: var(--bg-glow-bronze);
+  --route-glow-2-mid: var(--bg-glow-bronze-mid);
+  --section-glow: var(--bg-glow-graphite);
+}
+
 /* Multi-layer base canvas with pseudo-element ambient light field & soft edge vignette */
 .bg-cinematic-canvas {
   background:
