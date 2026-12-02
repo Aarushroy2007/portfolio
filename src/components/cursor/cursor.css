@@ -1,0 +1,205 @@
+/* ============================================================================
+   STATE-BASED CUSTOM CURSOR SYSTEM (src/components/cursor/cursor.css)
+   Uses existing semantic theme tokens (--bg-accent, --text-ink, --text-accent,
+   --text-on-accent, --border-hairline, --bg-surface) so dark & light themes work.
+   ============================================================================ */
+
+/* Hide native cursor only when custom cursor is actively visible on fine-pointer desktop */
+html.cursor-custom,
+html.cursor-custom * {
+  cursor: none !important;
+}
+
+/* Always restore native cursors when in 'native' state (data-cursor="none", inputs, textareas, contenteditable) */
+html.cursor-custom[data-cursor-state="native"],
+html.cursor-custom[data-cursor-state="native"] * {
+  cursor: auto !important;
+}
+
+html.cursor-custom[data-cursor-state="native"] a[href],
+html.cursor-custom[data-cursor-state="native"] button,
+html.cursor-custom[data-cursor-state="native"] [role="button"],
+html.cursor-custom[data-cursor-state="native"] summary,
+html.cursor-custom[data-cursor-state="native"] label[for],
+html.cursor-custom[data-cursor-state="native"] select,
+html.cursor-custom[data-cursor-state="native"] [data-cursor="none"] {
+  cursor: pointer !important;
+}
+
+html.cursor-custom[data-cursor-state="native"] input,
+html.cursor-custom[data-cursor-state="native"] textarea,
+html.cursor-custom[data-cursor-state="native"] [contenteditable=""],
+html.cursor-custom[data-cursor-state="native"] [contenteditable="true"] {
+  cursor: text !important;
+}
+
+/* Fixed Portal Root — never intercepts pointer events, never causes overflow */
+.cursor-system-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.cursor-system-root[data-visible="true"] {
+  opacity: 1;
+}
+
+.cursor-system-root[data-state="native"] {
+  opacity: 0;
+}
+
+/* 1. Instant 6px Accent Center Dot */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--bg-accent);
+  box-shadow: 0 0 0 1px rgba(10, 11, 16, 0.25);
+  will-change: transform, opacity;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease;
+}
+
+.cursor-system-root[data-state="text"] .cursor-dot,
+.cursor-system-root[data-state="card"] .cursor-dot,
+.cursor-system-root[data-state="native"] .cursor-dot {
+  opacity: 0;
+}
+
+/* 2. Lagging Ring Position & Morphing Shape */
+.cursor-ring-pos {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.cursor-ring-shape {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid var(--text-ink);
+  background-color: transparent;
+  opacity: 0.72;
+  will-change: transform, width, height, border-radius, opacity;
+  transition:
+    width 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 150ms ease;
+}
+
+/* State: link — ring grows to 58px with soft accent tint */
+.cursor-system-root[data-state="link"] .cursor-ring-shape {
+  width: 58px;
+  height: 58px;
+  border-radius: 9999px;
+  border-color: var(--text-accent);
+  background-color: color-mix(in srgb, var(--bg-accent) 12%, transparent);
+  opacity: 0.92;
+}
+
+/* State: lock — rounded outline sized dynamically via CSS vars (--lock-w, --lock-h, --lock-r) */
+.cursor-system-root[data-state="lock"] .cursor-ring-shape {
+  width: var(--lock-w, 58px);
+  height: var(--lock-h, 48px);
+  border-radius: var(--lock-r, 6px);
+  border-color: var(--text-accent);
+  background-color: color-mix(in srgb, var(--bg-accent) 8%, transparent);
+  opacity: 0.95;
+}
+
+/* State: text — morphs into a 2px by 28px caret bar */
+.cursor-system-root[data-state="text"] .cursor-ring-shape {
+  width: 2px;
+  height: 28px;
+  border-radius: 1px;
+  border: none;
+  background-color: var(--text-accent);
+  opacity: 0.92;
+}
+
+/* State: card / native — hide ring while corner-bracket target or native cursor is active */
+.cursor-system-root[data-state="card"] .cursor-ring-shape,
+.cursor-system-root[data-state="native"] .cursor-ring-shape {
+  opacity: 0;
+}
+
+/* 3. Hero Trail Dots (3 faint accent dots active only inside [data-cursor-trail]) */
+.cursor-trail-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  background-color: var(--bg-accent);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 200ms ease;
+}
+
+.cursor-trail-dot[data-trail-index="0"] {
+  width: 5px;
+  height: 5px;
+}
+
+.cursor-trail-dot[data-trail-index="1"] {
+  width: 4px;
+  height: 4px;
+}
+
+.cursor-trail-dot[data-trail-index="2"] {
+  width: 3px;
+  height: 3px;
+}
+
+.cursor-system-root[data-trail="true"][data-state="default"] .cursor-trail-dot[data-trail-index="0"],
+.cursor-system-root[data-trail="true"][data-state="link"] .cursor-trail-dot[data-trail-index="0"] {
+  opacity: 0.34;
+}
+
+.cursor-system-root[data-trail="true"][data-state="default"] .cursor-trail-dot[data-trail-index="1"],
+.cursor-system-root[data-trail="true"][data-state="link"] .cursor-trail-dot[data-trail-index="1"] {
+  opacity: 0.22;
+}
+
+.cursor-system-root[data-trail="true"][data-state="default"] .cursor-trail-dot[data-trail-index="2"],
+.cursor-system-root[data-trail="true"][data-state="link"] .cursor-trail-dot[data-trail-index="2"] {
+  opacity: 0.12;
+}
+
+/* 4. Floating Project Card Corner-Bracket Position Container */
+.cursor-card-pos {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+/* 5. Click Release Ripple Ring (Web Animations API) */
+.cursor-ripples-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cursor-ripple {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--text-accent);
+  pointer-events: none;
+  will-change: transform, opacity;
+}

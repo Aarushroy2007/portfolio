@@ -177,6 +177,7 @@ export const Hero: React.FC = () => {
   return (
     <section
       id="home"
+      data-cursor-trail
       ref={heroRef}
       aria-labelledby="hero-main-heading"
       className="relative min-h-[86vh] pt-28 pb-12 flex flex-col justify-between overflow-hidden border-b border-hairline"
