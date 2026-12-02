@@ -195,9 +195,12 @@ export const RouterLayout: React.FC = () => {
   ]);
 
   return (
-    <div className="min-h-screen w-full max-w-full bg-canvas text-ink transition-colors duration-200 overflow-x-clip relative flex flex-col justify-between">
-      {/* Graphite & Acid Background System */}
-      <LayeredBackground activeSection={meta.sectionMood} />
+    <div
+      data-route-mood={meta.sectionMood}
+      className="min-h-screen w-full max-w-full bg-canvas text-ink transition-colors duration-200 overflow-x-clip relative flex flex-col justify-between"
+    >
+      {/* Global Cinematic Editorial Background System (mounted once, driven by [data-route-mood] CSS variables) */}
+      <LayeredBackground />
 
       {/* STEP 5: Short Accent-Colored Page Wipe (~350ms) that never blocks content */}
       {!prefersReducedMotion && (
