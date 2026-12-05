@@ -241,7 +241,17 @@ export const RouterLayout: React.FC = () => {
         className="relative z-20 flex-1 w-full max-w-full overflow-x-clip focus:outline-none"
       >
         <Suspense fallback={<PageSkeleton />}>
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.42,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            <Outlet />
+          </motion.div>
         </Suspense>
       </main>
 

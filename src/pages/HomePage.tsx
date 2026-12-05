@@ -51,11 +51,11 @@ export const HomePage: React.FC = () => {
       blocks.forEach((block) => {
         gsap.fromTo(
           block,
-          { y: 16, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.55,
+            duration: 0.6,
             ease: "power3.out",
             scrollTrigger: {
               trigger: block,
@@ -65,6 +65,27 @@ export const HomePage: React.FC = () => {
           }
         );
       });
+
+      const cards = container.querySelectorAll("[data-home-card]");
+      if (cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { y: 32, scale: 0.98, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.72,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: cards[0],
+              start: "top 88%",
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      }
     }, container);
 
     ScrollTrigger.refresh();
@@ -104,7 +125,7 @@ export const HomePage: React.FC = () => {
         <div className="container-1200">
           <div data-home-reveal className="mb-10 pb-6 border-b border-hairline">
             <div className="mono-kicker text-xs text-accent-text font-semibold mb-2">
-              01 / DIRECTORY
+              DIRECTORY
             </div>
             <h2
               id="home-explore-heading"
@@ -116,23 +137,21 @@ export const HomePage: React.FC = () => {
             </h2>
           </div>
 
-          <div
-            data-home-reveal
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
-          >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Card 1: About (7 cols on desktop, includes small portrait crop) */}
             <Link
               to="/about"
+              data-home-card
               className="group lg:col-span-7 card-interactive p-6 sm:p-8 flex flex-col justify-between gap-6 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <div className="flex items-center justify-between text-xs font-mono text-accent-text">
-                <span>01 / ABOUT</span>
+                <span>ABOUT</span>
                 <GraduationCap className="w-4 h-4" aria-hidden="true" />
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-5">
                 {/* Small 4:5 Portrait Crop */}
-                <div className="relative w-20 sm:w-24 aspect-4/5 rounded-xs border border-hairline bg-raised overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="photo-frame-animated relative w-20 sm:w-24 aspect-4/5 rounded-xs border border-hairline bg-raised overflow-hidden shrink-0 flex items-center justify-center">
                   {(!thumbLoaded || thumbError) && (
                     <span className="font-display text-2xl text-accent-text select-none">
                       {personal.monogram}
@@ -149,9 +168,8 @@ export const HomePage: React.FC = () => {
                       alt={photoAlt}
                       onLoad={() => setThumbLoaded(true)}
                       onError={() => setThumbError(true)}
-                      className={`w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
-                        thumbLoaded ? "opacity-100" : "opacity-0"
-                      }`}
+                      data-loaded={thumbLoaded ? "true" : "false"}
+                      className="photo-reveal-img w-full h-full object-cover motion-reduce:transition-none"
                     />
                   )}
                 </div>
@@ -180,11 +198,12 @@ export const HomePage: React.FC = () => {
             {/* Card 2: Projects (5 cols, tall, listing the live project names from data with arrows) */}
             <Link
               to="/projects"
+              data-home-card
               className="group lg:col-span-5 card-interactive p-6 sm:p-8 flex flex-col justify-between gap-6 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs font-mono text-accent-text">
-                  <span>02 / PROJECTS</span>
+                  <span>PROJECTS</span>
                   <FolderGit2 className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <h3 className="text-3xl sm:text-4xl font-display text-ink group-hover:text-accent-text transition-colors leading-none">
@@ -229,11 +248,12 @@ export const HomePage: React.FC = () => {
             {/* Card 3: GitHub (4 cols, big mono numeral = live repo count from data) */}
             <Link
               to="/github"
+              data-home-card
               className="group lg:col-span-4 card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs font-mono text-accent-text">
-                  <span>03 / GITHUB</span>
+                  <span>GITHUB</span>
                   <Github className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="font-mono text-5xl sm:text-6xl font-semibold text-ink tabular-nums leading-none">
@@ -260,11 +280,12 @@ export const HomePage: React.FC = () => {
             {/* Card 4: LeetCode (4 cols, big mono numeral = total solved from data/leetcode.ts) */}
             <Link
               to="/leetcode"
+              data-home-card
               className="group lg:col-span-4 card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs font-mono text-accent-text">
-                  <span>04 / LEETCODE</span>
+                  <span>LEETCODE</span>
                   <Code className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="font-mono text-5xl sm:text-6xl font-semibold text-ink tabular-nums leading-none">
@@ -294,11 +315,12 @@ export const HomePage: React.FC = () => {
             {/* Card 5: Achievements (4 cols) */}
             <Link
               to="/achievements"
+              data-home-card
               className="group lg:col-span-4 card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs font-mono text-accent-text">
-                  <span>05 / ACHIEVEMENTS</span>
+                  <span>ACHIEVEMENTS</span>
                   <Award className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="font-mono text-5xl sm:text-6xl font-semibold text-ink tabular-nums leading-none">
@@ -325,12 +347,13 @@ export const HomePage: React.FC = () => {
             {/* Card 6: Contact (12 cols full-width call-to-action band with the email as a large link) */}
             <Link
               to="/contact"
+              data-home-card
               className="group lg:col-span-12 card-interactive p-6 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <div className="space-y-2.5 min-w-0">
                 <div className="flex items-center gap-2 text-xs font-mono text-accent-text">
                   <Mail className="w-4 h-4" aria-hidden="true" />
-                  <span>06 / CONTACT</span>
+                  <span>CONTACT</span>
                 </div>
                 <h3 className="text-3xl sm:text-4xl font-display text-ink group-hover:text-accent-text transition-colors leading-none">
                   Let&apos;s talk about internships or projects

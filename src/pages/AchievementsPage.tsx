@@ -90,7 +90,7 @@ export const AchievementsPage: React.FC = () => {
   return (
     <div ref={pageRef} className="pt-28">
       <PageHeaderBand
-        index="05 / ACHIEVEMENTS"
+        index="ACHIEVEMENTS"
         headingId="achievements-page-heading"
         titlePrefix="Achievements &"
         titleItalic="Certifications"
@@ -403,7 +403,7 @@ export const AchievementsPage: React.FC = () => {
       )}
 
       <NextPageStrip
-        kicker="06 / FINAL CHAPTER"
+        kicker="FINAL CHAPTER"
         title="Contact & Engineering Collaboration"
         description="Reach out for software development internships, project collaborations, or technical discussions."
         to="/contact"

@@ -7,13 +7,13 @@ import { useTheme } from "../context/ThemeContext";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
-  { to: "/", index: "00", label: "Home", end: true },
-  { to: "/about", index: "01", label: "About" },
-  { to: "/projects", index: "02", label: "Projects" },
-  { to: "/github", index: "03", label: "GitHub" },
-  { to: "/leetcode", index: "04", label: "LeetCode" },
-  { to: "/achievements", index: "05", label: "Achievements" },
-  { to: "/contact", index: "06", label: "Contact" },
+  { to: "/", label: "Home", end: true },
+  { to: "/about", label: "About" },
+  { to: "/projects", label: "Projects" },
+  { to: "/github", label: "GitHub" },
+  { to: "/leetcode", label: "LeetCode" },
+  { to: "/achievements", label: "Achievements" },
+  { to: "/contact", label: "Contact" },
 ];
 
 export const Navbar: React.FC = () => {
@@ -113,10 +113,7 @@ export const Navbar: React.FC = () => {
             >
               {({ isActive }) => (
                 <>
-                  <span>
-                    <span className="hidden xl:inline">{item.index} / </span>
-                    {item.label}
-                  </span>
+                  <span>{item.label}</span>
                   <span
                     className={`absolute bottom-1 left-0 right-0 h-[2px] bg-accent transition-transform duration-200 origin-left ${
                       isActive ? "scale-x-100" : "scale-x-0"
@@ -183,7 +180,7 @@ export const Navbar: React.FC = () => {
                     }`
                   }
                 >
-                  {item.index} / {item.label}
+                  {item.label}
                 </NavLink>
               ))}
             </nav>

@@ -23,16 +23,42 @@ export function animateSectionReveal(container: HTMLElement | null) {
     (context) => {
       const { isDesktop } = context.conditions as { isDesktop: boolean; isMobile: boolean };
       const items = container.querySelectorAll("[data-gsap-reveal]");
+      const photos = container.querySelectorAll("[data-gsap-photo]");
 
       if (items.length > 0) {
         gsap.fromTo(
           items,
-          { y: isDesktop ? 20 : 12, opacity: 0 },
+          { y: isDesktop ? 28 : 16, scale: 0.985, opacity: 0 },
           {
             y: 0,
+            scale: 1,
             opacity: 1,
-            duration: isDesktop ? 0.65 : 0.45,
-            stagger: isDesktop ? 0.08 : 0.04,
+            duration: isDesktop ? 0.72 : 0.5,
+            stagger: isDesktop ? 0.09 : 0.05,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: container,
+              start: "top 85%",
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      }
+
+      if (photos.length > 0) {
+        gsap.fromTo(
+          photos,
+          {
+            clipPath: "inset(10% 0% 10% 0%)",
+            scale: 1.05,
+            opacity: 0.25,
+          },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            scale: 1,
+            opacity: 1,
+            duration: isDesktop ? 0.85 : 0.6,
+            stagger: 0.1,
             ease: "power3.out",
             scrollTrigger: {
               trigger: container,

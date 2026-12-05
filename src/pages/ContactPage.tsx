@@ -12,7 +12,7 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="pt-28">
       <PageHeaderBand
-        index="06 / CONTACT"
+        index="CONTACT"
         titlePrefix="Direct Contact &"
         titleItalic="Engineering"
         titleSuffix="Collaboration"
@@ -35,7 +35,7 @@ export const ContactPage: React.FC = () => {
       />
 
       <NextPageStrip
-        kicker="02 / EXPLORE WORK"
+        kicker="EXPLORE WORK"
         title="Return to Featured Projects"
         description="Browse the full editorial showcase of live web deployments and functional repositories."
         to="/projects"

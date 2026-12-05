@@ -55,6 +55,33 @@ export const Hero: React.FC = () => {
   const heroRef = useRef<HTMLElement>(null);
   const desktopImgRef = useRef<HTMLImageElement>(null);
   const mobileImgRef = useRef<HTMLImageElement>(null);
+  const desktopPortraitFrameRef = useRef<HTMLDivElement>(null);
+
+  const handlePortraitMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion() || !desktopPortraitFrameRef.current) return;
+    const rect = desktopPortraitFrameRef.current.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(desktopPortraitFrameRef.current, {
+      rotateY: relX * 8,
+      rotateX: -relY * 8,
+      transformPerspective: 900,
+      duration: 0.4,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  };
+
+  const handlePortraitMouseLeave = () => {
+    if (!desktopPortraitFrameRef.current) return;
+    gsap.to(desktopPortraitFrameRef.current, {
+      rotateY: 0,
+      rotateX: 0,
+      duration: 0.6,
+      ease: "power3.out",
+      overwrite: "auto",
+    });
+  };
 
   // Check if cached image is already complete on mount
   useEffect(() => {
@@ -136,11 +163,28 @@ export const Hero: React.FC = () => {
 
         gsap.fromTo(
           "[data-hero-secondary]",
-          { y: isDesktop ? 12 : 6 },
+          { y: isDesktop ? 16 : 8, opacity: 0 },
           {
             y: 0,
-            duration: isDesktop ? 0.6 : 0.45,
-            stagger: 0.06,
+            opacity: 1,
+            duration: isDesktop ? 0.65 : 0.48,
+            stagger: 0.07,
+            ease: "power3.out",
+          }
+        );
+
+        gsap.fromTo(
+          "[data-hero-portrait-frame]",
+          {
+            clipPath: "inset(10% 0% 10% 0%)",
+            scale: 0.96,
+            y: isDesktop ? 22 : 10,
+          },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            scale: 1,
+            y: 0,
+            duration: isDesktop ? 0.92 : 0.65,
             ease: "power3.out",
           }
         );
@@ -190,7 +234,7 @@ export const Hero: React.FC = () => {
               aria-hidden="true"
               className="inline-block w-2 h-2 rounded-full bg-ember"
             />
-            <span className="text-ink font-semibold">00 / PORTFOLIO</span>
+            <span className="text-ink font-semibold">PORTFOLIO</span>
             <span aria-hidden="true">·</span>
             <span className="text-accent-text font-semibold">
               KIIT UNIVERSITY
@@ -260,15 +304,15 @@ export const Hero: React.FC = () => {
               {/* Mobile Portrait (~120-140px wide, 4:5 aspect ratio) beside greeting and name */}
               {/* Note: a background-removed or warm-backdrop studio photo would look even better inside this warm cream matte frame. */}
               <div
-                data-hero-secondary
-                className="lg:hidden relative shrink-0 w-[120px] sm:w-[136px] aspect-4/5"
+                data-hero-portrait-frame
+                className="portrait-frame-group lg:hidden relative shrink-0 w-[120px] sm:w-[136px] aspect-4/5"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xs border border-accent/45 pointer-events-none"
+                  className="portrait-offset-outline absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xs border border-accent/45 pointer-events-none"
                 />
                 <div className="hero-portrait-matte relative w-full h-full rounded-xs p-1.5 overflow-hidden flex items-center justify-center">
-                  <div className="relative w-full h-full rounded-[2px] overflow-hidden flex items-center justify-center bg-warm-surface-gradient">
+                  <div className="photo-frame-animated relative w-full h-full rounded-[2px] overflow-hidden flex items-center justify-center bg-warm-surface-gradient">
                     {(!photoLoaded || photoError) && (
                       <div
                         aria-hidden="true"
@@ -292,9 +336,8 @@ export const Hero: React.FC = () => {
                         alt={photoAlt}
                         onLoad={() => setPhotoLoaded(true)}
                         onError={() => setPhotoError(true)}
-                        className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
-                          photoLoaded ? "opacity-100" : "opacity-0"
-                        }`}
+                        data-loaded={photoLoaded ? "true" : "false"}
+                        className="photo-reveal-img relative z-10 w-full h-full object-cover motion-reduce:transition-none"
                       />
                     )}
                   </div>
@@ -422,15 +465,21 @@ export const Hero: React.FC = () => {
               Note: replacing the portrait asset with a background-removed or warm-backdrop studio photo
               would look even better against the Studio Light theme.
             */}
-            <div className="relative w-full max-w-[380px] xl:max-w-[420px] aspect-4/5 shrink-0">
+            <div
+              ref={desktopPortraitFrameRef}
+              data-hero-portrait-frame
+              onMouseMove={handlePortraitMouseMove}
+              onMouseLeave={handlePortraitMouseLeave}
+              className="portrait-frame-group animate-portrait-float relative w-full max-w-[380px] xl:max-w-[420px] aspect-4/5 shrink-0 will-change-transform"
+            >
               {/* Accent Offset Outline */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 translate-x-3 translate-y-3 rounded-xs border border-accent/55 pointer-events-none"
+                className="portrait-offset-outline absolute inset-0 translate-x-3 translate-y-3 rounded-xs border border-accent/55 pointer-events-none"
               />
 
               <div className="hero-portrait-matte relative w-full h-full rounded-xs p-[11px] overflow-hidden flex items-center justify-center">
-                <div className="relative w-full h-full rounded-[2px] overflow-hidden flex items-center justify-center bg-warm-surface-gradient">
+                <div className="photo-frame-animated relative w-full h-full rounded-[2px] overflow-hidden flex items-center justify-center bg-warm-surface-gradient">
                   {(!photoLoaded || photoError) && (
                     <div
                       aria-hidden="true"
@@ -458,9 +507,8 @@ export const Hero: React.FC = () => {
                       alt={photoAlt}
                       onLoad={() => setPhotoLoaded(true)}
                       onError={() => setPhotoError(true)}
-                      className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
-                        photoLoaded ? "opacity-100" : "opacity-0"
-                      }`}
+                      data-loaded={photoLoaded ? "true" : "false"}
+                      className="photo-reveal-img relative z-10 w-full h-full object-cover motion-reduce:transition-none"
                     />
                   )}
                 </div>

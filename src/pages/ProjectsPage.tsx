@@ -215,20 +215,30 @@ export const ProjectsPage: React.FC = () => {
     if (prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      const items = container.querySelectorAll("[data-gsap-reveal]");
-      if (items.length > 0) {
+      const items = container.querySelectorAll<HTMLElement>("[data-gsap-reveal]");
+      items.forEach((item, index) => {
+        const slideDir = item.getAttribute("data-project-slide");
+        const fromX =
+          slideDir === "right" ? 28 : slideDir === "left" ? -28 : 0;
         gsap.fromTo(
-          items,
-          { y: 16, opacity: 0 },
+          item,
+          { x: fromX, y: 24, scale: 0.985, opacity: 0 },
           {
+            x: 0,
             y: 0,
+            scale: 1,
             opacity: 1,
-            duration: 0.5,
-            stagger: 0.05,
+            duration: 0.68,
+            delay: Math.min(index * 0.06, 0.24),
             ease: "power3.out",
+            scrollTrigger: {
+              trigger: item,
+              start: "top 88%",
+              toggleActions: "play none none none",
+            },
           }
         );
-      }
+      });
     }, container);
 
     ScrollTrigger.refresh();
@@ -252,7 +262,7 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div ref={pageRef} className="pt-28">
       <PageHeaderBand
-        index="02 / PROJECTS"
+        index="PROJECTS"
         headingId="projects-page-heading"
         titlePrefix="Featured Projects &"
         titleItalic="Case"
@@ -488,7 +498,7 @@ export const ProjectsPage: React.FC = () => {
       </section>
 
       <NextPageStrip
-        kicker="03 / NEXT CHAPTER"
+        kicker="NEXT CHAPTER"
         title="GitHub Profiles, Contribution Calendar & Repository Archive"
         description="Explore both public GitHub accounts (@Aarushroy2007 and @Rikverse), activity calendar, and searchable repository grid."
         to="/github"

@@ -36,13 +36,13 @@ export const Footer: React.FC = () => {
             className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono uppercase tracking-[0.08em]"
           >
             {[
-              { to: "/", label: "00 / Home" },
-              { to: "/about", label: "01 / About" },
-              { to: "/projects", label: "02 / Projects" },
-              { to: "/github", label: "03 / GitHub" },
-              { to: "/leetcode", label: "04 / LeetCode" },
-              { to: "/achievements", label: "05 / Achievements" },
-              { to: "/contact", label: "06 / Contact" },
+              { to: "/", label: "Home" },
+              { to: "/about", label: "About" },
+              { to: "/projects", label: "Projects" },
+              { to: "/github", label: "GitHub" },
+              { to: "/leetcode", label: "LeetCode" },
+              { to: "/achievements", label: "Achievements" },
+              { to: "/contact", label: "Contact" },
             ].map((item) => (
               <Link
                 key={item.to}

@@ -328,7 +328,7 @@ export const GitHubPage: React.FC = () => {
   return (
     <div ref={pageRef} className="pt-28">
       <PageHeaderBand
-        index="03 / GITHUB"
+        index="GITHUB"
         headingId="github-page-heading"
         titlePrefix="GitHub Profiles &"
         titleItalic="Repository"
@@ -899,7 +899,7 @@ export const GitHubPage: React.FC = () => {
       </section>
 
       <NextPageStrip
-        kicker="04 / NEXT CHAPTER"
+        kicker="NEXT CHAPTER"
         title="LeetCode Analytics & Algorithmic Problem Solving"
         description="Inspect verified solved counts, difficulty breakdown, 23 DSA topic tags, languages, badges, and milestones for @Aarush2025."
         to="/leetcode"

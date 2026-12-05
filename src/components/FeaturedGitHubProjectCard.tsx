@@ -145,6 +145,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
     <article
       ref={cardRef}
       data-gsap-reveal
+      data-project-slide={isAlternatingReverse ? "right" : "left"}
       {...cursorTargetProps}
       onClick={handleCardSurfaceClick}
       className="group relative w-full min-w-0 card-interactive overflow-hidden flex flex-col lg:grid lg:grid-cols-12 lg:items-stretch"
@@ -161,7 +162,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
           }
         }}
         aria-label={`Inspect ${repo.displayTitle} architecture and details`}
-        className={`relative overflow-hidden bg-raised border-b lg:border-b-0 border-hairline aspect-16/10 lg:aspect-auto lg:h-full min-h-[250px] sm:min-h-[320px] lg:col-span-7 ${
+        className={`photo-frame-animated relative overflow-hidden bg-raised border-b lg:border-b-0 border-hairline aspect-16/10 lg:aspect-auto lg:h-full min-h-[250px] sm:min-h-[320px] lg:col-span-7 ${
           isAlternatingReverse
             ? "lg:order-2 lg:border-l"
             : "lg:order-1 lg:border-r"
@@ -177,7 +178,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
             loading="lazy"
             decoding="async"
             onError={() => setImageError(true)}
-            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045]"
           />
         ) : (
           /* Authentic Architectural Blueprint Canvas */

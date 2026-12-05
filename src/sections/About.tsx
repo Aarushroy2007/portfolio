@@ -102,12 +102,15 @@ export const About: React.FC = () => {
             >
               {/* 4:5 Portrait Frame — Stacked First on Mobile, Left Side on Desktop */}
               <div className="md:col-span-5 flex justify-center md:justify-start">
-                <div className="relative w-56 sm:w-64 md:w-full max-w-[280px] aspect-4/5 shrink-0">
+                <div
+                  data-gsap-photo
+                  className="portrait-frame-group relative w-56 sm:w-64 md:w-full max-w-[280px] aspect-4/5 shrink-0"
+                >
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-xs border border-accent/45 pointer-events-none"
+                    className="portrait-offset-outline absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-xs border border-accent/45 pointer-events-none"
                   />
-                  <div className="relative w-full h-full rounded-xs border border-hairline bg-raised overflow-hidden flex flex-col justify-between">
+                  <div className="photo-frame-animated relative w-full h-full rounded-xs border border-hairline bg-raised overflow-hidden flex flex-col justify-between">
                     {(!portraitLoaded || portraitError) && (
                       <div
                         aria-hidden="true"
@@ -134,9 +137,8 @@ export const About: React.FC = () => {
                         alt={aboutIntro.alt}
                         onLoad={() => setPortraitLoaded(true)}
                         onError={() => setPortraitError(true)}
-                        className={`absolute inset-0 z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
-                          portraitLoaded ? "opacity-100" : "opacity-0"
-                        }`}
+                        data-loaded={portraitLoaded ? "true" : "false"}
+                        className="photo-reveal-img absolute inset-0 z-10 w-full h-full object-cover motion-reduce:transition-none"
                       />
                     )}
                     <div className="relative z-20 mt-auto px-3.5 py-2 border-t border-hairline bg-surface/90 flex items-center justify-between text-xs font-mono text-muted">
@@ -199,12 +201,15 @@ export const About: React.FC = () => {
               data-gsap-reveal
               className="card-surface overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch"
             >
-              <div className="md:col-span-5 p-8 bg-raised border-b md:border-b-0 md:border-r border-hairline flex flex-col items-center justify-center relative">
+              <div
+                data-gsap-photo
+                className="photo-frame-animated md:col-span-5 p-8 bg-raised border-b md:border-b-0 md:border-r border-hairline flex flex-col items-center justify-center relative group"
+              >
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-warm-surface-gradient pointer-events-none"
                 />
-                <div className="relative w-44 h-36 rounded-xs bg-surface p-4 border border-hairline flex items-center justify-center">
+                <div className="relative w-44 h-36 rounded-xs bg-surface p-4 border border-hairline flex items-center justify-center transition-transform duration-500 ease-out group-hover:scale-105">
                   {!imgError ? (
                     <img
                       src={resolvedLogoSrc}

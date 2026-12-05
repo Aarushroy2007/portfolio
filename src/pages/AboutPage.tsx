@@ -21,7 +21,7 @@ export const AboutPage: React.FC = () => {
   return (
     <div ref={pageRef} className="pt-28">
       <PageHeaderBand
-        index="01 / ABOUT"
+        index="ABOUT"
         titlePrefix="About, Academic Path &"
         titleItalic="Engineering"
         titleSuffix="Journey"
@@ -35,7 +35,7 @@ export const AboutPage: React.FC = () => {
       <Timeline />
 
       <NextPageStrip
-        kicker="02 / NEXT CHAPTER"
+        kicker="NEXT CHAPTER"
         title="Featured Projects & Case Studies"
         description="Inspect verified live deployments and functional repositories across @Aarushroy2007 and @Rikverse."
         to="/projects"

@@ -130,7 +130,7 @@ export const LeetCodePage: React.FC = () => {
   return (
     <div ref={pageRef} className="pt-28">
       <PageHeaderBand
-        index="04 / LEETCODE"
+        index="LEETCODE"
         headingId="leetcode-page-heading"
         titlePrefix="LeetCode Analytics &"
         titleItalic="Algorithmic"
@@ -584,7 +584,7 @@ export const LeetCodePage: React.FC = () => {
       </section>
 
       <NextPageStrip
-        kicker="05 / NEXT CHAPTER"
+        kicker="NEXT CHAPTER"
         title="Achievements, Certifications & Milestones"
         description="Browse academic, technical, competition, and personal achievements with honest placeholder slots."
         to="/achievements"
