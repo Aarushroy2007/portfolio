@@ -184,7 +184,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
           <div className="w-full h-full p-6 sm:p-8 flex flex-col justify-between bg-canvas text-ink relative overflow-hidden">
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-architectural-grid"
+              className="absolute inset-0 bg-warm-surface-gradient pointer-events-none"
             />
 
             {/* Top Terminal Frame Header */}

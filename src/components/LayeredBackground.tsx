@@ -1,27 +1,40 @@
 import React, { useEffect, useRef, useState } from "react";
+import "./studio-light.css";
 
 interface LayeredBackgroundProps {
   activeSection?: string;
 }
 
-/**
- * Global Cinematic Editorial Background System
- * - Mounted once globally inside RouterLayout.tsx.
- * - Consumes route-based CSS variables (`--route-glow-*` and `--section-glow`) inherited from
- *   the parent `[data-route-mood]` wrapper in `RouterLayout.tsx`.
- * - Uses standard Tailwind utilities combined with the layered background classes defined in `src/index.css`.
- */
+interface StudioRoutePreset {
+  x: string;
+  y: string;
+  spotOpacity: string;
+}
+
+const STUDIO_ROUTE_PRESETS: Record<string, StudioRoutePreset> = {
+  home: { x: "76%", y: "22%", spotOpacity: "1" },
+  about: { x: "24%", y: "20%", spotOpacity: "0.65" },
+  education: { x: "24%", y: "20%", spotOpacity: "0.65" },
+  skills: { x: "24%", y: "20%", spotOpacity: "0.65" },
+  timeline: { x: "24%", y: "20%", spotOpacity: "0.65" },
+  projects: { x: "70%", y: "26%", spotOpacity: "0.65" },
+  explore: { x: "70%", y: "26%", spotOpacity: "0.65" },
+  "github-archive": { x: "82%", y: "18%", spotOpacity: "0.6" },
+  leetcode: { x: "18%", y: "24%", spotOpacity: "0.6" },
+  achievements: { x: "68%", y: "20%", spotOpacity: "0.6" },
+  contact: { x: "50%", y: "26%", spotOpacity: "0.7" },
+};
+
+const CONCENTRIC_RADII = [170, 260, 370, 500, 650] as const;
+
 export const LayeredBackground: React.FC<LayeredBackgroundProps> = React.memo(
-  ({ activeSection }) => {
-    const wrapperRef = useRef<HTMLDivElement>(null);
-    const [isDesktop, setIsDesktop] = useState(false);
-    const [hasFinePointer, setHasFinePointer] = useState(false);
-    const [reducedMotion, setReducedMotion] = useState(false);
+  ({ activeSection = "home" }) => {
+    const spotlightRef = useRef<HTMLDivElement>(null);
+    const [canRunSpotlight, setCanRunSpotlight] = useState(false);
 
     useEffect(() => {
       if (typeof window === "undefined") return;
 
-      const desktopMq = window.matchMedia("(min-width: 768px)");
       const finePointerMq = window.matchMedia(
         "(min-width: 768px) and (hover: hover) and (pointer: fine)"
       );
@@ -29,46 +42,42 @@ export const LayeredBackground: React.FC<LayeredBackgroundProps> = React.memo(
         "(prefers-reduced-motion: reduce)"
       );
 
-      const updateCapabilities = () => {
-        setIsDesktop(desktopMq.matches);
-        setHasFinePointer(finePointerMq.matches);
-        setReducedMotion(reducedMotionMq.matches);
+      const updateEligibility = () => {
+        setCanRunSpotlight(
+          finePointerMq.matches && !reducedMotionMq.matches
+        );
       };
 
-      updateCapabilities();
-      desktopMq.addEventListener("change", updateCapabilities);
-      finePointerMq.addEventListener("change", updateCapabilities);
-      reducedMotionMq.addEventListener("change", updateCapabilities);
+      updateEligibility();
+      finePointerMq.addEventListener("change", updateEligibility);
+      reducedMotionMq.addEventListener("change", updateEligibility);
 
       return () => {
-        desktopMq.removeEventListener("change", updateCapabilities);
-        finePointerMq.removeEventListener("change", updateCapabilities);
-        reducedMotionMq.removeEventListener("change", updateCapabilities);
+        finePointerMq.removeEventListener("change", updateEligibility);
+        reducedMotionMq.removeEventListener("change", updateEligibility);
       };
     }, []);
 
     useEffect(() => {
-      const wrapperEl = wrapperRef.current;
-      if (!wrapperEl) return;
-
-      const defaultX =
-        typeof window !== "undefined" ? window.innerWidth * 0.74 : 980;
-      const defaultY =
-        typeof window !== "undefined" ? window.innerHeight * 0.36 : 320;
-
-      wrapperEl.style.setProperty("--mx", `${defaultX.toFixed(1)}px`);
-      wrapperEl.style.setProperty("--my", `${defaultY.toFixed(1)}px`);
-
-      if (!isDesktop || !hasFinePointer || reducedMotion) {
+      const spotEl = spotlightRef.current;
+      if (!spotEl || !canRunSpotlight || typeof window === "undefined") {
         return;
       }
 
-      let targetX = defaultX;
-      let targetY = defaultY;
+      let targetX = window.innerWidth * 0.72;
+      let targetY = window.innerHeight * 0.28;
       let currentX = targetX;
       let currentY = targetY;
       let rafId: number | null = null;
       let isRunning = false;
+
+      const writeSpotTransform = (x: number, y: number) => {
+        spotEl.style.transform = `translate3d(${(x - 280).toFixed(1)}px, ${(
+          y - 280
+        ).toFixed(1)}px, 0)`;
+      };
+
+      writeSpotTransform(currentX, currentY);
 
       const tick = () => {
         const dx = targetX - currentX;
@@ -77,10 +86,9 @@ export const LayeredBackground: React.FC<LayeredBackgroundProps> = React.memo(
         currentX += dx * 0.14;
         currentY += dy * 0.14;
 
-        wrapperEl.style.setProperty("--mx", `${currentX.toFixed(1)}px`);
-        wrapperEl.style.setProperty("--my", `${currentY.toFixed(1)}px`);
+        writeSpotTransform(currentX, currentY);
 
-        if (Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4) {
+        if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
           rafId = window.requestAnimationFrame(tick);
         } else {
           isRunning = false;
@@ -107,47 +115,120 @@ export const LayeredBackground: React.FC<LayeredBackgroundProps> = React.memo(
           window.cancelAnimationFrame(rafId);
         }
       };
-    }, [isDesktop, hasFinePointer, reducedMotion]);
+    }, [canRunSpotlight]);
 
-    const showFlashlight = isDesktop && !reducedMotion;
+    const preset =
+      STUDIO_ROUTE_PRESETS[activeSection] || STUDIO_ROUTE_PRESETS.home;
+
+    const inlineTokens = {
+      "--sl-x": preset.x,
+      "--sl-y": preset.y,
+      "--sl-spot-opacity": preset.spotOpacity,
+    } as React.CSSProperties;
 
     return (
       <div
-        ref={wrapperRef}
         aria-hidden="true"
         data-route-mood={activeSection}
-        className="fixed inset-0 z-0 pointer-events-none select-none overflow-clip bg-canvas bg-cinematic-canvas"
+        style={inlineTokens}
+        className="sl-root"
       >
-        {/* Layer 1A: Large Slow-Drifting Muted Bronze / Champagne Radial Light Field (600ms route shift) */}
-        <div className="absolute w-[82vw] max-w-[960px] aspect-square rounded-full bg-route-glow-primary animate-bg-glow-primary transition-[top,left] duration-600 ease-out" />
+        {/* a. Base: linear-gradient(180deg, base-top, base-bottom) */}
+        <div className="sl-base" />
 
-        {/* Layer 1B: Large Slow-Drifting Warm Graphite / Warm Stone Radial Light Field (600ms route shift) */}
-        <div className="absolute w-[78vw] max-w-[900px] aspect-square rounded-full bg-route-glow-secondary animate-bg-glow-secondary transition-[bottom,right] duration-600 ease-out" />
+        {/* b. Key light (.sl-key) */}
+        <div className="sl-key" />
 
-        {/* Layer 2: Refined Architectural Grid Stack (Softly masked toward edges and bottom) */}
-        <div className="absolute inset-0 bg-grid-bottom-fade">
-          {/* 2a. 64px Base Graph (~2.4% opacity) with subtle "+" registration marks every 256px */}
-          <div className="absolute inset-0 bg-architectural-grid" />
+        {/* c. Bloom (.sl-bloom) */}
+        <div className="sl-bloom" />
 
-          {/* 2b. Desktop Column Rails (~2.2% opacity) aligned to .container-1200 */}
-          <div className="hidden md:block absolute inset-0">
-            <div className="container-1200 h-full">
-              <div className="w-full h-full grid grid-cols-3 border-x border-rail-line">
-                <div className="h-full border-r border-rail-line" />
-                <div className="h-full border-r border-rail-line" />
-                <div className="h-full" />
-              </div>
-            </div>
+        {/* d. Halo (.sl-halo): 5 static concentric rings + 2 GPU-rotated orbits */}
+        <div className="sl-halo">
+          {/* Static concentric rings r = 170, 260, 370, 500, 650 */}
+          <svg
+            viewBox="-700 -700 1400 1400"
+            className="sl-halo-svg"
+            focusable="false"
+          >
+            {CONCENTRIC_RADII.map((r) => (
+              <circle
+                key={r}
+                cx="0"
+                cy="0"
+                r={r}
+                fill="none"
+                stroke="var(--sl-ring)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </svg>
+
+          {/* Orbit A: dotted circle r=315 (dasharray 2 14, round caps) + satellite dot (r 3.5) at (315, 0), 90s forward */}
+          <div className="sl-orbit sl-orbit-a">
+            <svg
+              viewBox="-700 -700 1400 1400"
+              className="sl-halo-svg"
+              focusable="false"
+            >
+              <circle
+                cx="0"
+                cy="0"
+                r="315"
+                fill="none"
+                stroke="var(--sl-ring-accent)"
+                strokeWidth="1"
+                strokeDasharray="2 14"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx="315"
+                cy="0"
+                r="3.5"
+                fill="var(--sl-ring-accent)"
+              />
+            </svg>
           </div>
 
-          {/* 2c. Subtle Warm Bronze/Champagne Flashlight Grid inside 260px pointer mask */}
-          {showFlashlight && (
-            <div className="hidden md:block absolute inset-0 bg-flashlight-grid" />
-          )}
+          {/* Orbit B: dotted circle r=435 (dasharray 1 10) + satellite dot (r 2.5) at (-435, 0), 140s reverse */}
+          <div className="sl-orbit sl-orbit-b">
+            <svg
+              viewBox="-700 -700 1400 1400"
+              className="sl-halo-svg"
+              focusable="false"
+            >
+              <circle
+                cx="0"
+                cy="0"
+                r="435"
+                fill="none"
+                stroke="var(--sl-ring-accent)"
+                strokeWidth="1"
+                strokeDasharray="1 10"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx="-435"
+                cy="0"
+                r="2.5"
+                fill="var(--sl-ring-accent)"
+              />
+            </svg>
+          </div>
         </div>
 
-        {/* Layer 3: Very Fine Film-Grain / Paper-Grain Texture (~2.4-2.6% opacity, desktop >= 768px) */}
-        <div className="hidden md:block absolute inset-0 bg-repeat bg-film-grain" />
+        {/* e. Vignette */}
+        <div className="sl-vignette" />
+
+        {/* f. Cursor spotlight (desktop fine pointer only, no reduced motion) */}
+        {canRunSpotlight && (
+          <div ref={spotlightRef} className="sl-spotlight" />
+        )}
+
+        {/* g. Grain: 160px tiled data-URI SVG with feTurbulence (hidden below 768px) */}
+        <div className="sl-grain" />
       </div>
     );
   }

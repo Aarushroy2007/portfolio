@@ -202,7 +202,7 @@ export const About: React.FC = () => {
               <div className="md:col-span-5 p-8 bg-raised border-b md:border-b-0 md:border-r border-hairline flex flex-col items-center justify-center relative">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-architectural-grid pointer-events-none"
+                  className="absolute inset-0 bg-warm-surface-gradient pointer-events-none"
                 />
                 <div className="relative w-44 h-36 rounded-xs bg-surface p-4 border border-hairline flex items-center justify-center">
                   {!imgError ? (

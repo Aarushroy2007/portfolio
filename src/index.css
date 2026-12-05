@@ -56,93 +56,56 @@
 }
 
 /* ============================================================================
-   CINEMATIC EDITORIAL BACKGROUND & SEMANTIC TOKENS
-   - Dark Theme (.dark): Obsidian foundation (#0a0b10) with muted bronze,
-     warm graphite, and soft neutral ambient radial light fields, refined
-     architectural grid, fine film grain, and soft edge vignette.
-   - Light Theme (:root): Warm off-white foundation (#f6f5f1) with delicate
-     ivory, champagne, and warm stone ambient washes and paper grain.
+   STUDIO LIGHT WARM SEMANTIC TOKENS
+   - Dark Theme (.dark): Warm espresso foundation (#18110d -> #0d0907) with
+     warm amber accent (#ffb45c, on-accent #1a1006).
+   - Light Theme (:root): Warm cream & peach foundation (#fbf3e8 -> #f1e3d1)
+     with warm amber/terracotta accent (#f08a3c, text-accent #a3460f, on-accent #1a1006).
    ============================================================================ */
 :root {
-  /* Light Theme — Warm off-white foundation (#f6f5f1) with ivory, champagne & warm stone layers */
-  --bg-canvas: #f6f5f1;
-  --bg-canvas-top: #fbfaf7;
-  --bg-canvas-mid: #f7f5ef;
-  --bg-surface: #fbfaf6;
-  --bg-raised: #eeeae0;
-  --border-hairline: rgba(13, 13, 15, 0.11);
+  /* Light Theme — Warm cream & peach foundation */
+  --bg-canvas: #f6ece0;
+  --bg-surface: #fbf5ec;
+  --bg-raised: #efe2d1;
+  --border-hairline: rgba(120, 72, 38, 0.14);
 
-  --text-ink: #121212;
-  --text-muted: #4a4f4c;
+  --text-ink: #1a120b;
+  --text-muted: #594a3e;
 
-  --bg-accent: #b6f01f;
-  --text-on-accent: #121212;
-  --text-accent: #355e00;
+  --bg-accent: #f08a3c;
+  --text-on-accent: #1a1006;
+  --text-accent: #a3460f;
   --color-ember-token: #d94a1a;
 
-  /* Light Ambient Radial Fields: Champagne, Warm Stone & Delicate Ivory */
-  --bg-glow-bronze: rgba(212, 188, 148, 0.14);
-  --bg-glow-bronze-mid: rgba(212, 188, 148, 0.055);
-  --bg-glow-graphite: rgba(178, 168, 152, 0.115);
-  --bg-glow-graphite-mid: rgba(178, 168, 152, 0.042);
-  --bg-glow-highlight: rgba(255, 252, 244, 0.72);
-  --bg-glow-highlight-mid: rgba(246, 240, 228, 0.26);
+  --focus-ring-color: #a3460f;
 
-  /* Refined Architectural Grid, Paper Grain & Soft Edge Vignette (Light) */
-  --bg-rail-line: rgba(18, 18, 18, 0.022);
-  --bg-grid-line: rgba(18, 18, 18, 0.024);
-  --bg-grid-flashlight: rgba(146, 118, 78, 0.105);
-  --bg-grain-opacity: 0.024;
-  --bg-vignette: radial-gradient(
-    ellipse 94% 90% at 50% 48%,
-    transparent 58%,
-    rgba(214, 206, 192, 0.34) 100%
-  );
-  --focus-ring-color: #121212;
-
-  /* SVG data-URI 256x256 tile with subtle '+' registration marks at every 4th 64px intersection (~4.5% opacity) */
-  --bg-reg-cross-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cpath d='M0 5V0H5M256 5V0H251M0 251V256H5M256 251V256H251' fill='none' stroke='%23121212' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+  /* Hero Portrait Matte & Soft Peach Glow (Light) */
+  --portrait-matte-bg: #fffaf2;
+  --portrait-matte-border: rgba(120, 72, 38, 0.18);
+  --portrait-matte-glow: 0 30px 80px -24px rgba(240, 138, 60, 0.22);
 }
 
 .dark {
-  /* Dark Theme (Default) — Obsidian foundation (#0a0b10) with warm graphite & muted bronze depth */
-  --bg-canvas: #0a0b10;
-  --bg-canvas-top: #101219;
-  --bg-canvas-mid: #0c0e14;
-  --bg-surface: #11131a;
-  --bg-raised: #171a22;
-  --border-hairline: rgba(242, 241, 236, 0.085);
+  /* Dark Theme (Default) — Warm espresso foundation */
+  --bg-canvas: #120d0a;
+  --bg-surface: #18120e;
+  --bg-raised: #221a14;
+  --border-hairline: rgba(255, 226, 190, 0.1);
 
-  --text-ink: #f2f1ec;
-  --text-muted: #a8abb2;
+  --text-ink: #f5efe8;
+  --text-muted: #b8ada3;
 
-  --bg-accent: #c8ff3d;
-  --text-on-accent: #0a0b10;
-  --text-accent: #c8ff3d;
+  --bg-accent: #ffb45c;
+  --text-on-accent: #1a1006;
+  --text-accent: #ffb45c;
   --color-ember-token: #ff6a3d;
 
-  /* Dark Ambient Radial Fields: Muted Bronze, Warm Graphite & Soft Neutral Highlights */
-  --bg-glow-bronze: rgba(194, 152, 108, 0.085);
-  --bg-glow-bronze-mid: rgba(194, 152, 108, 0.032);
-  --bg-glow-graphite: rgba(138, 134, 128, 0.075);
-  --bg-glow-graphite-mid: rgba(138, 134, 128, 0.028);
-  --bg-glow-highlight: rgba(236, 229, 218, 0.042);
-  --bg-glow-highlight-mid: rgba(236, 229, 218, 0.014);
+  --focus-ring-color: #ffb45c;
 
-  /* Refined Architectural Grid, Fine Film Grain & Soft Edge Vignette (Dark) */
-  --bg-rail-line: rgba(242, 241, 236, 0.022);
-  --bg-grid-line: rgba(242, 241, 236, 0.024);
-  --bg-grid-flashlight: rgba(208, 170, 124, 0.11);
-  --bg-grain-opacity: 0.026;
-  --bg-vignette: radial-gradient(
-    ellipse 92% 88% at 50% 48%,
-    transparent 54%,
-    rgba(4, 5, 8, 0.6) 100%
-  );
-  --focus-ring-color: #c8ff3d;
-
-  /* SVG data-URI 256x256 tile with subtle '+' registration marks at every 4th 64px intersection (~4.8% opacity) */
-  --bg-reg-cross-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cpath d='M0 5V0H5M256 5V0H251M0 251V256H5M256 251V256H251' fill='none' stroke='%23f2f1ec' stroke-opacity='0.048' stroke-width='1'/%3E%3C/svg%3E");
+  /* Hero Portrait Matte & Soft Amber Glow (Dark) */
+  --portrait-matte-bg: #f6ece0;
+  --portrait-matte-border: rgba(255, 226, 190, 0.22);
+  --portrait-matte-glow: 0 30px 80px -24px rgba(255, 166, 77, 0.28);
 }
 
 /* Expose Semantic Tokens to Tailwind v4 Utilities */
@@ -383,269 +346,28 @@
 }
 
 /* ============================================================================
-   CINEMATIC ARCHITECTURAL BACKGROUND LAYERS & PSEUDO-ELEMENT ATMOSPHERE
-   Route-based glow positions and hues driven by [data-route-mood] on the root wrapper
+   WARM IN-FRAME SURFACE GRADIENT & HERO PORTRAIT MATTE
+   (Replaces in-frame .bg-architectural-grid with a plain soft warm surface gradient)
    ============================================================================ */
 
-[data-route-mood],
-[data-route-mood="home"] {
-  --route-glow-top: -16%;
-  --route-glow-left: -10%;
-  --route-glow-bottom: -18%;
-  --route-glow-right: -10%;
-  --route-glow-1-core: var(--bg-glow-bronze);
-  --route-glow-1-mid: var(--bg-glow-bronze-mid);
-  --route-glow-2-core: var(--bg-glow-graphite);
-  --route-glow-2-mid: var(--bg-glow-graphite-mid);
-  --section-glow: var(--bg-glow-bronze);
-}
-
-[data-route-mood="about"] {
-  --route-glow-top: -12%;
-  --route-glow-left: 8%;
-  --route-glow-bottom: -14%;
-  --route-glow-right: -6%;
-  --route-glow-1-core: var(--bg-glow-bronze);
-  --route-glow-1-mid: var(--bg-glow-bronze-mid);
-  --route-glow-2-core: var(--bg-glow-graphite);
-  --route-glow-2-mid: var(--bg-glow-graphite-mid);
-  --section-glow: var(--bg-glow-bronze);
-}
-
-[data-route-mood="projects"] {
-  --route-glow-top: -14%;
-  --route-glow-left: 16%;
-  --route-glow-bottom: -16%;
-  --route-glow-right: 10%;
-  --route-glow-1-core: var(--bg-glow-graphite);
-  --route-glow-1-mid: var(--bg-glow-graphite-mid);
-  --route-glow-2-core: var(--bg-glow-bronze);
-  --route-glow-2-mid: var(--bg-glow-bronze-mid);
-  --section-glow: var(--bg-glow-graphite);
-}
-
-[data-route-mood="github-archive"] {
-  --route-glow-top: -10%;
-  --route-glow-left: -12%;
-  --route-glow-bottom: -18%;
-  --route-glow-right: 4%;
-  --route-glow-1-core: var(--bg-glow-bronze);
-  --route-glow-1-mid: var(--bg-glow-bronze-mid);
-  --route-glow-2-core: var(--bg-glow-graphite);
-  --route-glow-2-mid: var(--bg-glow-graphite-mid);
-  --section-glow: var(--bg-glow-bronze);
-}
-
-[data-route-mood="leetcode"] {
-  --route-glow-top: -14%;
-  --route-glow-left: 4%;
-  --route-glow-bottom: -12%;
-  --route-glow-right: -12%;
-  --route-glow-1-core: var(--bg-glow-graphite);
-  --route-glow-1-mid: var(--bg-glow-graphite-mid);
-  --route-glow-2-core: var(--bg-glow-bronze);
-  --route-glow-2-mid: var(--bg-glow-bronze-mid);
-  --section-glow: var(--bg-glow-graphite);
-}
-
-[data-route-mood="achievements"] {
-  --route-glow-top: -12%;
-  --route-glow-left: -6%;
-  --route-glow-bottom: -14%;
-  --route-glow-right: 8%;
-  --route-glow-1-core: var(--bg-glow-bronze);
-  --route-glow-1-mid: var(--bg-glow-bronze-mid);
-  --route-glow-2-core: var(--bg-glow-graphite);
-  --route-glow-2-mid: var(--bg-glow-graphite-mid);
-  --section-glow: var(--bg-glow-bronze);
-}
-
-[data-route-mood="contact"] {
-  --route-glow-top: -16%;
-  --route-glow-left: 12%;
-  --route-glow-bottom: -12%;
-  --route-glow-right: -8%;
-  --route-glow-1-core: var(--bg-glow-graphite);
-  --route-glow-1-mid: var(--bg-glow-graphite-mid);
-  --route-glow-2-core: var(--bg-glow-bronze);
-  --route-glow-2-mid: var(--bg-glow-bronze-mid);
-  --section-glow: var(--bg-glow-graphite);
-}
-
-[data-route-mood="explore"] {
-  --route-glow-top: -12%;
-  --route-glow-left: 6%;
-  --route-glow-bottom: -14%;
-  --route-glow-right: 4%;
-  --route-glow-1-core: var(--bg-glow-graphite);
-  --route-glow-1-mid: var(--bg-glow-graphite-mid);
-  --route-glow-2-core: var(--bg-glow-bronze);
-  --route-glow-2-mid: var(--bg-glow-bronze-mid);
-  --section-glow: var(--bg-glow-graphite);
-}
-
-[data-route-mood="education"] {
-  --route-glow-top: -15%;
-  --route-glow-left: -4%;
-  --route-glow-bottom: -12%;
-  --route-glow-right: 10%;
-  --route-glow-1-core: var(--bg-glow-graphite);
-  --route-glow-1-mid: var(--bg-glow-graphite-mid);
-  --route-glow-2-core: var(--bg-glow-bronze);
-  --route-glow-2-mid: var(--bg-glow-bronze-mid);
-  --section-glow: var(--bg-glow-graphite);
-}
-
-[data-route-mood="skills"] {
-  --route-glow-top: -10%;
-  --route-glow-left: 14%;
-  --route-glow-bottom: -16%;
-  --route-glow-right: -8%;
-  --route-glow-1-core: var(--bg-glow-bronze);
-  --route-glow-1-mid: var(--bg-glow-bronze-mid);
-  --route-glow-2-core: var(--bg-glow-graphite);
-  --route-glow-2-mid: var(--bg-glow-graphite-mid);
-  --section-glow: var(--bg-glow-bronze);
-}
-
-[data-route-mood="timeline"] {
-  --route-glow-top: -14%;
-  --route-glow-left: -8%;
-  --route-glow-bottom: -10%;
-  --route-glow-right: 12%;
-  --route-glow-1-core: var(--bg-glow-graphite);
-  --route-glow-1-mid: var(--bg-glow-graphite-mid);
-  --route-glow-2-core: var(--bg-glow-bronze);
-  --route-glow-2-mid: var(--bg-glow-bronze-mid);
-  --section-glow: var(--bg-glow-graphite);
-}
-
-/* Multi-layer base canvas with pseudo-element ambient light field & soft edge vignette */
-.bg-cinematic-canvas {
+.bg-warm-surface-gradient {
   background:
     radial-gradient(
-      ellipse 80% 55% at 50% 0%,
-      var(--bg-glow-highlight) 0%,
-      var(--bg-glow-highlight-mid) 45%,
-      transparent 78%
+      80% 70% at 75% 20%,
+      var(--sl-key-mid, rgba(255, 166, 77, 0.06)) 0%,
+      transparent 70%
     ),
     linear-gradient(
-      180deg,
-      var(--bg-canvas-top) 0%,
-      var(--bg-canvas-mid) 46%,
-      var(--bg-canvas) 100%
+      145deg,
+      var(--bg-surface) 0%,
+      var(--bg-raised) 100%
     );
 }
 
-.bg-cinematic-canvas::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      circle at 22% 78%,
-      var(--bg-glow-graphite-mid) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 78% 22%,
-      var(--section-glow, var(--bg-glow-bronze-mid)) 0%,
-      transparent 55%
-    );
-  transition: opacity 600ms ease;
-}
-
-.bg-cinematic-canvas::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: var(--bg-vignette);
-}
-
-/* Primary & Secondary Route-Shifting Radial Glow Layers consuming --route-glow-* CSS variables */
-.bg-route-glow-primary {
-  top: var(--route-glow-top, -16%);
-  left: var(--route-glow-left, -10%);
-  background: radial-gradient(
-    circle,
-    var(--route-glow-1-core, var(--bg-glow-bronze)) 0%,
-    var(--route-glow-1-mid, var(--bg-glow-bronze-mid)) 40%,
-    transparent 72%
-  );
-}
-
-.bg-route-glow-secondary {
-  bottom: var(--route-glow-bottom, -18%);
-  right: var(--route-glow-right, -10%);
-  background: radial-gradient(
-    circle,
-    var(--route-glow-2-core, var(--bg-glow-graphite)) 0%,
-    var(--route-glow-2-mid, var(--bg-glow-graphite-mid)) 40%,
-    transparent 72%
-  );
-}
-
-/* Column rail border token utility */
-.border-rail-line {
-  border-color: var(--bg-rail-line);
-}
-
-/* Pre-rendered 160x160 film/paper grain texture layer */
-.bg-film-grain {
-  background-image: url("data:image/png;base64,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");
-  background-size: 160px 160px;
-  opacity: var(--bg-grain-opacity, 0.025);
-}
-
-/* 64px Base Graph (~2.4% opacity) with '+' registration marks at every fourth intersection (256px) */
-.bg-architectural-grid {
-  background-size: 256px 256px, 64px 64px, 64px 64px;
-  background-image:
-    var(--bg-reg-cross-tile),
-    linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px);
-}
-
-/* Atmospheric Flashlight 64px Grid (~10.5-11% warm bronze/champagne opacity) inside a 260px radial mask around (--mx, --my) */
-.bg-flashlight-grid {
-  background-size: 64px 64px;
-  background-image:
-    linear-gradient(to right, var(--bg-grid-flashlight) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--bg-grid-flashlight) 1px, transparent 1px);
-  mask-image: radial-gradient(
-    260px circle at var(--mx, 74%) var(--my, 36%),
-    #000 0%,
-    rgba(0, 0, 0, 0.5) 48%,
-    transparent 100%
-  );
-  -webkit-mask-image: radial-gradient(
-    260px circle at var(--mx, 74%) var(--my, 36%),
-    #000 0%,
-    rgba(0, 0, 0, 0.5) 48%,
-    transparent 100%
-  );
-}
-
-/* Soft atmospheric fade of all grid layers toward the edges and bottom of the viewport */
-.bg-grid-bottom-fade {
-  mask-image:
-    radial-gradient(
-      ellipse 92% 84% at 50% 38%,
-      #000 18%,
-      rgba(0, 0, 0, 0.72) 56%,
-      rgba(0, 0, 0, 0.18) 82%,
-      transparent 100%
-    );
-  -webkit-mask-image:
-    radial-gradient(
-      ellipse 92% 84% at 50% 38%,
-      #000 18%,
-      rgba(0, 0, 0, 0.72) 56%,
-      rgba(0, 0, 0, 0.18) 82%,
-      transparent 100%
-    );
+.hero-portrait-matte {
+  background-color: var(--portrait-matte-bg);
+  border: 1px solid var(--portrait-matte-border);
+  box-shadow: var(--portrait-matte-glow);
 }
 
 /* Slow Transform-Only Marquee Strip (Pauses under prefers-reduced-motion and on hover) */
@@ -741,41 +463,4 @@
 ::-webkit-scrollbar-thumb {
   background: var(--bg-raised);
   border: 1px solid var(--border-hairline);
-}
-
-/* Slow 52s-64s Transform-Only Ambient Glow Drift (Desktop >= 768px & No Reduced Motion Only) */
-@keyframes bg-glow-drift-primary {
-  0% {
-    transform: translate3d(0%, 0%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(4%, 3.5%, 0) scale(1.04);
-  }
-  100% {
-    transform: translate3d(-2.5%, 5%, 0) scale(0.97);
-  }
-}
-
-@keyframes bg-glow-drift-secondary {
-  0% {
-    transform: translate3d(0%, 0%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-5%, -3.5%, 0) scale(1.05);
-  }
-  100% {
-    transform: translate3d(3.5%, -4.5%, 0) scale(0.96);
-  }
-}
-
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .animate-bg-glow-primary {
-    animation: bg-glow-drift-primary 52s ease-in-out infinite alternate;
-    will-change: transform;
-  }
-
-  .animate-bg-glow-secondary {
-    animation: bg-glow-drift-secondary 64s ease-in-out infinite alternate;
-    will-change: transform;
-  }
 }

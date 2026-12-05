@@ -230,7 +230,7 @@ export const Hero: React.FC = () => {
             {/* Mobile Top Row: Portrait (120-140px) beside Greeting + Giant Name */}
             <div className="flex items-end justify-between gap-4 lg:block lg:pt-14 xl:pt-20">
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="overflow-hidden">
+                <div className="overflow-hidden pb-[0.14em] -mb-[0.14em]">
                   <p
                     data-hero-mask-line
                     className="mono-kicker text-xs font-semibold text-accent-text"
@@ -240,7 +240,7 @@ export const Hero: React.FC = () => {
                 </div>
 
                 {/* Single Giant H1 in Instrument Serif — baseline aligns with lower third of desktop portrait */}
-                <div className="overflow-hidden py-0.5">
+                <div className="overflow-hidden py-0.5 pb-[0.14em] -mb-[0.14em] [font-size:clamp(3.5rem,12vw,11.25rem)]">
                   <h1
                     id="hero-main-heading"
                     data-hero-mask-line
@@ -258,6 +258,7 @@ export const Hero: React.FC = () => {
               </div>
 
               {/* Mobile Portrait (~120-140px wide, 4:5 aspect ratio) beside greeting and name */}
+              {/* Note: a background-removed or warm-backdrop studio photo would look even better inside this warm cream matte frame. */}
               <div
                 data-hero-secondary
                 className="lg:hidden relative shrink-0 w-[120px] sm:w-[136px] aspect-4/5"
@@ -266,41 +267,43 @@ export const Hero: React.FC = () => {
                   aria-hidden="true"
                   className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xs border border-accent/45 pointer-events-none"
                 />
-                <div className="relative w-full h-full rounded-xs border border-hairline bg-surface overflow-hidden flex items-center justify-center">
-                  {(!photoLoaded || photoError) && (
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 flex flex-col items-center justify-center bg-raised text-ink select-none"
-                    >
-                      <span className="font-display text-3xl text-accent-text leading-none">
-                        {personal.monogram}
-                      </span>
-                    </div>
-                  )}
-                  {!photoError && (
-                    <img
-                      ref={mobileImgRef}
-                      src={photo1200}
-                      srcSet={`${photo600} 600w, ${photo1200} 1200w`}
-                      sizes="(max-width: 1023px) 136px, 420px"
-                      width={600}
-                      height={750}
-                      fetchPriority="high"
-                      decoding="async"
-                      alt={photoAlt}
-                      onLoad={() => setPhotoLoaded(true)}
-                      onError={() => setPhotoError(true)}
-                      className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
-                        photoLoaded ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-                  )}
+                <div className="hero-portrait-matte relative w-full h-full rounded-xs p-1.5 overflow-hidden flex items-center justify-center">
+                  <div className="relative w-full h-full rounded-[2px] overflow-hidden flex items-center justify-center bg-warm-surface-gradient">
+                    {(!photoLoaded || photoError) && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 flex flex-col items-center justify-center bg-warm-surface-gradient text-ink select-none"
+                      >
+                        <span className="font-display text-3xl text-accent-text leading-none">
+                          {personal.monogram}
+                        </span>
+                      </div>
+                    )}
+                    {!photoError && (
+                      <img
+                        ref={mobileImgRef}
+                        src={photo1200}
+                        srcSet={`${photo600} 600w, ${photo1200} 1200w`}
+                        sizes="(max-width: 1023px) 136px, 420px"
+                        width={600}
+                        height={750}
+                        fetchPriority="high"
+                        decoding="async"
+                        alt={photoAlt}
+                        onLoad={() => setPhotoLoaded(true)}
+                        onError={() => setPhotoError(true)}
+                        className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
+                          photoLoaded ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Quiet Role Subtitle: clamp(1.25rem, 2.4vw, 2rem), same font family */}
-            <div className="overflow-hidden mt-4">
+            <div className="overflow-hidden mt-4 pb-[0.14em] -mb-[0.14em] [font-size:clamp(1.25rem,2.4vw,2rem)]">
               <p
                 data-hero-mask-line
                 className="hero-role-subtitle text-ink/90 text-balance"
@@ -413,6 +416,12 @@ export const Hero: React.FC = () => {
             data-hero-secondary
             className="hidden lg:flex lg:col-span-5 items-start justify-end gap-3"
           >
+            {/*
+              Desktop Portrait Frame with thin warm cream matte (11px padding in #f6ece0 on dark / #fffaf2 on light),
+              1px warm hairline border, and soft amber/peach glow behind it.
+              Note: replacing the portrait asset with a background-removed or warm-backdrop studio photo
+              would look even better against the Studio Light theme.
+            */}
             <div className="relative w-full max-w-[380px] xl:max-w-[420px] aspect-4/5 shrink-0">
               {/* Accent Offset Outline */}
               <div
@@ -420,39 +429,41 @@ export const Hero: React.FC = () => {
                 className="absolute inset-0 translate-x-3 translate-y-3 rounded-xs border border-accent/55 pointer-events-none"
               />
 
-              <div className="relative w-full h-full rounded-xs border border-hairline bg-surface overflow-hidden flex items-center justify-center">
-                {(!photoLoaded || photoError) && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-raised select-none"
-                  >
-                    <span className="font-display text-6xl text-accent-text leading-none">
-                      {personal.monogram}
-                    </span>
-                    <span className="mono-kicker text-xs text-muted mt-3">
-                      {personal.name}
-                    </span>
-                  </div>
-                )}
+              <div className="hero-portrait-matte relative w-full h-full rounded-xs p-[11px] overflow-hidden flex items-center justify-center">
+                <div className="relative w-full h-full rounded-[2px] overflow-hidden flex items-center justify-center bg-warm-surface-gradient">
+                  {(!photoLoaded || photoError) && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-warm-surface-gradient select-none"
+                    >
+                      <span className="font-display text-6xl text-accent-text leading-none">
+                        {personal.monogram}
+                      </span>
+                      <span className="mono-kicker text-xs text-muted mt-3">
+                        {personal.name}
+                      </span>
+                    </div>
+                  )}
 
-                {!photoError && (
-                  <img
-                    ref={desktopImgRef}
-                    src={photo1200}
-                    srcSet={`${photo600} 600w, ${photo1200} 1200w`}
-                    sizes="(max-width: 1023px) 136px, 420px"
-                    width={600}
-                    height={750}
-                    fetchPriority="high"
-                    decoding="async"
-                    alt={photoAlt}
-                    onLoad={() => setPhotoLoaded(true)}
-                    onError={() => setPhotoError(true)}
-                    className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
-                      photoLoaded ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                )}
+                  {!photoError && (
+                    <img
+                      ref={desktopImgRef}
+                      src={photo1200}
+                      srcSet={`${photo600} 600w, ${photo1200} 1200w`}
+                      sizes="(max-width: 1023px) 136px, 420px"
+                      width={600}
+                      height={750}
+                      fetchPriority="high"
+                      decoding="async"
+                      alt={photoAlt}
+                      onLoad={() => setPhotoLoaded(true)}
+                      onError={() => setPhotoError(true)}
+                      className={`relative z-10 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
+                        photoLoaded ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  )}
+                </div>
               </div>
             </div>
 
