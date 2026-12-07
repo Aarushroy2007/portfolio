@@ -13,8 +13,8 @@ import {
 import { Hero } from "../sections/Hero";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import { useGitHubData } from "../hooks/useGitHubData";
+import { useLeetCodeData } from "../hooks/useLeetCodeData";
 import { CURATED_FEATURED_PROJECTS } from "../data/featuredProjects";
-import { VERIFIED_LEETCODE_SNAPSHOT } from "../data/leetcode";
 import { resolveAssetUrl } from "../components/FeaturedGitHubProjectCard";
 import {
   gsap,
@@ -26,6 +26,7 @@ import {
 export const HomePage: React.FC = () => {
   const { personal, achievements } = usePortfolioData();
   const { repositories } = useGitHubData();
+  const { data: leetCodeData } = useLeetCodeData({ deferUntilIdle: true });
   const pageRef = useRef<HTMLDivElement>(null);
   const aboutThumbRef = useRef<HTMLImageElement>(null);
   const [thumbLoaded, setThumbLoaded] = useState(false);
@@ -289,17 +290,17 @@ export const HomePage: React.FC = () => {
                   <Code className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="font-mono text-5xl sm:text-6xl font-semibold text-ink tabular-nums leading-none">
-                  {VERIFIED_LEETCODE_SNAPSHOT.totalSolved}
+                  {leetCodeData.totalSolved}
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-display text-ink group-hover:text-accent-text transition-colors leading-none">
                   Problem Solving
                 </h3>
                 <p className="text-sm text-muted leading-relaxed">
-                  {VERIFIED_LEETCODE_SNAPSHOT.easySolved} Easy,{" "}
-                  {VERIFIED_LEETCODE_SNAPSHOT.mediumSolved} Medium, and{" "}
-                  {VERIFIED_LEETCODE_SNAPSHOT.hardSolved} Hard problems solved
+                  {leetCodeData.easySolved} Easy,{" "}
+                  {leetCodeData.mediumSolved} Medium, and{" "}
+                  {leetCodeData.hardSolved} Hard problems solved
                   in Java, C, and Python across{" "}
-                  {VERIFIED_LEETCODE_SNAPSHOT.topTopics.length} DSA topics.
+                  {leetCodeData.topTopics.length} DSA topics.
                 </p>
               </div>
 

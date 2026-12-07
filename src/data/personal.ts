@@ -1,3 +1,6 @@
+import { VERIFIED_LEETCODE_SNAPSHOT } from "./leetcode";
+import { deriveLeetCodeSummary, leetCodeSolvedIn } from "./codingStats";
+
 export interface PersonalData {
   name: string;
   monogram: string;
@@ -51,6 +54,18 @@ export interface PersonalData {
     }[];
   };
 }
+
+const leetCodeSummary = deriveLeetCodeSummary(VERIFIED_LEETCODE_SNAPSHOT);
+const cSolvedCount = leetCodeSolvedIn(VERIFIED_LEETCODE_SNAPSHOT, "C");
+const javaSolvedCount = leetCodeSolvedIn(VERIFIED_LEETCODE_SNAPSHOT, "Java");
+const firstBadgeName = VERIFIED_LEETCODE_SNAPSHOT.badges[0]?.displayName;
+const acceptanceRateClause =
+  VERIFIED_LEETCODE_SNAPSHOT.acceptanceRate !== null
+    ? ` with a ${VERIFIED_LEETCODE_SNAPSHOT.acceptanceRate.toFixed(1)}% acceptance rate`
+    : "";
+const earnedBadgeClause = firstBadgeName
+  ? ` and earned the ${firstBadgeName}`
+  : "";
 
 export const defaultPersonalData: PersonalData = {
   name: "Aarush Roy",
@@ -121,29 +136,29 @@ export const defaultPersonalData: PersonalData = {
       {
         id: "problems-solved",
         label: "Problems Solved",
-        value: "95",
-        context: "32 Easy · 52 Medium · 11 Hard solved on LeetCode (@Aarush2025).",
+        value: leetCodeSummary["problems-solved"].value,
+        context: leetCodeSummary["problems-solved"].description,
         isPlaceholder: false,
       },
       {
         id: "core-languages",
         label: "Core Languages",
-        value: "04",
-        context: "Java (75 AC) · C (18 AC) · Python3 (3 AC) · JavaScript.",
+        value: leetCodeSummary["core-languages"].value,
+        context: leetCodeSummary["core-languages"].description,
         isPlaceholder: false,
       },
       {
         id: "topics-explored",
         label: "DSA Topics",
-        value: "23",
-        context: "Arrays, Strings, Math, Hash Tables, Sorting, Dynamic Programming and more.",
+        value: leetCodeSummary["topics-explored"].value,
+        context: leetCodeSummary["topics-explored"].description,
         isPlaceholder: false,
       },
       {
         id: "coding-milestones",
         label: "LeetCode Badge",
-        value: "50 Days Badge",
-        context: "Earned 50 Days Badge 2026 · 54 active days · 12-day max streak.",
+        value: leetCodeSummary["coding-milestones"].value,
+        context: leetCodeSummary["coding-milestones"].description,
         isPlaceholder: false,
       },
     ],
@@ -152,24 +167,21 @@ export const defaultPersonalData: PersonalData = {
         id: "m-1",
         title: "Procedural Programming & Pointers in C",
         category: "Foundations",
-        description:
-          "Practiced arrays, pointers, linked lists, and memory fundamentals in C across university coursework and 18 solved LeetCode problems.",
+        description: `Practiced arrays, pointers, linked lists, and memory fundamentals in C across university coursework and ${cSolvedCount} solved LeetCode problems.`,
         status: "Completed",
       },
       {
         id: "m-2",
         title: "Object-Oriented Data Structures in Java",
         category: "Algorithms",
-        description:
-          "Primary language for algorithmic problem solving on LeetCode with 75 accepted solutions across arrays, strings, hashing, sorting, and dynamic programming.",
+        description: `Primary language for algorithmic problem solving on LeetCode with ${javaSolvedCount} accepted solutions across arrays, strings, hashing, sorting, and dynamic programming.`,
         status: "Active Practice",
       },
       {
         id: "m-3",
-        title: "Consistent Problem Solving on LeetCode (@Aarush2025)",
+        title: `Consistent Problem Solving on LeetCode (@${VERIFIED_LEETCODE_SNAPSHOT.username})`,
         category: "Competitive & DSA",
-        description:
-          "Solved 95 problems (32 Easy, 52 Medium, 11 Hard) with a 56.3% acceptance rate across 215 submissions and earned the 50 Days Badge 2026.",
+        description: `Solved ${VERIFIED_LEETCODE_SNAPSHOT.totalSolved} problems (${VERIFIED_LEETCODE_SNAPSHOT.easySolved} Easy, ${VERIFIED_LEETCODE_SNAPSHOT.mediumSolved} Medium, ${VERIFIED_LEETCODE_SNAPSHOT.hardSolved} Hard)${acceptanceRateClause} across ${VERIFIED_LEETCODE_SNAPSHOT.totalSubmissions} submissions${earnedBadgeClause}.`,
         status: "Ongoing",
       },
       {

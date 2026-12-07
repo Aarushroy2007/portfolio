@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   ArrowUpRight,
   Code,
@@ -15,12 +15,11 @@ import {
   Award,
 } from "lucide-react";
 import { usePortfolioData } from "../hooks/usePortfolioData";
-import { CodingStatIconType } from "../data/codingStats";
+import { useLeetCodeData } from "../hooks/useLeetCodeData";
 import {
-  LeetCodeProfileData,
-  VERIFIED_LEETCODE_SNAPSHOT,
-} from "../data/leetcode";
-import { fetchLeetCodeStatistics } from "../services/leetcode";
+  CodingStatIconType,
+  buildCodingStatCards,
+} from "../data/codingStats";
 import { LeetCodeProfile } from "../components/LeetCodeProfile";
 import { LeetCodeStats } from "../components/LeetCodeStats";
 import { PageHeaderBand } from "../components/PageHeaderBand";
@@ -55,41 +54,23 @@ function renderStatIcon(icon: CodingStatIconType) {
 export const LeetCodePage: React.FC = () => {
   const { personal, codingStats, setIsStudioOpen, canUseStudio } =
     usePortfolioData();
-  const [leetCodeData, setLeetCodeData] = useState<LeetCodeProfileData>(
-    VERIFIED_LEETCODE_SNAPSHOT
-  );
-  const [loadingLeetCode, setLoadingLeetCode] = useState<boolean>(true);
-  const [refreshingLeetCode, setRefreshingLeetCode] = useState<boolean>(false);
-  const [leetCodeNotice, setLeetCodeNotice] = useState<string | null>(null);
+  const {
+    data: leetCodeData,
+    loading: loadingLeetCode,
+    refreshing: refreshingLeetCode,
+    notice: leetCodeNotice,
+    refresh,
+  } = useLeetCodeData();
   const [activeTab, setActiveTab] = useState<LeetCodeTabId>("all");
   const [topicTierFilter, setTopicTierFilter] =
     useState<TopicTierFilter>("all");
 
   const pageRef = useRef<HTMLDivElement>(null);
 
-  const loadLeetCode = useCallback(async (forceRefresh = false) => {
-    if (forceRefresh) {
-      setRefreshingLeetCode(true);
-    } else {
-      setLoadingLeetCode(true);
-    }
-    setLeetCodeNotice(null);
-
-    try {
-      const result = await fetchLeetCodeStatistics({ forceRefresh });
-      setLeetCodeData(result.data);
-      setLeetCodeNotice(result.warning);
-    } catch {
-      setLeetCodeNotice(null);
-    } finally {
-      setLoadingLeetCode(false);
-      setRefreshingLeetCode(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadLeetCode(false);
-  }, [loadLeetCode]);
+  const statCards = useMemo(
+    () => buildCodingStatCards(leetCodeData, codingStats),
+    [leetCodeData, codingStats]
+  );
 
   useEffect(() => {
     const container = pageRef.current;
@@ -177,7 +158,7 @@ export const LeetCodePage: React.FC = () => {
 
           {/* 1. Four Top-Level Terminal Ledger Stat Blocks */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10 items-stretch">
-            {codingStats.map((card) => (
+            {statCards.map((card) => (
               <article
                 key={card.id}
                 className="group relative h-full min-h-[210px] card-interactive p-6 flex flex-col justify-between overflow-hidden"
@@ -307,7 +288,7 @@ export const LeetCodePage: React.FC = () => {
               data={leetCodeData}
               loading={loadingLeetCode}
               refreshing={refreshingLeetCode}
-              onRefresh={() => loadLeetCode(true)}
+              onRefresh={refresh}
             />
           </div>
 

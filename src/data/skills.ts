@@ -1,3 +1,6 @@
+import { VERIFIED_LEETCODE_SNAPSHOT } from "./leetcode";
+import { leetCodeSolvedIn } from "./codingStats";
+
 export interface SkillItem {
   id: string;
   name: string;
@@ -14,6 +17,9 @@ export interface SkillCategory {
   skills: SkillItem[];
 }
 
+const javaSolvedCount = leetCodeSolvedIn(VERIFIED_LEETCODE_SNAPSHOT, "Java");
+const cSolvedCount = leetCodeSolvedIn(VERIFIED_LEETCODE_SNAPSHOT, "C");
+
 export const defaultSkillCategories: SkillCategory[] = [
   {
     id: "comfortable-with",
@@ -26,12 +32,12 @@ export const defaultSkillCategories: SkillCategory[] = [
       {
         id: "cw-java",
         name: "Java",
-        context: "75 accepted LeetCode solutions (@Aarush2025), object-oriented programming, and core DSA implementation.",
+        context: `${javaSolvedCount} accepted LeetCode solutions (@${VERIFIED_LEETCODE_SNAPSHOT.username}), object-oriented programming, and core DSA implementation.`,
       },
       {
         id: "cw-c",
         name: "C",
-        context: "18 accepted LeetCode solutions, pointers, arrays, linked lists, and foundational CSE coursework at KIIT.",
+        context: `${cSolvedCount} accepted LeetCode solutions, pointers, arrays, linked lists, and foundational CSE coursework at KIIT.`,
       },
       {
         id: "cw-html-css",
@@ -76,7 +82,7 @@ export const defaultSkillCategories: SkillCategory[] = [
       {
         id: "cl-dsa",
         name: "Data Structures & Algorithms",
-        context: "95 problems solved on LeetCode (32 Easy, 52 Medium, 11 Hard) spanning arrays, strings, hashing, sorting, two pointers, and dynamic programming.",
+        context: `${VERIFIED_LEETCODE_SNAPSHOT.totalSolved} problems solved on LeetCode (${VERIFIED_LEETCODE_SNAPSHOT.easySolved} Easy, ${VERIFIED_LEETCODE_SNAPSHOT.mediumSolved} Medium, ${VERIFIED_LEETCODE_SNAPSHOT.hardSolved} Hard) spanning arrays, strings, hashing, sorting, two pointers, and dynamic programming.`,
       },
       {
         id: "cl-python",
