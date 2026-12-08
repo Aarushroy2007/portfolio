@@ -20,6 +20,7 @@ import {
   CodingStatIconType,
   buildCodingStatCards,
 } from "../data/codingStats";
+import { LeetCodeOrbit } from "../components/LeetCodeOrbit";
 import { LeetCodeProfile } from "../components/LeetCodeProfile";
 import { LeetCodeStats } from "../components/LeetCodeStats";
 import { PageHeaderBand } from "../components/PageHeaderBand";
@@ -156,41 +157,47 @@ export const LeetCodePage: React.FC = () => {
             </div>
           </div>
 
-          {/* 1. Four Top-Level Terminal Ledger Stat Blocks */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10 items-stretch">
-            {statCards.map((card) => (
-              <article
-                key={card.id}
-                className="group relative h-full min-h-[210px] card-interactive p-6 flex flex-col justify-between overflow-hidden"
-              >
-                <div className="flex items-center justify-between gap-3 pb-3 border-b border-hairline">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="mono-kicker tabular-nums text-accent-text font-semibold">
-                      {card.index} /
-                    </span>
-                    <span className="mono-kicker text-muted truncate">
-                      {card.label}
-                    </span>
-                  </div>
-                  <div className="w-8 h-8 rounded-xs border border-hairline bg-canvas flex items-center justify-center shrink-0">
-                    {renderStatIcon(card.icon)}
-                  </div>
-                </div>
+          {/* 1. Orbital Visualization + Four Top-Level Terminal Ledger Stat Blocks */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10 items-stretch">
+            <div className="lg:col-span-5">
+              <LeetCodeOrbit data={leetCodeData} />
+            </div>
 
-                <div className="my-5">
-                  <div className="font-mono font-semibold text-2xl sm:text-3xl leading-none tracking-tight text-ink tabular-nums mb-2">
-                    {card.value}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 items-stretch">
+              {statCards.map((card) => (
+                <article
+                  key={card.id}
+                  className="group relative h-full min-h-[210px] card-interactive p-6 flex flex-col justify-between overflow-hidden"
+                >
+                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-hairline">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="mono-kicker tabular-nums text-accent-text font-semibold">
+                        {card.index} /
+                      </span>
+                      <span className="mono-kicker text-muted truncate">
+                        {card.label}
+                      </span>
+                    </div>
+                    <div className="w-8 h-8 rounded-xs border border-hairline bg-canvas flex items-center justify-center shrink-0">
+                      {renderStatIcon(card.icon)}
+                    </div>
                   </div>
-                  <h2 className="text-lg font-display text-ink">
-                    {card.title}
-                  </h2>
-                </div>
 
-                <p className="text-xs text-muted leading-relaxed pt-3 border-t border-hairline">
-                  {card.description}
-                </p>
-              </article>
-            ))}
+                  <div className="my-5">
+                    <div className="font-mono font-semibold text-2xl sm:text-3xl leading-none tracking-tight text-ink tabular-nums mb-2">
+                      {card.value}
+                    </div>
+                    <h2 className="text-lg font-display text-ink">
+                      {card.title}
+                    </h2>
+                  </div>
+
+                  <p className="text-xs text-muted leading-relaxed pt-3 border-t border-hairline">
+                    {card.description}
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
 
           {/* 2. LeetCode Interactive View Tabs & Profile Actions */}

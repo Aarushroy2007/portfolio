@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "mausam",
+    "url": "https://mausamgovt.vercel.app/",
+    "delayMs": 1500
+  },
+  {
+    "slug": "digital-library",
+    "url": "https://test-library-ten.vercel.app/",
+    "delayMs": 1500
+  },
+  {
+    "slug": "data-forge",
+    "url": "https://data-forge-cyan.vercel.app/",
+    "delayMs": 1500
+  },
+  {
+    "slug": "portfolio",
+    "url": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
+    "delayMs": 3500
+  },
+  {
+    "slug": "family-tree",
+    "url": "https://rikverse.github.io/roy-family-wheel/",
+    "delayMs": 1500
+  }
+]

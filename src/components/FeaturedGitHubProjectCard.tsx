@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -111,6 +111,10 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
   const cardRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    setImageError(false);
+  }, [repo.previewImage]);
+
   const projectSlug = getProjectSlug(repo);
   const projectDetailUrl = `/projects/${projectSlug}`;
 
@@ -162,7 +166,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
           }
         }}
         aria-label={`Inspect ${repo.displayTitle} architecture and details`}
-        className={`photo-frame-animated relative overflow-hidden bg-raised border-b lg:border-b-0 border-hairline aspect-16/10 lg:aspect-auto lg:h-full min-h-[250px] sm:min-h-[320px] lg:col-span-7 ${
+        className={`photo-frame-animated relative overflow-hidden bg-raised border-b lg:border-b-0 border-hairline aspect-16/10 lg:aspect-auto lg:h-full min-h-[250px] sm:min-h-[320px] lg:min-h-[380px] lg:col-span-7 ${
           isAlternatingReverse
             ? "lg:order-2 lg:border-l"
             : "lg:order-1 lg:border-r"
@@ -178,7 +182,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
             loading="lazy"
             decoding="async"
             onError={() => setImageError(true)}
-            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+            className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045]"
           />
         ) : (
           /* Authentic Architectural Blueprint Canvas */

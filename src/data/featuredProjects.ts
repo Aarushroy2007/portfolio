@@ -33,6 +33,7 @@ const ALL_CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["React", "TypeScript", "Tailwind CSS", "Recharts", "India SVG Maps", "Vite"],
     verifiedLiveUrl: "https://mausamgovt.vercel.app/",
     category: "LIVE",
+    previewImage: "/screenshots/mausam.webp",
     architectureHighlights: [
       "Multi-parameter atmospheric dashboard covering AQI, UV index, tides, and soil moisture",
       "Interactive geospatial visualization across Indian regions using @svg-maps/india",
@@ -48,6 +49,7 @@ const ALL_CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["React", "TypeScript", "Tailwind CSS", "Express", "Motion", "Vite"],
     verifiedLiveUrl: "https://test-library-ten.vercel.app/",
     category: "LIVE",
+    previewImage: "/screenshots/digital-library.webp",
     architectureHighlights: [
       "Catalog search with physical accession tracking and patron loan state management",
       "Librarian Command Console for managing holds, circulation, and inventory",
@@ -78,6 +80,7 @@ const ALL_CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["React", "TypeScript", "Tailwind CSS", "KaTeX", "Motion", "Vite"],
     verifiedLiveUrl: "https://data-forge-cyan.vercel.app/",
     category: "LIVE",
+    previewImage: "/screenshots/data-forge.webp",
     architectureHighlights: [
       "Interactive concept simulations with notebook cells, experiments, and quiz progress tracking",
       "Integrated KaTeX mathematical typesetting for clean equation and state rendering",
@@ -134,7 +137,7 @@ const ALL_CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["React 19", "TypeScript", "Tailwind CSS v4", "GSAP ScrollTrigger", "Motion", "GitHub REST API"],
     verifiedLiveUrl: "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
     category: "LIVE",
-    previewImage: "/src/assets/images/project_portfolio_preview_1795890438882.webp",
+    previewImage: "/screenshots/portfolio.webp",
     architectureHighlights: [
       "Live paginated GitHub REST API client merging @Aarushroy2007 and @Rikverse repositories",
       "Dual-theme design system with GSAP scroll animations and spring-driven floating cursor target",
@@ -149,7 +152,7 @@ const ALL_CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     technologies: ["HTML5", "CSS3", "JavaScript", "GitHub Pages"],
     verifiedLiveUrl: "https://rikverse.github.io/roy-family-wheel/",
     category: "LIVE",
-    previewImage: "/src/assets/images/project_family_tree_preview_1795890437327.webp",
+    previewImage: "/screenshots/family-tree.webp",
     architectureHighlights: [
       "Multi-generational family lineage structure rendered directly in the browser",
       "Custom CSS layout and responsive browser presentation",
