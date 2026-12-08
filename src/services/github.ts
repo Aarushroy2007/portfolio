@@ -8,8 +8,9 @@ import {
 } from "../types/github";
 import {
   GITHUB_ACCOUNTS,
-  CURATED_FEATURED_PROJECTS,
+  ALL_CURATED_FEATURED_PROJECTS,
   KNOWN_VERIFIED_DEPLOYMENTS,
+  inferProjectDomainCategory,
 } from "../data/featuredProjects";
 
 export type {
@@ -88,7 +89,7 @@ export function buildFallbackGitHubCollection(): GitHubRepositoryCollection {
     },
   ];
 
-  const repositories: GitHubRepository[] = CURATED_FEATURED_PROJECTS.map((curated, idx) => {
+  const repositories: GitHubRepository[] = ALL_CURATED_FEATURED_PROJECTS.map((curated, idx) => {
     const [ownerLogin, repoName] = curated.fullName.split("/");
     return {
       id: idx + 100,
@@ -100,6 +101,7 @@ export function buildFallbackGitHubCollection(): GitHubRepositoryCollection {
       verifiedLiveUrl: curated.verifiedLiveUrl,
       deploymentVerification: curated.verifiedLiveUrl ? "verified-live" : "no-deployment",
       category: curated.category,
+      domainCategory: curated.domainCategory,
       language: curated.technologies[0] === "HTML5" ? "HTML" : "TypeScript",
       topics: [],
       technologies: curated.technologies,
@@ -124,6 +126,9 @@ export function buildFallbackGitHubCollection(): GitHubRepositoryCollection {
       curatedSummary: curated.curatedSummary,
       architectureHighlights: curated.architectureHighlights,
       previewImage: curated.previewImage,
+      fallbackPreviewImage: curated.fallbackPreviewImage,
+      documentedContribution: curated.documentedContribution,
+      caseStudy: curated.caseStudy,
     };
   });
 
@@ -146,7 +151,7 @@ function classifyAndEnrichRepository(
     typeof raw.full_name === "string" ? raw.full_name : `${account.username}/${rawName}`;
   const lowerFullName = fullName.toLowerCase();
 
-  const curatedMatch = CURATED_FEATURED_PROJECTS.find(
+  const curatedMatch = ALL_CURATED_FEATURED_PROJECTS.find(
     (c) => c.fullName.toLowerCase() === lowerFullName
   );
   const knownDeployment = KNOWN_VERIFIED_DEPLOYMENTS[lowerFullName];
@@ -204,16 +209,27 @@ function classifyAndEnrichRepository(
   for (const topic of topics) techSet.add(topic);
 
   const technologies = Array.from(techSet);
+  const rawDescription = typeof raw.description === "string" ? raw.description : null;
   const rawOwner =
     typeof raw.owner === "object" && raw.owner !== null
       ? (raw.owner as Record<string, unknown>)
       : {};
 
+  const domainCategory =
+    curatedMatch?.domainCategory ||
+    inferProjectDomainCategory({
+      full_name: fullName,
+      name: rawName,
+      description: rawDescription,
+      category,
+      technologies,
+    });
+
   return {
     id: typeof raw.id === "number" ? raw.id : 0,
     name: rawName,
     full_name: fullName,
-    description: typeof raw.description === "string" ? raw.description : null,
+    description: rawDescription,
     html_url:
       typeof raw.html_url === "string"
         ? raw.html_url
@@ -222,6 +238,7 @@ function classifyAndEnrichRepository(
     verifiedLiveUrl,
     deploymentVerification,
     category,
+    domainCategory,
     language,
     topics,
     technologies,
@@ -259,6 +276,9 @@ function classifyAndEnrichRepository(
     curatedSummary: curatedMatch?.curatedSummary,
     architectureHighlights: curatedMatch?.architectureHighlights,
     previewImage: curatedMatch?.previewImage,
+    fallbackPreviewImage: curatedMatch?.fallbackPreviewImage,
+    documentedContribution: curatedMatch?.documentedContribution,
+    caseStudy: curatedMatch?.caseStudy,
   };
 }
 

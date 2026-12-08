@@ -5,12 +5,27 @@ export type ProjectCategoryType =
   | "EXPERIMENTAL"
   | "ARCHIVED";
 
+export type ProjectDomainCategory =
+  | "Web Development"
+  | "AI & Automation"
+  | "Data & Research"
+  | "Experiments";
+
 export type DeploymentVerificationState =
   | "verified-live"
   | "unverified"
   | "auth-gated"
   | "invalid-github-self-link"
   | "no-deployment";
+
+export interface ProjectCaseStudyDetails {
+  overview?: string;
+  problem?: string;
+  approach?: string;
+  technicalArchitecture?: string[];
+  keyFeatures?: string[];
+  myContribution?: string;
+}
 
 export interface GitHubAccountConfig {
   username: string;
@@ -46,6 +61,7 @@ export interface GitHubRepository {
   verifiedLiveUrl: string | null;
   deploymentVerification: DeploymentVerificationState;
   category: ProjectCategoryType;
+  domainCategory?: ProjectDomainCategory;
   language: string | null;
   topics: string[];
   technologies: string[];
@@ -70,6 +86,9 @@ export interface GitHubRepository {
   curatedSummary?: string;
   architectureHighlights?: string[];
   previewImage?: string;
+  fallbackPreviewImage?: string;
+  documentedContribution?: string;
+  caseStudy?: ProjectCaseStudyDetails;
 }
 
 export interface GitHubRepositoryCollection {
@@ -103,15 +122,31 @@ export interface FeaturedProjectMetadata {
    */
   verifiedLiveUrl: string | null;
   /**
-   * Classification category based on deployment verification and repository completeness
+   * Classification status based on deployment verification and repository completeness
    */
   category: ProjectCategoryType;
+  /**
+   * Primary engineering domain category for separated category vs. status filtering
+   */
+  domainCategory: ProjectDomainCategory;
   /**
    * Architectural highlights inspected from the repository implementation
    */
   architectureHighlights: string[];
   /**
-   * Optional local preview asset path
+   * Optional primary local preview asset path (e.g. "/screenshots/<slug>.webp")
    */
   previewImage?: string;
+  /**
+   * Optional bundled fallback preview asset path in /src/assets/images/
+   */
+  fallbackPreviewImage?: string;
+  /**
+   * Documented personal contribution (only where explicitly documented)
+   */
+  documentedContribution?: string;
+  /**
+   * Structured case-study sections derived strictly from repository documentation
+   */
+  caseStudy?: ProjectCaseStudyDetails;
 }

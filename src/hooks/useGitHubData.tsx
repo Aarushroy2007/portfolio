@@ -21,6 +21,7 @@ import {
 interface GitHubDataContextType {
   profiles: GitHubProfile[];
   repositories: GitHubRepository[];
+  allRepositories: GitHubRepository[];
   loading: boolean;
   refreshing: boolean;
   error: string | null;
@@ -36,7 +37,7 @@ interface GitHubDataContextType {
   isRepoFeatured: (fullName: string) => boolean;
 }
 
-const FEATURED_STORAGE_KEY = "aarush_roy_featured_repo_full_names_v5";
+const FEATURED_STORAGE_KEY = "aarush_roy_featured_repo_full_names_v6";
 
 const GitHubDataContext = createContext<GitHubDataContextType | undefined>(undefined);
 
@@ -146,6 +147,7 @@ export const GitHubDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       value={{
         profiles: collection.profiles,
         repositories: exposedRepositories,
+        allRepositories: collection.repositories,
         loading,
         refreshing,
         error,

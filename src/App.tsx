@@ -3,23 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { lazy } from "react";
+import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import { PortfolioDataProvider } from "./hooks/usePortfolioData";
 import { GitHubDataProvider } from "./hooks/useGitHubData";
 import { RouterLayout } from "./components/RouterLayout";
-
-// Lazy-load every route page so only the shell and current route load initially
-const HomePage = lazy(() => import("./pages/HomePage"));
-const AboutPage = lazy(() => import("./pages/AboutPage"));
-const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
-const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
-const GitHubPage = lazy(() => import("./pages/GitHubPage"));
-const LeetCodePage = lazy(() => import("./pages/LeetCodePage"));
-const AchievementsPage = lazy(() => import("./pages/AchievementsPage"));
-const ContactPage = lazy(() => import("./pages/ContactPage"));
-const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+import HomePage from "./pages/HomePage";
+import AboutPage from "./pages/AboutPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import ProjectDetailPage from "./pages/ProjectDetailPage";
+import GitHubPage from "./pages/GitHubPage";
+import LeetCodePage from "./pages/LeetCodePage";
+import AchievementsPage from "./pages/AchievementsPage";
+import ContactPage from "./pages/ContactPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 // Resolve router basename from import.meta.env.BASE_URL so both Vercel ("/")
 // and GitHub Pages ("/portfolio/") work seamlessly.

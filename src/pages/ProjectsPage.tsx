@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   X,
@@ -7,14 +7,26 @@ import {
   RotateCcw,
   FolderGit2,
   CheckCircle2,
+  Globe,
+  Github,
 } from "lucide-react";
 import { useGitHubData } from "../hooks/useGitHubData";
-import { GitHubRepository, ProjectCategoryType } from "../types/github";
 import {
-  CURATED_FEATURED_PROJECTS,
-  SHOW_ONLY_LIVE_PROJECTS,
+  GitHubRepository,
+  ProjectCategoryType,
+  ProjectDomainCategory,
+} from "../types/github";
+import {
+  ALL_CURATED_FEATURED_PROJECTS,
+  getProjectSlug,
+  inferProjectDomainCategory,
 } from "../data/featuredProjects";
-import { FeaturedGitHubProjectCard } from "../components/FeaturedGitHubProjectCard";
+import {
+  FeaturedGitHubProjectCard,
+  renderProjectStatusBadge,
+} from "../components/FeaturedGitHubProjectCard";
+import { ProjectArchitecturalPreview } from "../components/ProjectArchitecturalPreview";
+import { useCursorTarget } from "../components/CursorFloatingTarget";
 import { PageHeaderBand } from "../components/PageHeaderBand";
 import { NextPageStrip } from "../components/NextPageStrip";
 import {
@@ -24,9 +36,23 @@ import {
   prefersReducedMotion,
 } from "../animations/gsapConfig";
 
-type CategoryFilter = "ALL" | "LIVE" | "WORKING" | "IN DEVELOPMENT" | "EXPERIMENTAL";
+type DomainFilter = "ALL" | ProjectDomainCategory;
+type StatusFilter =
+  | "ALL"
+  | "LIVE"
+  | "WORKING"
+  | "IN DEVELOPMENT"
+  | "EXPERIMENTAL"
+  | "UNVERIFIED";
 
-const CATEGORY_PRIORITY: Record<ProjectCategoryType, number> = {
+const DOMAIN_CATEGORIES: ProjectDomainCategory[] = [
+  "Web Development",
+  "AI & Automation",
+  "Data & Research",
+  "Experiments",
+];
+
+const STATUS_PRIORITY: Record<ProjectCategoryType, number> = {
   LIVE: 1,
   WORKING: 2,
   "IN DEVELOPMENT": 3,
@@ -34,9 +60,56 @@ const CATEGORY_PRIORITY: Record<ProjectCategoryType, number> = {
   ARCHIVED: 5,
 };
 
+function buildCuratedFallbackRepo(
+  curated: (typeof ALL_CURATED_FEATURED_PROJECTS)[number]
+): GitHubRepository {
+  const [ownerLogin, repoName] = curated.fullName.split("/");
+  return {
+    id: 0,
+    name: repoName,
+    full_name: curated.fullName,
+    description: curated.curatedSummary,
+    html_url: `https://github.com/${curated.fullName}`,
+    homepage: curated.verifiedLiveUrl,
+    verifiedLiveUrl: curated.verifiedLiveUrl,
+    deploymentVerification: curated.verifiedLiveUrl
+      ? "verified-live"
+      : "no-deployment",
+    category: curated.category,
+    domainCategory: curated.domainCategory,
+    language: curated.technologies[0] || null,
+    topics: [],
+    technologies: curated.technologies,
+    stargazers_count: 0,
+    forks_count: 0,
+    size: 100,
+    has_pages: Boolean(curated.verifiedLiveUrl?.includes("github.io")),
+    updated_at: "2026-11-28T12:00:00Z",
+    created_at: "2026-02-15T12:00:00Z",
+    pushed_at: "2026-11-28T12:00:00Z",
+    fork: false,
+    archived: false,
+    visibility: "public",
+    owner: {
+      login: ownerLogin,
+      avatar_url: "",
+      html_url: `https://github.com/${ownerLogin}`,
+    },
+    sourceProfile: ownerLogin,
+    sourceProfileUrl: `https://github.com/${ownerLogin}`,
+    displayTitle: curated.displayTitle,
+    curatedSummary: curated.curatedSummary,
+    architectureHighlights: curated.architectureHighlights,
+    previewImage: curated.previewImage,
+    fallbackPreviewImage: curated.fallbackPreviewImage,
+    documentedContribution: curated.documentedContribution,
+    caseStudy: curated.caseStudy,
+  };
+}
+
 export const ProjectsPage: React.FC = () => {
   const {
-    repositories,
+    allRepositories,
     loading,
     featuredFullNames,
     toggleFeaturedRepo,
@@ -45,89 +118,189 @@ export const ProjectsPage: React.FC = () => {
     ensureGitHubDataLoaded,
   } = useGitHubData();
 
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("ALL");
+  const [domainFilter, setDomainFilter] = useState<DomainFilter>("ALL");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedTech, setSelectedTech] = useState<string>("all");
   const [selectedProfile, setSelectedProfile] = useState<string>("all");
+  const [spotlightFullName, setSpotlightFullName] =
+    useState<string>("Rikverse/SIH");
 
   const pageRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const spotlightCursorProps = useCursorTarget("VIEW PROJECT");
 
   useEffect(() => {
     ensureGitHubDataLoaded();
   }, [ensureGitHubDataLoaded]);
 
+  // Merge curated project records with live GitHub repository metadata
   const featuredRepositories = useMemo(() => {
+    const targetFullNames = Array.from(
+      new Set([
+        ...featuredFullNames,
+        ...ALL_CURATED_FEATURED_PROJECTS.map((p) => p.fullName),
+      ])
+    );
+
     const orderMap = new Map<string, number>();
-    featuredFullNames.forEach((fullName, idx) => {
-      orderMap.set(fullName.toLowerCase(), idx);
+    ALL_CURATED_FEATURED_PROJECTS.forEach((p, idx) => {
+      orderMap.set(p.fullName.toLowerCase(), idx);
+    });
+    targetFullNames.forEach((fullName, idx) => {
+      const lower = fullName.toLowerCase();
+      if (!orderMap.has(lower)) {
+        orderMap.set(lower, 100 + idx);
+      }
     });
 
     const matched: GitHubRepository[] = [];
+    const seen = new Set<string>();
 
-    for (const fullName of featuredFullNames) {
+    for (const fullName of targetFullNames) {
       const lower = fullName.toLowerCase();
-      const liveRepo = repositories.find(
-        (r) => r.full_name.toLowerCase() === lower
-      );
-      if (liveRepo) {
-        matched.push(liveRepo);
-        continue;
-      }
+      if (seen.has(lower)) continue;
 
-      const curated = CURATED_FEATURED_PROJECTS.find(
+      const curated = ALL_CURATED_FEATURED_PROJECTS.find(
         (c) => c.fullName.toLowerCase() === lower
       );
-      if (curated) {
-        const [ownerLogin, repoName] = curated.fullName.split("/");
+      const liveRepo = allRepositories.find(
+        (r) => r.full_name.toLowerCase() === lower
+      );
+
+      if (liveRepo && curated) {
         matched.push({
-          id: 0,
-          name: repoName,
-          full_name: curated.fullName,
-          description: curated.curatedSummary,
-          html_url: `https://github.com/${curated.fullName}`,
-          homepage: curated.verifiedLiveUrl,
-          verifiedLiveUrl: curated.verifiedLiveUrl,
-          deploymentVerification: curated.verifiedLiveUrl
-            ? "verified-live"
-            : "no-deployment",
-          category: curated.category,
-          language: curated.technologies[0] || null,
-          topics: [],
-          technologies: curated.technologies,
-          stargazers_count: 0,
-          forks_count: 0,
-          size: 100,
-          has_pages: Boolean(curated.verifiedLiveUrl?.includes("github.io")),
-          updated_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-          pushed_at: new Date().toISOString(),
-          fork: false,
-          archived: false,
-          visibility: "public",
-          owner: {
-            login: ownerLogin,
-            avatar_url: "",
-            html_url: `https://github.com/${ownerLogin}`,
-          },
-          sourceProfile: ownerLogin,
-          sourceProfileUrl: `https://github.com/${ownerLogin}`,
+          ...liveRepo,
           displayTitle: curated.displayTitle,
           curatedSummary: curated.curatedSummary,
           architectureHighlights: curated.architectureHighlights,
-          previewImage: curated.previewImage,
+          domainCategory: curated.domainCategory,
+          previewImage: curated.previewImage || liveRepo.previewImage,
+          fallbackPreviewImage: curated.fallbackPreviewImage,
+          documentedContribution: curated.documentedContribution,
+          caseStudy: curated.caseStudy,
         });
+        seen.add(lower);
+      } else if (liveRepo) {
+        matched.push({
+          ...liveRepo,
+          domainCategory: inferProjectDomainCategory(liveRepo),
+        });
+        seen.add(lower);
+      } else if (curated) {
+        matched.push(buildCuratedFallbackRepo(curated));
+        seen.add(lower);
       }
     }
 
-    return matched.sort((a, b) => {
-      const prioDiff =
-        CATEGORY_PRIORITY[a.category] - CATEGORY_PRIORITY[b.category];
-      if (prioDiff !== 0) return prioDiff;
-      const idxA = orderMap.get(a.full_name.toLowerCase()) ?? 999;
-      const idxB = orderMap.get(b.full_name.toLowerCase()) ?? 999;
-      return idxA - idxB;
-    });
-  }, [repositories, featuredFullNames]);
+    return matched
+      .filter((r) => r.category !== "ARCHIVED")
+      .sort((a, b) => {
+        const prioDiff =
+          STATUS_PRIORITY[a.category] - STATUS_PRIORITY[b.category];
+        if (prioDiff !== 0) return prioDiff;
+        const idxA = orderMap.get(a.full_name.toLowerCase()) ?? 999;
+        const idxB = orderMap.get(b.full_name.toLowerCase()) ?? 999;
+        return idxA - idxB;
+      });
+  }, [allRepositories, featuredFullNames]);
+
+  // Verified live projects eligible for Flagship Spotlight
+  const verifiedLiveProjects = useMemo(
+    () =>
+      featuredRepositories.filter(
+        (r) => r.category === "LIVE" && Boolean(r.verifiedLiveUrl)
+      ),
+    [featuredRepositories]
+  );
+
+  const spotlightProject = useMemo(() => {
+    return (
+      verifiedLiveProjects.find(
+        (r) => r.full_name.toLowerCase() === spotlightFullName.toLowerCase()
+      ) ||
+      verifiedLiveProjects[0] ||
+      featuredRepositories[0] ||
+      null
+    );
+  }, [verifiedLiveProjects, spotlightFullName, featuredRepositories]);
+
+  const domainCounts = useMemo(() => {
+    const counts: Record<DomainFilter, number> = {
+      ALL: featuredRepositories.length,
+      "Web Development": 0,
+      "AI & Automation": 0,
+      "Data & Research": 0,
+      Experiments: 0,
+    };
+    for (const repo of featuredRepositories) {
+      const cat = inferProjectDomainCategory(repo);
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    return counts;
+  }, [featuredRepositories]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<StatusFilter, number> = {
+      ALL: featuredRepositories.length,
+      LIVE: 0,
+      WORKING: 0,
+      "IN DEVELOPMENT": 0,
+      EXPERIMENTAL: 0,
+      UNVERIFIED: 0,
+    };
+    for (const repo of featuredRepositories) {
+      if (repo.deploymentVerification === "unverified") {
+        counts.UNVERIFIED += 1;
+      } else if (repo.category === "LIVE") {
+        counts.LIVE += 1;
+      } else if (repo.category === "WORKING") {
+        counts.WORKING += 1;
+      } else if (repo.category === "IN DEVELOPMENT") {
+        counts["IN DEVELOPMENT"] += 1;
+      } else if (repo.category === "EXPERIMENTAL") {
+        counts.EXPERIMENTAL += 1;
+      }
+    }
+    return counts;
+  }, [featuredRepositories]);
+
+  // Only expose statuses supported by actual project data (count > 0)
+  const supportedStatusTabs = useMemo(() => {
+    const candidates: { id: StatusFilter; label: string; count: number }[] = [
+      { id: "ALL", label: "All Statuses", count: statusCounts.ALL },
+      { id: "LIVE", label: "Live", count: statusCounts.LIVE },
+      { id: "WORKING", label: "Working", count: statusCounts.WORKING },
+      {
+        id: "IN DEVELOPMENT",
+        label: "In Development",
+        count: statusCounts["IN DEVELOPMENT"],
+      },
+      {
+        id: "EXPERIMENTAL",
+        label: "Experimental",
+        count: statusCounts.EXPERIMENTAL,
+      },
+      {
+        id: "UNVERIFIED",
+        label: "Unverified",
+        count: statusCounts.UNVERIFIED,
+      },
+    ];
+    return candidates.filter((t) => t.id === "ALL" || t.count > 0);
+  }, [statusCounts]);
+
+  const supportedDomainTabs = useMemo(() => {
+    const candidates: { id: DomainFilter; label: string; count: number }[] = [
+      { id: "ALL", label: "All Categories", count: domainCounts.ALL },
+      ...DOMAIN_CATEGORIES.map((cat) => ({
+        id: cat as DomainFilter,
+        label: cat,
+        count: domainCounts[cat] || 0,
+      })),
+    ];
+    return candidates.filter((t) => t.id === "ALL" || t.count > 0);
+  }, [domainCounts]);
 
   const availableTechnologies = useMemo(() => {
     const techSet = new Set<string>();
@@ -139,27 +312,21 @@ export const ProjectsPage: React.FC = () => {
     return Array.from(techSet).sort((a, b) => a.localeCompare(b));
   }, [featuredRepositories]);
 
-  const categoryCounts = useMemo(() => {
-    return {
-      ALL: featuredRepositories.filter((r) => r.category !== "ARCHIVED").length,
-      LIVE: featuredRepositories.filter((r) => r.category === "LIVE").length,
-      WORKING: featuredRepositories.filter((r) => r.category === "WORKING")
-        .length,
-      "IN DEVELOPMENT": featuredRepositories.filter(
-        (r) => r.category === "IN DEVELOPMENT"
-      ).length,
-    };
-  }, [featuredRepositories]);
-
   const filteredFeaturedRepos = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     return featuredRepositories.filter((repo) => {
-      if (categoryFilter === "ALL" && repo.category === "ARCHIVED") {
-        return false;
+      if (domainFilter !== "ALL") {
+        const repoDomain = inferProjectDomainCategory(repo);
+        if (repoDomain !== domainFilter) return false;
       }
-      if (categoryFilter !== "ALL" && repo.category !== categoryFilter) {
-        return false;
+
+      if (statusFilter !== "ALL") {
+        if (statusFilter === "UNVERIFIED") {
+          if (repo.deploymentVerification !== "unverified") return false;
+        } else if (repo.category !== statusFilter) {
+          return false;
+        }
       }
 
       if (
@@ -202,7 +369,8 @@ export const ProjectsPage: React.FC = () => {
     });
   }, [
     featuredRepositories,
-    categoryFilter,
+    domainFilter,
+    statusFilter,
     selectedProfile,
     selectedTech,
     searchQuery,
@@ -215,7 +383,8 @@ export const ProjectsPage: React.FC = () => {
     if (prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      const items = container.querySelectorAll<HTMLElement>("[data-gsap-reveal]");
+      const items =
+        container.querySelectorAll<HTMLElement>("[data-gsap-reveal]");
       items.forEach((item, index) => {
         const slideDir = item.getAttribute("data-project-slide");
         const fromX =
@@ -245,15 +414,24 @@ export const ProjectsPage: React.FC = () => {
     return () => ctx.revert();
   }, [
     loading,
-    categoryFilter,
+    domainFilter,
+    statusFilter,
     searchQuery,
     selectedTech,
     selectedProfile,
     filteredFeaturedRepos.length,
   ]);
 
+  const hasActiveFilters =
+    domainFilter !== "ALL" ||
+    statusFilter !== "ALL" ||
+    searchQuery.trim() !== "" ||
+    selectedTech !== "all" ||
+    selectedProfile !== "all";
+
   const clearFilters = () => {
-    setCategoryFilter("ALL");
+    setDomainFilter("ALL");
+    setStatusFilter("ALL");
     setSearchQuery("");
     setSelectedTech("all");
     setSelectedProfile("all");
@@ -261,20 +439,23 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div ref={pageRef} className="pt-28">
+      {/* 1. Editorial Page Header */}
       <PageHeaderBand
         index="PROJECTS"
         headingId="projects-page-heading"
-        titlePrefix="Featured Projects &"
+        titlePrefix="Selected Engineering Works &"
         titleItalic="Case"
         titleSuffix="Studies"
         description={
           <>
-            Curated from @Aarushroy2007 and @Rikverse via{" "}
-            <code>src/data/featuredProjects.ts</code>. Select any editorial row
-            to open its dedicated architecture & verification page.
+            Full-stack web applications, atmospheric and research dashboards,
+            and human-in-the-loop AI workflow systems built across{" "}
+            <strong>@Aarushroy2007</strong> and <strong>@Rikverse</strong>. Each
+            project pairs verified deployment status and source code with a
+            structured architectural case study.
           </>
         }
-        metaRight={`${categoryCounts.LIVE} VERIFIED LIVE · ${categoryCounts.ALL} FEATURED`}
+        metaRight={`${featuredRepositories.length} PROJECTS · ${statusCounts.LIVE} VERIFIED LIVE`}
       />
 
       <section
@@ -283,93 +464,369 @@ export const ProjectsPage: React.FC = () => {
         className="pb-20 border-b border-hairline overflow-x-clip"
       >
         <div className="container-1200">
-          {/* Verification & Curation Status Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-hairline text-xs font-mono text-muted">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-accent-text font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{categoryCounts.LIVE} Verified Live Deployments</span>
-              </span>
-              {!SHOW_ONLY_LIVE_PROJECTS && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-ink font-semibold">
-                    {categoryCounts.WORKING} Functional Working Projects
-                  </span>
-                </>
-              )}
-              <span aria-hidden="true">·</span>
-              <span>@Aarushroy2007 & @Rikverse</span>
+          {/* Editorial Summary Ledger Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pb-8 mb-10 border-b border-hairline">
+            <div className="card-surface p-4 sm:p-5">
+              <div className="mono-kicker text-[11px] text-accent-text font-semibold">
+                01 / Collection
+              </div>
+              <div className="font-mono text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">
+                {String(featuredRepositories.length).padStart(2, "0")}
+              </div>
+              <div className="text-xs text-muted mt-1">
+                {statusCounts.LIVE} Live · {statusCounts.WORKING} Working
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={resetFeaturedRepos}
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-muted hover:text-ink transition-colors cursor-pointer"
-                title="Reset Featured Projects selection to default curated list"
-              >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reset Curated Selection</span>
-              </button>
-              <span aria-hidden="true" className="hidden sm:inline">
-                ·
-              </span>
-              <Link
-                to="/github"
-                className="min-h-[44px] inline-flex items-center gap-1 text-accent-text font-semibold hover:underline"
-              >
-                <span>
-                  {SHOW_ONLY_LIVE_PROJECTS
-                    ? `Explore All Live Projects (${repositories.length})`
-                    : `Explore Full Repository Archive (${repositories.length})`}
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              </Link>
+            <div className="card-surface p-4 sm:p-5">
+              <div className="mono-kicker text-[11px] text-accent-text font-semibold">
+                02 / Live Deployments
+              </div>
+              <div className="font-mono text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">
+                {String(statusCounts.LIVE).padStart(2, "0")}
+              </div>
+              <div className="text-xs text-muted mt-1">
+                Verified HTTP 200 on Vercel & GitHub Pages
+              </div>
+            </div>
+
+            <div className="card-surface p-4 sm:p-5">
+              <div className="mono-kicker text-[11px] text-accent-text font-semibold">
+                03 / Engineering Domains
+              </div>
+              <div className="font-mono text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">
+                {String(supportedDomainTabs.length - 1).padStart(2, "0")}
+              </div>
+              <div className="text-xs text-muted mt-1">
+                Web · AI · Data & Research · Experiments
+              </div>
+            </div>
+
+            <div className="card-surface p-4 sm:p-5">
+              <div className="mono-kicker text-[11px] text-accent-text font-semibold">
+                04 / Source Accounts
+              </div>
+              <div className="font-mono text-2xl sm:text-3xl font-semibold text-ink tabular-nums mt-1">
+                02
+              </div>
+              <div className="text-xs text-muted mt-1">
+                @Aarushroy2007 & @Rikverse
+              </div>
             </div>
           </div>
 
-          {/* Multi-Dimensional Filter Deck */}
-          <div className="space-y-4 mb-10">
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+          {/* 2. Flagship Verified Project Presentation */}
+          {spotlightProject && (
+            <div className="mb-14 pb-12 border-b border-hairline">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+                <div>
+                  <div className="mono-kicker text-xs text-accent-text font-semibold mb-1.5">
+                    FLAGSHIP VERIFIED DEPLOYMENT
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-display text-ink">
+                    Featured Production Case Study
+                  </h2>
+                </div>
+
+                {/* Switchable Verified Live Spotlight Selector */}
+                {verifiedLiveProjects.length > 1 && (
+                  <div
+                    role="group"
+                    aria-label="Select verified live project for flagship preview"
+                    className="flex flex-wrap items-center gap-1 p-1 rounded-xs bg-surface border border-hairline"
+                  >
+                    {verifiedLiveProjects.map((liveProj, idx) => {
+                      const isSelected =
+                        liveProj.full_name.toLowerCase() ===
+                        spotlightProject.full_name.toLowerCase();
+                      const shortName = liveProj.displayTitle
+                        .split("—")[0]
+                        .trim();
+                      return (
+                        <button
+                          key={liveProj.full_name}
+                          type="button"
+                          onClick={() =>
+                            setSpotlightFullName(liveProj.full_name)
+                          }
+                          className={`min-h-[36px] px-2.5 py-1 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            isSelected
+                              ? "bg-accent text-on-accent font-semibold"
+                              : "text-muted hover:text-ink"
+                          }`}
+                        >
+                          0{idx + 1}. {shortName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <article
+                {...spotlightCursorProps}
+                onClick={(e) => {
+                  const target = e.target as HTMLElement | null;
+                  if (
+                    target &&
+                    target.closest('[data-cursor="none"], a, button')
+                  ) {
+                    return;
+                  }
+                  navigate(`/projects/${getProjectSlug(spotlightProject)}`);
+                }}
+                className="group card-interactive overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+              >
+                {/* Left 7 Cols: Prominent Live Screenshot / Architectural Preview */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    navigate(`/projects/${getProjectSlug(spotlightProject)}`)
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      navigate(`/projects/${getProjectSlug(spotlightProject)}`);
+                    }
+                  }}
+                  aria-label={`Open ${spotlightProject.displayTitle} case study`}
+                  className="photo-frame-animated relative lg:col-span-7 aspect-16/10 lg:aspect-auto lg:h-full min-h-[280px] sm:min-h-[360px] lg:min-h-[460px] bg-raised border-b lg:border-b-0 lg:border-r border-hairline overflow-hidden"
+                >
+                  <ProjectArchitecturalPreview
+                    repo={spotlightProject}
+                    displayIndex="FLAGSHIP"
+                    loading="eager"
+                  />
+                </div>
+
+                {/* Right 5 Cols: Flagship Case Study Overview */}
+                <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted pb-3 border-b border-hairline">
+                      {renderProjectStatusBadge(
+                        spotlightProject.category,
+                        spotlightProject.deploymentVerification
+                      )}
+                      <span aria-hidden="true">·</span>
+                      <span className="text-ink">
+                        {inferProjectDomainCategory(spotlightProject)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>@{spotlightProject.owner.login}</span>
+                    </div>
+
+                    <h3 className="text-3xl sm:text-4xl font-display text-ink group-hover:text-accent-text transition-colors leading-[1.02] text-balance">
+                      <Link
+                        to={`/projects/${getProjectSlug(spotlightProject)}`}
+                      >
+                        {spotlightProject.displayTitle}
+                      </Link>
+                    </h3>
+
+                    <p className="text-sm sm:text-base text-muted leading-relaxed">
+                      {spotlightProject.curatedSummary ||
+                        spotlightProject.description}
+                    </p>
+
+                    {spotlightProject.caseStudy?.problem && (
+                      <div className="pt-3 border-t border-hairline space-y-1">
+                        <div className="mono-kicker text-[11px] text-accent-text font-semibold">
+                          Problem & Engineering Focus
+                        </div>
+                        <p className="text-xs sm:text-sm text-ink/90 leading-relaxed">
+                          {spotlightProject.caseStudy.problem}
+                        </p>
+                      </div>
+                    )}
+
+                    {(spotlightProject.documentedContribution ||
+                      spotlightProject.caseStudy?.myContribution) && (
+                      <div className="pt-3 border-t border-hairline space-y-1">
+                        <div className="mono-kicker text-[11px] text-accent-text font-semibold">
+                          My Contribution
+                        </div>
+                        <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                          {spotlightProject.documentedContribution ||
+                            spotlightProject.caseStudy?.myContribution}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-hairline space-y-4">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-muted">
+                      {spotlightProject.technologies.map((tech, idx) => (
+                        <React.Fragment key={tech}>
+                          <span className="text-ink">{tech}</span>
+                          {idx < spotlightProject.technologies.length - 1 && (
+                            <span aria-hidden="true">·</span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Link
+                        to={`/projects/${getProjectSlug(spotlightProject)}`}
+                        data-cursor="none"
+                        onClick={(e) => e.stopPropagation()}
+                        className="btn-primary whitespace-nowrap shrink-0"
+                      >
+                        <span>Read Case Study</span>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+
+                      {spotlightProject.verifiedLiveUrl && (
+                        <a
+                          href={spotlightProject.verifiedLiveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-cursor="none"
+                          onClick={(e) => e.stopPropagation()}
+                          className="btn-secondary whitespace-nowrap shrink-0"
+                        >
+                          <Globe
+                            className="w-3.5 h-3.5 text-accent-text"
+                            aria-hidden="true"
+                          />
+                          <span>Open Live Site</span>
+                          <ArrowUpRight
+                            className="w-3.5 h-3.5"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      )}
+
+                      <a
+                        href={spotlightProject.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor="none"
+                        onClick={(e) => e.stopPropagation()}
+                        className="btn-secondary whitespace-nowrap shrink-0"
+                      >
+                        <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>GitHub</span>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          )}
+
+          {/* 3. Separated Filter Deck: Categories vs. Statuses */}
+          <div className="space-y-4 mb-10 pb-8 border-b border-hairline">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="mono-kicker text-xs text-accent-text font-semibold">
+                  PROJECT DIRECTORY & FILTERS
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-display text-ink mt-0.5">
+                  Browse by Category, Status & Technology
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="min-h-[38px] inline-flex items-center gap-1.5 text-accent-text font-semibold hover:underline cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Clear Active Filters</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={resetFeaturedRepos}
+                  className="min-h-[38px] inline-flex items-center gap-1.5 text-muted hover:text-ink transition-colors cursor-pointer"
+                  title="Restore default curated project list"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Reset Curated Selection</span>
+                </button>
+
+                <Link
+                  to="/github"
+                  className="min-h-[38px] inline-flex items-center gap-1 text-accent-text font-semibold hover:underline"
+                >
+                  <span>Full GitHub Archive</span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </div>
+
+            {/* Row 1: Domain Categories (Separated from Status) */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2">
+              <span className="mono-kicker text-xs text-muted w-24 shrink-0">
+                Category:
+              </span>
               <div
                 role="group"
-                aria-label="Filter featured projects by completion and deployment status"
+                aria-label="Filter projects by engineering category"
                 className="flex flex-wrap items-center gap-1.5 p-1 rounded-xs bg-surface border border-hairline"
               >
-                {[
-                  { id: "ALL", label: `All Featured (${categoryCounts.ALL})` },
-                  { id: "LIVE", label: `Live (${categoryCounts.LIVE})` },
-                  ...(!SHOW_ONLY_LIVE_PROJECTS
-                    ? [
-                        {
-                          id: "WORKING",
-                          label: `Working (${categoryCounts.WORKING})`,
-                        },
-                        {
-                          id: "IN DEVELOPMENT",
-                          label: `In Dev (${categoryCounts["IN DEVELOPMENT"]})`,
-                        },
-                      ]
-                    : []),
-                ].map((tab) => (
+                {supportedDomainTabs.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setCategoryFilter(tab.id as CategoryFilter)}
-                    className={`min-h-[38px] px-3 py-1.5 text-xs font-mono uppercase tracking-[0.08em] rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      categoryFilter === tab.id
+                    onClick={() => setDomainFilter(tab.id)}
+                    className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      domainFilter === tab.id
                         ? "bg-accent text-on-accent font-semibold"
                         : "text-muted hover:text-ink"
                     }`}
                   >
-                    {tab.label}
+                    {tab.label} ({tab.count})
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Row 2: Project Status (Only statuses supported by actual project data) + Search & Profile */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <span className="mono-kicker text-xs text-muted w-24 shrink-0">
+                  Status:
+                </span>
+                <div
+                  role="group"
+                  aria-label="Filter projects by deployment and completion status"
+                  className="flex flex-wrap items-center gap-1.5 p-1 rounded-xs bg-surface border border-hairline"
+                >
+                  {supportedStatusTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setStatusFilter(tab.id)}
+                      className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        statusFilter === tab.id
+                          ? "bg-accent text-on-accent font-semibold"
+                          : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      {tab.label} ({tab.count})
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
-                <div className="relative w-full sm:w-auto sm:min-w-[220px]">
+                <div className="relative w-full sm:w-auto sm:min-w-[230px]">
                   <Search
                     aria-hidden="true"
                     className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -378,16 +835,16 @@ export const ProjectsPage: React.FC = () => {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search project name..."
-                    aria-label="Search featured projects by name"
-                    className="min-h-[44px] w-full pl-10 pr-10 py-2 text-xs font-mono rounded-xs border border-hairline bg-surface text-ink placeholder:text-muted"
+                    placeholder="Search project or stack..."
+                    aria-label="Search projects by name or technology"
+                    className="min-h-[42px] w-full pl-10 pr-9 py-2 text-xs font-mono rounded-xs border border-hairline bg-surface text-ink placeholder:text-muted"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear project search"
-                      className="w-9 h-9 inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-muted hover:text-ink cursor-pointer"
+                      className="w-8 h-8 inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-muted hover:text-ink cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -396,11 +853,11 @@ export const ProjectsPage: React.FC = () => {
 
                 <div
                   role="group"
-                  aria-label="Filter featured projects by GitHub profile"
+                  aria-label="Filter projects by GitHub account"
                   className="flex flex-wrap items-center gap-1 p-1 rounded-xs bg-surface border border-hairline"
                 >
                   {[
-                    { id: "all", label: "Both Profiles" },
+                    { id: "all", label: "Both Accounts" },
                     { id: "Aarushroy2007", label: "@Aarushroy2007" },
                     { id: "Rikverse", label: "@Rikverse" },
                   ].map((prof) => (
@@ -408,7 +865,7 @@ export const ProjectsPage: React.FC = () => {
                       key={prof.id}
                       type="button"
                       onClick={() => setSelectedProfile(prof.id)}
-                      className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[36px] px-2.5 py-1 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         selectedProfile.toLowerCase() === prof.id.toLowerCase()
                           ? "bg-accent text-on-accent font-semibold"
                           : "text-muted hover:text-ink"
@@ -421,64 +878,91 @@ export const ProjectsPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Row 3: Technology Filter */}
             {availableTechnologies.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="mono-kicker text-muted mr-2">
-                  Technology:
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+                <span className="mono-kicker text-xs text-muted w-24 shrink-0">
+                  Stack:
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTech("all")}
-                  className={`min-h-[38px] px-3 py-1.5 text-xs font-mono uppercase tracking-[0.08em] rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    selectedTech === "all"
-                      ? "bg-accent text-on-accent font-semibold"
-                      : "bg-surface border border-hairline text-muted hover:text-ink"
-                  }`}
-                >
-                  All Technologies
-                </button>
-                {availableTechnologies.map((tech) => {
-                  const isActive =
-                    selectedTech.toLowerCase() === tech.toLowerCase();
-                  return (
-                    <button
-                      key={tech}
-                      type="button"
-                      onClick={() => setSelectedTech(tech)}
-                      className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        isActive
-                          ? "bg-accent text-on-accent font-semibold"
-                          : "bg-surface border border-hairline text-muted hover:text-ink"
-                      }`}
-                    >
-                      {tech}
-                    </button>
-                  );
-                })}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTech("all")}
+                    className={`min-h-[34px] px-2.5 py-1 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      selectedTech === "all"
+                        ? "bg-accent text-on-accent font-semibold"
+                        : "bg-surface border border-hairline text-muted hover:text-ink"
+                    }`}
+                  >
+                    All Stack
+                  </button>
+                  {availableTechnologies.map((tech) => {
+                    const isActive =
+                      selectedTech.toLowerCase() === tech.toLowerCase();
+                    return (
+                      <button
+                        key={tech}
+                        type="button"
+                        onClick={() => setSelectedTech(tech)}
+                        className={`min-h-[34px] px-2.5 py-1 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          isActive
+                            ? "bg-accent text-on-accent font-semibold"
+                            : "bg-surface border border-hairline text-muted hover:text-ink"
+                        }`}
+                      >
+                        {tech}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
+
+            {/* Active Result Counter */}
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted">
+              <span>
+                Showing{" "}
+                <strong className="text-ink tabular-nums">
+                  {filteredFeaturedRepos.length}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-ink tabular-nums">
+                  {featuredRepositories.length}
+                </strong>{" "}
+                projects
+                {domainFilter !== "ALL" ? ` in ${domainFilter}` : ""}
+                {statusFilter !== "ALL" ? ` · Status: ${statusFilter}` : ""}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-accent-text">
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  Click any project row to open its full architectural case
+                  study
+                </span>
+              </span>
+            </div>
           </div>
 
-          {/* Alternating Full-Width Editorial Rows with Large Media */}
+          {/* 4. Alternating Full-Width Editorial Project Collection */}
           {filteredFeaturedRepos.length === 0 ? (
             <div className="card-surface p-12 text-center max-w-xl mx-auto my-6">
               <FolderGit2
                 className="w-10 h-10 text-accent-text mx-auto mb-3"
                 aria-hidden="true"
               />
-              <h2 className="text-2xl font-display text-ink mb-1">
-                No Matching Featured Projects
-              </h2>
+              <h3 className="text-2xl font-display text-ink mb-1">
+                No Matching Projects
+              </h3>
               <p className="text-sm text-muted mb-5">
-                No featured projects match your active category, technology,
-                profile, or search filters.
+                No projects match your current category, status, technology,
+                account, or search filters.
               </p>
               <button
                 type="button"
                 onClick={clearFilters}
                 className="btn-primary cursor-pointer"
               >
-                Reset Project Filters
+                Reset All Filters
               </button>
             </div>
           ) : (

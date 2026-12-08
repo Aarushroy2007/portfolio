@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -14,9 +14,18 @@ import {
   Star,
 } from "lucide-react";
 import { GitHubRepository, ProjectCategoryType } from "../types/github";
-import { getProjectSlug } from "../data/featuredProjects";
+import {
+  getProjectSlug,
+  inferProjectDomainCategory,
+} from "../data/featuredProjects";
 import { formatShortDate } from "./GitHubRepoCard";
 import { useCursorTarget } from "./CursorFloatingTarget";
+import {
+  ProjectArchitecturalPreview,
+  resolveAssetUrl,
+} from "./ProjectArchitecturalPreview";
+
+export { resolveAssetUrl };
 
 interface FeaturedGitHubProjectCardProps {
   repo: GitHubRepository;
@@ -26,94 +35,63 @@ interface FeaturedGitHubProjectCardProps {
   onInspect?: (repo: GitHubRepository) => void;
 }
 
-function renderStatusText(category: ProjectCategoryType) {
+export function renderProjectStatusBadge(
+  category: ProjectCategoryType,
+  deploymentVerification?: string
+) {
+  if (deploymentVerification === "unverified") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-muted font-semibold">
+        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>Unverified</span>
+      </span>
+    );
+  }
+
   switch (category) {
     case "LIVE":
       return (
         <span className="inline-flex items-center gap-1.5 text-accent-text font-semibold">
-          <span
-            aria-hidden="true"
-            className="inline-block w-1.5 h-1.5 rounded-full bg-ember"
-          />
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>VERIFIED LIVE</span>
+          <span>Live</span>
         </span>
       );
     case "WORKING":
       return (
         <span className="inline-flex items-center gap-1.5 text-ink font-semibold">
           <Cpu className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
-          <span>WORKING · REPO</span>
+          <span>Working</span>
         </span>
       );
     case "IN DEVELOPMENT":
       return (
         <span className="inline-flex items-center gap-1.5 text-ember font-semibold">
           <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>IN DEVELOPMENT</span>
+          <span>In Development</span>
         </span>
       );
     case "EXPERIMENTAL":
       return (
         <span className="inline-flex items-center gap-1.5 text-muted font-semibold">
           <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>EXPERIMENTAL</span>
+          <span>Experimental</span>
         </span>
       );
     case "ARCHIVED":
       return (
         <span className="inline-flex items-center gap-1.5 text-muted font-semibold">
           <Archive className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>ARCHIVED</span>
+          <span>Archived</span>
         </span>
       );
   }
 }
 
-function getHostname(url: string | null): string {
-  if (!url) return "";
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
-}
-
-export function resolveAssetUrl(assetPath?: string): string | undefined {
-  if (!assetPath) return undefined;
-  if (/^(https?:)?\/\//i.test(assetPath) || assetPath.startsWith("data:")) {
-    return assetPath;
-  }
-  const base = import.meta.env.BASE_URL || "/";
-  if (assetPath.startsWith("/") && base !== "/" && !assetPath.startsWith(base)) {
-    return `${base.replace(/\/$/, "")}${assetPath}`;
-  }
-  return assetPath;
-}
-
-function formatProjectCursorLabel(displayTitle: string): string {
-  if (!displayTitle) return "VIEW PROJECT";
-  const primary = displayTitle.split(/[—(]/)[0].trim();
-  const words = primary.split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "VIEW PROJECT";
-  const shortName = words.slice(0, 2).join(" ");
-  return `OPEN ${shortName.toUpperCase()}`;
-}
-
-export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps> = ({
-  repo,
-  index,
-  isPinned,
-  onTogglePin,
-  onInspect,
-}) => {
-  const [imageError, setImageError] = useState(false);
+export const FeaturedGitHubProjectCard: React.FC<
+  FeaturedGitHubProjectCardProps
+> = ({ repo, index, isPinned, onTogglePin, onInspect }) => {
   const cardRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    setImageError(false);
-  }, [repo.previewImage]);
 
   const projectSlug = getProjectSlug(repo);
   const projectDetailUrl = `/projects/${projectSlug}`;
@@ -129,13 +107,15 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
   const isLive = repo.category === "LIVE" && Boolean(repo.verifiedLiveUrl);
   const isAlternatingReverse = index % 2 === 1;
   const displayIndex = String(index + 1).padStart(2, "0");
+  const domainCategory = inferProjectDomainCategory(repo);
   const descriptionText =
     repo.curatedSummary ||
     repo.description ||
     `Public software repository published under @${repo.owner.login} (${repo.full_name}).`;
+  const documentedContribution =
+    repo.documentedContribution || repo.caseStudy?.myContribution;
 
-  const cursorLabel = formatProjectCursorLabel(repo.displayTitle || repo.name);
-  const cursorTargetProps = useCursorTarget(cursorLabel);
+  const cursorTargetProps = useCursorTarget("VIEW PROJECT");
 
   const handleCardSurfaceClick = (e: React.MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement | null;
@@ -154,7 +134,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
       onClick={handleCardSurfaceClick}
       className="group relative w-full min-w-0 card-interactive overflow-hidden flex flex-col lg:grid lg:grid-cols-12 lg:items-stretch"
     >
-      {/* Preview Visual Slot — Alternates sides on desktop, always top on mobile */}
+      {/* Preview Visual Column — Alternates sides on desktop, always top on mobile */}
       <div
         onClick={handleOpenDetail}
         role="button"
@@ -165,107 +145,36 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
             handleOpenDetail();
           }
         }}
-        aria-label={`Inspect ${repo.displayTitle} architecture and details`}
-        className={`photo-frame-animated relative overflow-hidden bg-raised border-b lg:border-b-0 border-hairline aspect-16/10 lg:aspect-auto lg:h-full min-h-[250px] sm:min-h-[320px] lg:min-h-[380px] lg:col-span-7 ${
+        aria-label={`Open ${repo.displayTitle} case study`}
+        className={`photo-frame-animated relative overflow-hidden bg-raised border-b lg:border-b-0 border-hairline aspect-16/10 lg:aspect-auto lg:h-full min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] lg:col-span-6 xl:col-span-7 ${
           isAlternatingReverse
             ? "lg:order-2 lg:border-l"
             : "lg:order-1 lg:border-r"
         }`}
       >
-        {!imageError && repo.previewImage ? (
-          <img
-            src={resolveAssetUrl(repo.previewImage)}
-            alt={`${repo.displayTitle} architectural preview`}
-            width={960}
-            height={536}
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            decoding="async"
-            onError={() => setImageError(true)}
-            className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045]"
-          />
-        ) : (
-          /* Authentic Architectural Blueprint Canvas */
-          <div className="w-full h-full p-6 sm:p-8 flex flex-col justify-between bg-canvas text-ink relative overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-warm-surface-gradient pointer-events-none"
-            />
-
-            {/* Top Terminal Frame Header */}
-            <div className="relative flex items-center justify-between gap-3 pb-3.5 border-b border-hairline text-xs font-mono">
-              <div className="flex items-center gap-2 text-ink truncate">
-                {isLive ? (
-                  <Globe className="w-3.5 h-3.5 text-accent-text shrink-0" aria-hidden="true" />
-                ) : (
-                  <Terminal className="w-3.5 h-3.5 text-accent-text shrink-0" aria-hidden="true" />
-                )}
-                <span className="truncate">
-                  {isLive ? getHostname(repo.verifiedLiveUrl) : repo.full_name}
-                </span>
-              </div>
-              <span className="text-[11px] text-accent-text shrink-0 tabular-nums font-semibold">
-                {displayIndex} / @{repo.owner.login}
-              </span>
-            </div>
-
-            {/* Center Architectural Title & Large Index Numeral */}
-            <div className="relative my-auto py-6 space-y-2.5">
-              <div className="font-mono text-5xl sm:text-6xl font-semibold text-muted/35 tabular-nums leading-none">
-                {displayIndex}
-              </div>
-              <div className="mono-kicker text-xs text-accent-text">
-                {repo.full_name}
-              </div>
-              <div className="font-display text-3xl sm:text-4xl text-ink tracking-tight leading-none">
-                {repo.displayTitle}
-              </div>
-              {isLive && repo.verifiedLiveUrl && (
-                <div className="text-xs font-mono text-accent-text truncate">
-                  Verified Endpoint · {repo.verifiedLiveUrl}
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Blueprint Stack Summary */}
-            <div className="relative pt-3.5 border-t border-hairline flex items-center justify-between text-[11px] font-mono text-muted">
-              <span className="truncate">
-                {repo.technologies.slice(0, 4).join(" · ") || "Software Repository"}
-              </span>
-              <span className="inline-flex items-center gap-1 text-ink shrink-0 group-hover:translate-x-0.5 transition-transform">
-                <span>INSPECT</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Sharp Editorial Index Tag when image is used */}
-        {!imageError && repo.previewImage && (
-          <div className="absolute top-3 left-3 px-2.5 py-1 bg-canvas/90 border border-hairline text-xs font-mono uppercase tracking-[0.08em] text-ink flex items-center gap-2">
-            <span className="text-accent-text font-semibold tabular-nums">
-              {displayIndex}
-            </span>
-            <span aria-hidden="true">/</span>
-            <span>{repo.full_name}</span>
-          </div>
-        )}
+        <ProjectArchitecturalPreview repo={repo} displayIndex={displayIndex} />
       </div>
 
       {/* Editorial Content Column */}
       <div
-        className={`p-6 sm:p-8 lg:p-9 flex flex-col justify-between relative lg:col-span-5 min-w-0 ${
+        className={`p-6 sm:p-8 lg:p-10 flex flex-col justify-between relative lg:col-span-6 xl:col-span-5 min-w-0 ${
           isAlternatingReverse ? "lg:order-1" : "lg:order-2"
         }`}
       >
         <div>
-          {/* Top Metadata Strip with Large Index Numeral & Status */}
+          {/* Top Metadata Strip (Clean unboxed typography with typographic separators) */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-muted pb-3.5 mb-5 border-b border-hairline">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-1.5 py-0.5 bg-accent text-on-accent font-semibold tabular-nums rounded-xs">
+              <span className="text-accent-text font-semibold tabular-nums">
                 {displayIndex}
               </span>
-              {renderStatusText(repo.category)}
+              <span aria-hidden="true">·</span>
+              {renderProjectStatusBadge(
+                repo.category,
+                repo.deploymentVerification
+              )}
+              <span aria-hidden="true">·</span>
+              <span className="text-ink">{domainCategory}</span>
               <span aria-hidden="true">·</span>
               <a
                 href={repo.sourceProfileUrl}
@@ -277,24 +186,18 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
               >
                 @{repo.owner.login}
               </a>
-              {repo.language && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-ink font-semibold">
-                    {repo.language}
-                  </span>
-                </>
-              )}
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
-              <span
-                className="inline-flex items-center gap-1 tabular-nums text-ink"
-                title="GitHub Stars"
-              >
-                <Star className="w-3.5 h-3.5 text-ember" aria-hidden="true" />
-                <span>{repo.stargazers_count}</span>
-              </span>
+              {repo.stargazers_count > 0 && (
+                <span
+                  className="inline-flex items-center gap-1 tabular-nums text-ink"
+                  title="GitHub Stars"
+                >
+                  <Star className="w-3.5 h-3.5 text-ember" aria-hidden="true" />
+                  <span>{repo.stargazers_count}</span>
+                </span>
+              )}
 
               <button
                 type="button"
@@ -316,7 +219,10 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
                 className="w-11 h-11 -my-2 -mr-2 inline-flex items-center justify-center rounded-xs text-muted hover:text-accent-text transition-colors cursor-pointer"
               >
                 {isPinned ? (
-                  <BookmarkCheck className="w-4 h-4 text-accent-text" aria-hidden="true" />
+                  <BookmarkCheck
+                    className="w-4 h-4 text-accent-text"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Bookmark className="w-4 h-4" aria-hidden="true" />
                 )}
@@ -324,15 +230,15 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
             </div>
           </div>
 
-          {/* Oversized Outlined Index Numeral Beside Project Title (Projects Page Signature) */}
-          <div className="flex items-baseline gap-4 mb-3">
+          {/* Oversized Outlined Index Numeral Beside Project Title */}
+          <div className="flex items-baseline gap-4 mb-3.5">
             <span
               aria-hidden="true"
               className="project-index-outlined text-5xl sm:text-6xl lg:text-7xl tabular-nums shrink-0 transition-opacity duration-200"
             >
               {displayIndex}
             </span>
-            <h3 className="text-3xl sm:text-4xl font-display tracking-tight text-ink group-hover:text-accent-text transition-colors text-balance leading-none min-w-0">
+            <h3 className="text-3xl sm:text-4xl font-display tracking-tight text-ink group-hover:text-accent-text transition-colors text-balance leading-[1.03] min-w-0">
               <Link
                 to={projectDetailUrl}
                 onClick={(e) => {
@@ -349,43 +255,69 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
           </div>
 
           {/* Project Description */}
-          <p className="text-sm sm:text-base text-muted leading-relaxed mb-6">
+          <p className="text-sm sm:text-base text-muted leading-relaxed mb-5">
             {descriptionText}
           </p>
 
-          {/* Key Architectural Highlights */}
-          {repo.architectureHighlights && repo.architectureHighlights.length > 0 && (
-            <ul className="mb-6 space-y-1.5 text-xs text-muted border-t border-hairline pt-4">
-              {repo.architectureHighlights.slice(0, 2).map((point) => (
-                <li key={point} className="flex items-start gap-2">
-                  <span aria-hidden="true" className="font-mono text-accent-text">
-                    —
-                  </span>
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Documented Personal Contribution (displayed only where documented) */}
+          {documentedContribution && (
+            <div className="mb-5 pt-3.5 border-t border-hairline">
+              <div className="mono-kicker text-[11px] text-accent-text font-semibold mb-1">
+                My Contribution
+              </div>
+              <p className="text-xs sm:text-sm text-ink/90 leading-relaxed">
+                {documentedContribution}
+              </p>
+            </div>
           )}
+
+          {/* Key Architectural Highlights */}
+          {repo.architectureHighlights &&
+            repo.architectureHighlights.length > 0 && (
+              <div className="mb-5 pt-3.5 border-t border-hairline">
+                <div className="mono-kicker text-[11px] text-muted mb-2">
+                  Architecture & Implementation
+                </div>
+                <ul className="space-y-1.5 text-xs text-muted">
+                  {repo.architectureHighlights.slice(0, 3).map((point) => (
+                    <li key={point} className="flex items-start gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-accent-text"
+                      >
+                        —
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
         </div>
 
         {/* Footer: Technologies & Prominent Action Links */}
         <div className="pt-4 border-t border-hairline space-y-4">
           {/* Clean Unboxed Technology List */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-muted">
-            {repo.technologies.length > 0 ? (
-              repo.technologies.map((tech, idx) => (
-                <React.Fragment key={tech}>
-                  <span className="text-ink">{tech}</span>
-                  {idx < repo.technologies.length - 1 && (
-                    <span aria-hidden="true" className="text-muted">
-                      ·
-                    </span>
-                  )}
-                </React.Fragment>
-              ))
-            ) : (
-              <span>Public Repository</span>
-            )}
+          <div>
+            <div className="mono-kicker text-[10px] text-muted mb-1">
+              Technologies Used
+            </div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-muted">
+              {repo.technologies.length > 0 ? (
+                repo.technologies.map((tech, idx) => (
+                  <React.Fragment key={tech}>
+                    <span className="text-ink">{tech}</span>
+                    {idx < repo.technologies.length - 1 && (
+                      <span aria-hidden="true" className="text-muted">
+                        ·
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))
+              ) : (
+                <span>{repo.language || "Public Repository"}</span>
+              )}
+            </div>
           </div>
 
           {/* Action Buttons (>= 44px touch targets, native cursor via data-cursor="none") */}
@@ -419,7 +351,10 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
                   onClick={(e) => e.stopPropagation()}
                   className="btn-secondary whitespace-nowrap shrink-0"
                 >
-                  <Globe className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
+                  <Globe
+                    className="w-3.5 h-3.5 text-accent-text"
+                    aria-hidden="true"
+                  />
                   <span>Live Demo</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
@@ -434,7 +369,7 @@ export const FeaturedGitHubProjectCard: React.FC<FeaturedGitHubProjectCardProps>
                 className="btn-secondary whitespace-nowrap shrink-0"
               >
                 <Github className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>GitHub</span>
+                <span>GitHub Source</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -6,49 +6,42 @@ import {
   ArrowUpRight,
   Github,
   Globe,
-  CheckCircle2,
-  Cpu,
-  Clock,
-  Archive,
   BookmarkCheck,
   Bookmark,
   FolderGit2,
 } from "lucide-react";
 import { useGitHubData } from "../hooks/useGitHubData";
 import {
-  CURATED_FEATURED_PROJECTS,
+  ALL_CURATED_FEATURED_PROJECTS,
   getProjectSlug,
+  inferProjectDomainCategory,
 } from "../data/featuredProjects";
 import { GitHubRepository } from "../types/github";
 import { formatShortDate } from "../components/GitHubRepoCard";
-import { resolveAssetUrl } from "../components/FeaturedGitHubProjectCard";
+import { renderProjectStatusBadge } from "../components/FeaturedGitHubProjectCard";
+import { ProjectArchitecturalPreview } from "../components/ProjectArchitecturalPreview";
 import { PageHeaderBand } from "../components/PageHeaderBand";
 
 export const ProjectDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const {
-    repositories,
+    allRepositories,
     featuredFullNames,
     isRepoFeatured,
     toggleFeaturedRepo,
     ensureGitHubDataLoaded,
   } = useGitHubData();
-  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     ensureGitHubDataLoaded();
   }, [ensureGitHubDataLoaded]);
-
-  useEffect(() => {
-    setImageError(false);
-  }, [slug]);
 
   const orderedProjects = useMemo(() => {
     const list: GitHubRepository[] = [];
     const seen = new Set<string>();
 
     const buildFallbackFromCurated = (
-      curated: (typeof CURATED_FEATURED_PROJECTS)[number]
+      curated: (typeof ALL_CURATED_FEATURED_PROJECTS)[number]
     ): GitHubRepository => {
       const [ownerLogin, repoName] = curated.fullName.split("/");
       return {
@@ -63,6 +56,7 @@ export const ProjectDetailPage: React.FC = () => {
           ? "verified-live"
           : "no-deployment",
         category: curated.category,
+        domainCategory: curated.domainCategory,
         language: curated.technologies[0] || null,
         topics: [],
         technologies: curated.technologies,
@@ -70,9 +64,9 @@ export const ProjectDetailPage: React.FC = () => {
         forks_count: 0,
         size: 100,
         has_pages: Boolean(curated.verifiedLiveUrl?.includes("github.io")),
-        updated_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        pushed_at: new Date().toISOString(),
+        updated_at: "2026-11-28T12:00:00Z",
+        created_at: "2026-02-15T12:00:00Z",
+        pushed_at: "2026-11-28T12:00:00Z",
         fork: false,
         archived: false,
         visibility: "public",
@@ -87,46 +81,83 @@ export const ProjectDetailPage: React.FC = () => {
         curatedSummary: curated.curatedSummary,
         architectureHighlights: curated.architectureHighlights,
         previewImage: curated.previewImage,
+        fallbackPreviewImage: curated.fallbackPreviewImage,
+        documentedContribution: curated.documentedContribution,
+        caseStudy: curated.caseStudy,
       };
+    };
+
+    const mergeCuratedAndLive = (
+      curated: (typeof ALL_CURATED_FEATURED_PROJECTS)[number] | undefined,
+      live: GitHubRepository | undefined
+    ): GitHubRepository | null => {
+      if (live && curated) {
+        return {
+          ...live,
+          displayTitle: curated.displayTitle,
+          curatedSummary: curated.curatedSummary,
+          architectureHighlights: curated.architectureHighlights,
+          domainCategory: curated.domainCategory,
+          previewImage: curated.previewImage || live.previewImage,
+          fallbackPreviewImage: curated.fallbackPreviewImage,
+          documentedContribution: curated.documentedContribution,
+          caseStudy: curated.caseStudy,
+        };
+      }
+      if (live) {
+        return {
+          ...live,
+          domainCategory: inferProjectDomainCategory(live),
+        };
+      }
+      if (curated) {
+        return buildFallbackFromCurated(curated);
+      }
+      return null;
     };
 
     for (const fullName of featuredFullNames) {
       const lower = fullName.toLowerCase();
-      const live = repositories.find(
+      if (seen.has(lower)) continue;
+      const live = allRepositories.find(
         (r) => r.full_name.toLowerCase() === lower
       );
-      if (live && !seen.has(lower)) {
-        list.push(live);
-        seen.add(lower);
-        continue;
-      }
-      const curated = CURATED_FEATURED_PROJECTS.find(
+      const curated = ALL_CURATED_FEATURED_PROJECTS.find(
         (c) => c.fullName.toLowerCase() === lower
       );
-      if (curated && !seen.has(lower)) {
-        list.push(buildFallbackFromCurated(curated));
+      const merged = mergeCuratedAndLive(curated, live);
+      if (merged) {
+        list.push(merged);
         seen.add(lower);
       }
     }
 
-    for (const curated of CURATED_FEATURED_PROJECTS) {
+    for (const curated of ALL_CURATED_FEATURED_PROJECTS) {
       const lower = curated.fullName.toLowerCase();
-      if (!seen.has(lower)) {
-        list.push(buildFallbackFromCurated(curated));
+      if (seen.has(lower)) continue;
+      const live = allRepositories.find(
+        (r) => r.full_name.toLowerCase() === lower
+      );
+      const merged = mergeCuratedAndLive(curated, live);
+      if (merged) {
+        list.push(merged);
         seen.add(lower);
       }
     }
 
-    for (const repo of repositories) {
+    for (const repo of allRepositories) {
       const lower = repo.full_name.toLowerCase();
       if (!seen.has(lower)) {
-        list.push(repo);
+        list.push({
+          ...repo,
+          domainCategory: inferProjectDomainCategory(repo),
+        });
         seen.add(lower);
       }
     }
 
     return list;
-  }, [repositories, featuredFullNames]);
+  }, [allRepositories, featuredFullNames]);
 
   const currentIndex = useMemo(() => {
     if (!slug) return -1;
@@ -148,7 +179,7 @@ export const ProjectDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (repo) {
-      document.title = `${repo.displayTitle} — Projects | Aarush Roy`;
+      document.title = `${repo.displayTitle} — Case Study | Aarush Roy`;
     }
   }, [repo]);
 
@@ -156,7 +187,7 @@ export const ProjectDetailPage: React.FC = () => {
     return (
       <div className="pt-28 pb-24">
         <PageHeaderBand
-          index="02 / PROJECT NOT FOUND"
+          index="PROJECT NOT FOUND"
           titlePrefix="Project Record"
           titleItalic="Not"
           titleSuffix="Found"
@@ -182,10 +213,21 @@ export const ProjectDetailPage: React.FC = () => {
 
   const isLive = repo.category === "LIVE" && Boolean(repo.verifiedLiveUrl);
   const isPinned = isRepoFeatured(repo.full_name);
-  const summaryText =
+  const displayIndex = String(currentIndex + 1).padStart(2, "0");
+  const domainCategory = inferProjectDomainCategory(repo);
+
+  const overviewText =
+    repo.caseStudy?.overview ||
     repo.curatedSummary ||
     repo.description ||
     `Public software repository published under @${repo.owner.login} (${repo.full_name}).`;
+  const problemText = repo.caseStudy?.problem;
+  const approachText = repo.caseStudy?.approach;
+  const architectureItems =
+    repo.caseStudy?.technicalArchitecture || repo.architectureHighlights || [];
+  const keyFeatureItems = repo.caseStudy?.keyFeatures || [];
+  const contributionText =
+    repo.documentedContribution || repo.caseStudy?.myContribution;
 
   const titleWords = repo.displayTitle.trim().split(/\s+/);
   const titlePrefix =
@@ -195,91 +237,110 @@ export const ProjectDetailPage: React.FC = () => {
   return (
     <div className="pt-28 pb-20">
       <PageHeaderBand
-        index={`02.${String(currentIndex + 1).padStart(2, "0")} / CASE STUDY · @${repo.owner.login}`}
+        index={`CASE STUDY ${displayIndex} · ${domainCategory.toUpperCase()}`}
         titlePrefix={titlePrefix}
         titleItalic={titleItalic}
-        description={summaryText}
+        description={
+          repo.curatedSummary ||
+          repo.description ||
+          `Engineering case study for ${repo.full_name}.`
+        }
         metaRight={repo.full_name}
       />
 
       <div className="container-1200 space-y-10">
-        {/* Back to Projects Breadcrumb */}
+        {/* Top Navigation & Metadata Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-hairline">
           <Link
             to="/projects"
             className="min-h-[44px] inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.08em] font-semibold text-accent-text hover:underline"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to All Featured Projects</span>
+            <span>Back to All Projects</span>
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted">
             <span className="text-ink font-semibold">{repo.full_name}</span>
             <span aria-hidden="true">·</span>
-            {repo.category === "LIVE" && (
-              <span className="inline-flex items-center gap-1 text-accent-text font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>LIVE</span>
-              </span>
+            {renderProjectStatusBadge(
+              repo.category,
+              repo.deploymentVerification
             )}
-            {repo.category === "WORKING" && (
-              <span className="inline-flex items-center gap-1 text-ink font-semibold">
-                <Cpu className="w-3.5 h-3.5 text-accent-text" />
-                <span>WORKING</span>
-              </span>
-            )}
-            {repo.category === "IN DEVELOPMENT" && (
-              <span className="inline-flex items-center gap-1 text-ember font-semibold">
-                <Clock className="w-3.5 h-3.5" />
-                <span>IN DEVELOPMENT</span>
-              </span>
-            )}
-            {repo.category === "EXPERIMENTAL" && (
-              <span className="inline-flex items-center gap-1 text-muted font-semibold">
-                <Cpu className="w-3.5 h-3.5" />
-                <span>EXPERIMENTAL</span>
-              </span>
-            )}
-            {repo.category === "ARCHIVED" && (
-              <span className="inline-flex items-center gap-1 text-muted font-semibold">
-                <Archive className="w-3.5 h-3.5" />
-                <span>ARCHIVED</span>
-              </span>
-            )}
+            <span aria-hidden="true">·</span>
+            <span className="text-ink">{domainCategory}</span>
             <span aria-hidden="true">·</span>
             <span>@{repo.owner.login}</span>
           </div>
         </div>
 
-        {/* Main Case Study Surface */}
+        {/* Hero Preview Stage + Case Study Ledger */}
         <article className="card-surface overflow-hidden">
-          {!imageError && repo.previewImage && (
-            <div className="relative aspect-16/9 max-h-[460px] w-full bg-raised overflow-hidden border-b border-hairline">
-              <img
-                src={resolveAssetUrl(repo.previewImage)}
-                alt={`${repo.displayTitle} preview`}
-                width={960}
-                height={536}
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          )}
+          <div className="relative aspect-16/9 max-h-[500px] min-h-[260px] sm:min-h-[360px] w-full bg-raised overflow-hidden border-b border-hairline">
+            <ProjectArchitecturalPreview
+              repo={repo}
+              displayIndex={displayIndex}
+              loading="eager"
+            />
+          </div>
 
-          <div className="p-6 sm:p-10 space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-hairline">
-              <div className="space-y-1">
+          {/* Quick-Facts Specification Bar */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-hairline border-b border-hairline bg-canvas text-xs font-mono">
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="mono-kicker text-[10px] text-muted">Status</div>
+              <div className="text-ink">
+                {renderProjectStatusBadge(
+                  repo.category,
+                  repo.deploymentVerification
+                )}
+              </div>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="mono-kicker text-[10px] text-muted">Category</div>
+              <div className="text-ink font-semibold">{domainCategory}</div>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="mono-kicker text-[10px] text-muted">
+                Source Repository
+              </div>
+              <div className="text-ink truncate">{repo.full_name}</div>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-1">
+              <div className="mono-kicker text-[10px] text-muted">
+                Last Updated
+              </div>
+              <div className="text-ink tabular-nums">
+                {formatShortDate(repo.updated_at)}
+              </div>
+            </div>
+          </div>
+
+          {/* Structured Case Study Content */}
+          <div className="p-6 sm:p-10 space-y-10">
+            {/* Primary Stack & Action Links Header */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-hairline">
+              <div className="space-y-1.5">
                 <div className="mono-kicker text-xs text-accent-text font-semibold">
-                  TECHNICAL STACK & IDENTIFIERS
+                  TECHNOLOGIES USED
                 </div>
-                <p className="text-xs sm:text-sm font-mono text-ink">
-                  {repo.technologies.join(" · ") ||
-                    repo.language ||
-                    "Software Repository"}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-mono text-ink">
+                  {repo.technologies.length > 0 ? (
+                    repo.technologies.map((tech, idx) => (
+                      <React.Fragment key={tech}>
+                        <span>{tech}</span>
+                        {idx < repo.technologies.length - 1 && (
+                          <span aria-hidden="true" className="text-muted">
+                            ·
+                          </span>
+                        )}
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    <span>{repo.language || "Software Repository"}</span>
+                  )}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -306,69 +367,218 @@ export const ProjectDetailPage: React.FC = () => {
                   className="btn-secondary"
                 >
                   <Github className="w-4 h-4" aria-hidden="true" />
-                  <span>GitHub Repository</span>
+                  <span>GitHub Source</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-              <div className="md:col-span-7 space-y-4">
-                <h2 className="text-2xl font-display text-ink">
-                  Repository Overview
+            {/* Section 1: Overview & My Contribution */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8 border-b border-hairline">
+              <div
+                className={
+                  contributionText
+                    ? "lg:col-span-7 space-y-3"
+                    : "lg:col-span-12 space-y-3"
+                }
+              >
+                <div className="mono-kicker text-xs text-accent-text font-semibold">
+                  01. OVERVIEW
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-display text-ink">
+                  Project Summary
                 </h2>
                 <p className="text-sm sm:text-base text-muted leading-relaxed">
-                  {summaryText}
+                  {overviewText}
                 </p>
+              </div>
 
-                {isLive && repo.verifiedLiveUrl && (
-                  <div className="pt-2 text-xs font-mono text-accent-text">
-                    Verified Accessible URL:{" "}
-                    <a
-                      href={repo.verifiedLiveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline break-all"
-                    >
-                      {repo.verifiedLiveUrl}
-                    </a>
+              {contributionText && (
+                <div className="lg:col-span-5 lg:border-l border-hairline lg:pl-8 space-y-3">
+                  <div className="mono-kicker text-xs text-accent-text font-semibold">
+                    MY CONTRIBUTION
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-display text-ink">
+                    Role & Engineering Scope
+                  </h2>
+                  <p className="text-sm sm:text-base text-ink/90 leading-relaxed">
+                    {contributionText}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Section 2: Problem & Approach (rendered only when documented) */}
+            {(problemText || approachText) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b border-hairline">
+                {problemText && (
+                  <div className="space-y-3">
+                    <div className="mono-kicker text-xs text-accent-text font-semibold">
+                      02. PROBLEM
+                    </div>
+                    <h2 className="text-2xl font-display text-ink">
+                      Problem & Context
+                    </h2>
+                    <p className="text-sm sm:text-base text-muted leading-relaxed">
+                      {problemText}
+                    </p>
+                  </div>
+                )}
+
+                {approachText && (
+                  <div
+                    className={`space-y-3 ${
+                      problemText ? "md:border-l border-hairline md:pl-8" : ""
+                    }`}
+                  >
+                    <div className="mono-kicker text-xs text-accent-text font-semibold">
+                      03. APPROACH
+                    </div>
+                    <h2 className="text-2xl font-display text-ink">
+                      Engineering Approach
+                    </h2>
+                    <p className="text-sm sm:text-base text-muted leading-relaxed">
+                      {approachText}
+                    </p>
                   </div>
                 )}
               </div>
+            )}
 
-              <div className="md:col-span-5 space-y-4 md:border-l border-hairline md:pl-8">
-                <h2 className="text-2xl font-display text-ink">
-                  Implementation & Metadata
-                </h2>
-                {repo.architectureHighlights &&
-                repo.architectureHighlights.length > 0 ? (
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-muted">
-                    {repo.architectureHighlights.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
-                        <span className="font-mono text-xs text-accent-text mt-0.5">
-                          0{idx + 1}.
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="space-y-2 text-xs font-mono text-muted">
-                    <div>
-                      Primary Language: {repo.language || "Multi-language"}
+            {/* Section 3: Technical Architecture & Key Features (rendered only when documented) */}
+            {(architectureItems.length > 0 || keyFeatureItems.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-hairline">
+                {architectureItems.length > 0 && (
+                  <div
+                    className={`space-y-4 ${
+                      keyFeatureItems.length > 0
+                        ? "md:col-span-6"
+                        : "md:col-span-12"
+                    }`}
+                  >
+                    <div className="mono-kicker text-xs text-accent-text font-semibold">
+                      TECHNICAL ARCHITECTURE
                     </div>
-                    <div>Created: {formatShortDate(repo.created_at)}</div>
-                    <div>Last Updated: {formatShortDate(repo.updated_at)}</div>
-                    <div>Source Profile: @{repo.owner.login}</div>
+                    <h2 className="text-2xl font-display text-ink">
+                      System & Implementation Details
+                    </h2>
+                    <ul className="space-y-3 text-sm text-muted">
+                      {architectureItems.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-3">
+                          <span className="font-mono text-xs text-accent-text font-semibold tabular-nums mt-0.5">
+                            0{idx + 1}.
+                          </span>
+                          <span className="leading-relaxed">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
+
+                {keyFeatureItems.length > 0 && (
+                  <div
+                    className={`space-y-4 ${
+                      architectureItems.length > 0
+                        ? "md:col-span-6 md:border-l border-hairline md:pl-8"
+                        : "md:col-span-12"
+                    }`}
+                  >
+                    <div className="mono-kicker text-xs text-accent-text font-semibold">
+                      KEY FEATURES
+                    </div>
+                    <h2 className="text-2xl font-display text-ink">
+                      Core Capabilities
+                    </h2>
+                    <ul className="space-y-3 text-sm text-muted">
+                      {keyFeatureItems.map((feat, idx) => (
+                        <li key={idx} className="flex items-start gap-3">
+                          <span className="font-mono text-xs text-accent-text font-semibold tabular-nums mt-0.5">
+                            0{idx + 1}.
+                          </span>
+                          <span className="leading-relaxed">{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Section 4: Links & Verification Ledger */}
+            <div className="space-y-4">
+              <div className="mono-kicker text-xs text-accent-text font-semibold">
+                LINKS & VERIFICATION
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+                {isLive && repo.verifiedLiveUrl && (
+                  <a
+                    href={repo.verifiedLiveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 rounded-xs border border-hairline bg-canvas hover:border-ink transition-colors flex items-center justify-between gap-3 group"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-accent-text font-semibold">
+                        VERIFIED LIVE DEMO
+                      </div>
+                      <div className="text-ink truncate mt-1">
+                        {repo.verifiedLiveUrl}
+                      </div>
+                    </div>
+                    <ArrowUpRight
+                      className="w-4 h-4 text-accent-text shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+
+                <a
+                  href={repo.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-4 rounded-xs border border-hairline bg-canvas hover:border-ink transition-colors flex items-center justify-between gap-3 group"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[10px] text-muted">
+                      GITHUB SOURCE REPOSITORY
+                    </div>
+                    <div className="text-ink truncate mt-1">
+                      github.com/{repo.full_name}
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-muted group-hover:text-ink shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
+
+                <a
+                  href={repo.sourceProfileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-4 rounded-xs border border-hairline bg-canvas hover:border-ink transition-colors flex items-center justify-between gap-3 group"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[10px] text-muted">
+                      SOURCE DEVELOPER ACCOUNT
+                    </div>
+                    <div className="text-ink truncate mt-1">
+                      @{repo.owner.login}
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-muted group-hover:text-ink shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
               </div>
             </div>
 
+            {/* Footer Pin / Unpin Control */}
             <div className="pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
               <span className="font-mono">
-                Source Account: @{repo.owner.login} · Updated{" "}
-                {formatShortDate(repo.updated_at)}
+                Repository: {repo.full_name} · Primary Language:{" "}
+                {repo.language || "TypeScript"}
               </span>
 
               <button
@@ -409,7 +619,7 @@ export const ProjectDetailPage: React.FC = () => {
                 />
                 <div className="min-w-0">
                   <div className="text-[11px] font-mono text-muted">
-                    PREVIOUS PROJECT
+                    PREVIOUS CASE STUDY
                   </div>
                   <div className="text-xl font-display text-ink truncate">
                     {prevProject.displayTitle}
@@ -429,7 +639,7 @@ export const ProjectDetailPage: React.FC = () => {
               <div className="flex items-center justify-end gap-3 min-w-0 w-full">
                 <div className="min-w-0">
                   <div className="text-[11px] font-mono text-muted">
-                    NEXT PROJECT
+                    NEXT CASE STUDY
                   </div>
                   <div className="text-xl font-display text-ink truncate">
                     {nextProject.displayTitle}

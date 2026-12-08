@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef } from "react";
+import React, { Suspense, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Navbar } from "./Navbar";
@@ -6,6 +6,7 @@ import { Footer } from "./Footer";
 import { CursorFloatingTarget } from "./CursorFloatingTarget";
 import { LayeredBackground } from "./LayeredBackground";
 import { PageSkeleton } from "./PageSkeleton";
+import { ContentStudioModal } from "./ContentStudioModal";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import { useRouteMoodObserver } from "../hooks/useRouteMoodObserver";
 import { ScrollTrigger, registerGsapPlugins } from "../animations/gsapConfig";
@@ -13,10 +14,6 @@ import {
   CURATED_FEATURED_PROJECTS,
   getProjectSlug,
 } from "../data/featuredProjects";
-
-const ContentStudioModal = lazy(() =>
-  import("./ContentStudioModal").then((m) => ({ default: m.ContentStudioModal }))
-);
 
 const CANONICAL_BASE = "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app";
 
