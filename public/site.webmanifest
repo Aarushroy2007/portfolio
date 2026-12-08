@@ -1,0 +1,30 @@
+{
+  "name": "Aarush Roy — Software Developer & CSE Portfolio",
+  "short_name": "Aarush Roy",
+  "description": "Portfolio of Aarush Roy, B.Tech Computer Science and Engineering undergraduate at KIIT building full-stack web applications, data structures, and algorithms.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#120d0a",
+  "theme_color": "#120d0a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

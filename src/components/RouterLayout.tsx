@@ -28,7 +28,7 @@ function getRouteMeta(pathname: string): RouteSeoMeta {
     return {
       title: "Aarush Roy — Software Developer & CSE Portfolio",
       description:
-        "B.Tech CSE student at KIIT building web apps and learning data structures, algorithms and AI.",
+        "Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering.",
       sectionMood: "home",
     };
   }
@@ -102,7 +102,7 @@ function getRouteMeta(pathname: string): RouteSeoMeta {
   return {
     title: "404 — Page Not Found | Aarush Roy",
     description:
-      "B.Tech CSE student at KIIT building web apps and learning data structures, algorithms and AI.",
+      "Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering.",
     sectionMood: "home",
   };
 }
@@ -139,6 +139,7 @@ export const RouterLayout: React.FC = () => {
     setMetaTag('meta[property="og:title"]', meta.title);
     setMetaTag('meta[property="og:description"]', meta.description);
     setMetaTag('meta[property="og:url"]', canonicalUrl);
+    setMetaTag('meta[name="twitter:url"]', canonicalUrl);
     setMetaTag('meta[name="twitter:title"]', meta.title);
     setMetaTag('meta[name="twitter:description"]', meta.description);
 

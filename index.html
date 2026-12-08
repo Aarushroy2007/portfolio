@@ -3,10 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0b10" />
-    <title>Aarush Roy — Software Developer & CSE Portfolio</title>
-    <meta name="description" content="B.Tech CSE student at KIIT building web apps and learning data structures, algorithms and AI." />
+    <meta name="theme-color" content="#120d0a" />
+
+    <!-- Primary SEO Metadata -->
+    <title>Aarush Roy — Software Developer &amp; CSE Portfolio</title>
+    <meta
+      name="description"
+      content="Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering."
+    />
+    <meta name="author" content="Aarush Roy" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/" />
+
+    <!-- Favicons & Web App Manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Critical Font & Portrait Preloads -->
     <link
       rel="preload"
       href="/fonts/instrument-serif-latin-400-normal.woff2"
@@ -14,7 +30,6 @@
       type="font/woff2"
       crossorigin
     />
-    <!-- TODO: add photo at src/assets/images/aarush-roy.webp (1200x1500, 4:5) and src/assets/images/aarush-roy-600.webp (600x750, 4:5) -->
     <link
       rel="preload"
       as="image"
@@ -23,21 +38,42 @@
       imagesrcset="/src/assets/images/aarush-roy-600.webp 600w, /src/assets/images/aarush-roy.webp 1200w"
       imagesizes="(max-width: 1023px) 136px, 420px"
     />
+
+    <!-- Open Graph Metadata -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/" />
     <meta property="og:site_name" content="Aarush Roy" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Aarush Roy — Software Developer & CSE Portfolio" />
-    <meta property="og:description" content="B.Tech CSE student at KIIT building web apps and learning data structures, algorithms and AI." />
+    <meta property="og:title" content="Aarush Roy — Software Developer &amp; CSE Portfolio" />
+    <meta
+      property="og:description"
+      content="Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering."
+    />
     <meta property="og:image" content="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/og-image.png" />
+    <meta property="og:image:secure_url" content="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Aarush Roy — Software Developer & CSE Portfolio" />
+    <meta
+      property="og:image:alt"
+      content="Aarush Roy — Software Developer &amp; CSE Undergraduate at KIIT University"
+    />
+
+    <!-- Twitter / X Card Metadata -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Aarush Roy — Software Developer & CSE Portfolio" />
-    <meta name="twitter:description" content="B.Tech CSE student at KIIT building web apps and learning data structures, algorithms and AI." />
+    <meta name="twitter:url" content="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/" />
+    <meta name="twitter:title" content="Aarush Roy — Software Developer &amp; CSE Portfolio" />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering."
+    />
     <meta name="twitter:image" content="https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/og-image.png" />
-    <meta name="twitter:image:alt" content="Aarush Roy — Software Developer & CSE Portfolio" />
+    <meta
+      name="twitter:image:alt"
+      content="Aarush Roy — Software Developer &amp; CSE Undergraduate at KIIT University"
+    />
+
+    <!-- Schema.org Structured Data (JSON-LD) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -60,6 +96,8 @@
         }
       }
     </script>
+
+    <!-- Initial Theme Restoration Script -->
     <script>
       (function () {
         try {
@@ -68,17 +106,24 @@
           var themeMeta = document.querySelector('meta[name="theme-color"]');
           if (saved === "light") {
             root.classList.remove("dark");
-            if (themeMeta) themeMeta.setAttribute("content", "#f6f5f1");
+            if (themeMeta) themeMeta.setAttribute("content", "#f6ece0");
           } else {
             root.classList.add("dark");
-            if (themeMeta) themeMeta.setAttribute("content", "#0a0b10");
+            if (themeMeta) themeMeta.setAttribute("content", "#120d0a");
           }
         } catch (e) {}
       })();
     </script>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-accent selection:text-on-accent transition-colors duration-200 overflow-x-hidden">
-    <div id="root"></div>
+    <div id="root">
+      <main class="sr-only">
+        <h1>Aarush Roy — Software Developer &amp; CSE Portfolio</h1>
+        <p>
+          B.Tech Computer Science and Engineering undergraduate at Kalinga Institute of Industrial Technology (KIIT), Bhubaneswar, building live web applications and practicing data structures, algorithms, and software engineering across Java, C, Python, React, and TypeScript.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
