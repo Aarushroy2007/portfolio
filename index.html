@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#120d0a" />
+    <meta
+      name="theme-color"
+      content="#18110d"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#fbf3e8"
+      media="(prefers-color-scheme: light)"
+    />
 
     <!-- Primary SEO Metadata -->
     <title>Aarush Roy — Software Developer &amp; CSE Portfolio</title>
@@ -103,13 +112,10 @@
         try {
           var saved = localStorage.getItem("aarush_roy_theme");
           var root = document.documentElement;
-          var themeMeta = document.querySelector('meta[name="theme-color"]');
           if (saved === "light") {
             root.classList.remove("dark");
-            if (themeMeta) themeMeta.setAttribute("content", "#f6ece0");
           } else {
             root.classList.add("dark");
-            if (themeMeta) themeMeta.setAttribute("content", "#120d0a");
           }
         } catch (e) {}
       })();

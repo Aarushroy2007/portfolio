@@ -337,14 +337,14 @@ export function startCursorEngine(
       ).toFixed(3)})`;
     }
 
-    // 4. Update floating card position (0.3 easing)
+    // 4. Update floating card position (0.3 easing, offset above-right of pointer so underlying text/URL stays readable)
     const cdx = pointerX - cardX;
     const cdy = pointerY - cardY;
     cardX += cdx * CARD_EASE;
     cardY += cdy * CARD_EASE;
     cardPos.style.transform = `translate3d(${cardX.toFixed(
       2
-    )}px, ${cardY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+    )}px, ${cardY.toFixed(2)}px, 0) translate(14px, -120%)`;
 
     // 5. Update 3 hero trail dots chasing the ring with slower easing
     let trailsSettled = true;

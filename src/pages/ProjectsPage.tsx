@@ -128,7 +128,6 @@ export const ProjectsPage: React.FC = () => {
 
   const pageRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const spotlightCursorProps = useCursorTarget("VIEW PROJECT");
 
   useEffect(() => {
     ensureGitHubDataLoaded();
@@ -564,7 +563,11 @@ export const ProjectsPage: React.FC = () => {
               </div>
 
               <article
-                {...spotlightCursorProps}
+                {...useCursorTarget(
+                  spotlightProject.verifiedLiveUrl
+                    ? "Open live site"
+                    : "View on GitHub"
+                )}
                 onClick={(e) => {
                   const target = e.target as HTMLElement | null;
                   if (
@@ -575,9 +578,9 @@ export const ProjectsPage: React.FC = () => {
                   }
                   navigate(`/projects/${getProjectSlug(spotlightProject)}`);
                 }}
-                className="group card-interactive overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+                className="group card-interactive overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center"
               >
-                {/* Left 7 Cols: Prominent Live Screenshot / Architectural Preview */}
+                {/* Left 7 Cols: Strictly 16:9 Live Screenshot / Placeholder Preview */}
                 <div
                   role="button"
                   tabIndex={0}
@@ -591,7 +594,7 @@ export const ProjectsPage: React.FC = () => {
                     }
                   }}
                   aria-label={`Open ${spotlightProject.displayTitle} case study`}
-                  className="photo-frame-animated relative lg:col-span-7 aspect-16/10 lg:aspect-auto lg:h-full min-h-[280px] sm:min-h-[360px] lg:min-h-[460px] bg-raised border-b lg:border-b-0 lg:border-r border-hairline overflow-hidden"
+                  className="photo-frame-animated relative lg:col-span-7 w-full aspect-16/9 bg-raised border-b lg:border-b-0 lg:border-r border-hairline overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2"
                 >
                   <ProjectArchitecturalPreview
                     repo={spotlightProject}
@@ -600,9 +603,9 @@ export const ProjectsPage: React.FC = () => {
                   />
                 </div>
 
-                {/* Right 5 Cols: Flagship Case Study Overview */}
-                <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-                  <div className="space-y-4">
+                {/* Right 5 Cols: Flagship Card Overview (Title, 2-line summary, up to 5 tech chips, Live demo & GitHub buttons) */}
+                <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-5 min-w-0">
+                  <div className="space-y-3.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted pb-3 border-b border-hairline">
                       {renderProjectStatusBadge(
                         spotlightProject.category,
@@ -616,70 +619,63 @@ export const ProjectsPage: React.FC = () => {
                       <span>@{spotlightProject.owner.login}</span>
                     </div>
 
-                    <h3 className="text-3xl sm:text-4xl font-display text-ink group-hover:text-accent-text transition-colors leading-[1.02] text-balance">
+                    <h3 className="text-2xl sm:text-3xl font-display text-ink group-hover:text-accent-text transition-colors leading-[1.06] text-balance">
                       <Link
                         to={`/projects/${getProjectSlug(spotlightProject)}`}
+                        className="rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
                         {spotlightProject.displayTitle}
                       </Link>
                     </h3>
 
-                    <p className="text-sm sm:text-base text-muted leading-relaxed">
+                    {(spotlightProject.verifiedLiveUrl ||
+                      spotlightProject.html_url) && (
+                      <div className="text-xs font-mono text-muted truncate">
+                        <a
+                          href={
+                            spotlightProject.verifiedLiveUrl ||
+                            spotlightProject.html_url
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-cursor="none"
+                          onClick={(e) => e.stopPropagation()}
+                          className="hover:text-accent-text hover:underline rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                          {(
+                            spotlightProject.verifiedLiveUrl ||
+                            spotlightProject.html_url
+                          )
+                            .replace(/^https?:\/\//i, "")
+                            .replace(/\/$/, "")}
+                        </a>
+                      </div>
+                    )}
+
+                    <p className="text-sm sm:text-base text-muted leading-relaxed line-clamp-2">
                       {spotlightProject.curatedSummary ||
                         spotlightProject.description}
                     </p>
-
-                    {spotlightProject.caseStudy?.problem && (
-                      <div className="pt-3 border-t border-hairline space-y-1">
-                        <div className="mono-kicker text-[11px] text-accent-text font-semibold">
-                          Problem & Engineering Focus
-                        </div>
-                        <p className="text-xs sm:text-sm text-ink/90 leading-relaxed">
-                          {spotlightProject.caseStudy.problem}
-                        </p>
-                      </div>
-                    )}
-
-                    {(spotlightProject.documentedContribution ||
-                      spotlightProject.caseStudy?.myContribution) && (
-                      <div className="pt-3 border-t border-hairline space-y-1">
-                        <div className="mono-kicker text-[11px] text-accent-text font-semibold">
-                          My Contribution
-                        </div>
-                        <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                          {spotlightProject.documentedContribution ||
-                            spotlightProject.caseStudy?.myContribution}
-                        </p>
-                      </div>
-                    )}
                   </div>
 
                   <div className="pt-4 border-t border-hairline space-y-4">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-muted">
-                      {spotlightProject.technologies.map((tech, idx) => (
-                        <React.Fragment key={tech}>
-                          <span className="text-ink">{tech}</span>
-                          {idx < spotlightProject.technologies.length - 1 && (
-                            <span aria-hidden="true">·</span>
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </div>
+                    {spotlightProject.technologies.length > 0 && (
+                      <ul
+                        aria-label="Technologies used"
+                        className="flex flex-wrap items-center gap-1.5"
+                      >
+                        {spotlightProject.technologies.slice(0, 5).map((tech) => (
+                          <li
+                            key={tech}
+                            className="px-2.5 py-1 text-xs font-mono rounded-xs bg-surface border border-hairline text-ink"
+                          >
+                            {tech}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <Link
-                        to={`/projects/${getProjectSlug(spotlightProject)}`}
-                        data-cursor="none"
-                        onClick={(e) => e.stopPropagation()}
-                        className="btn-primary whitespace-nowrap shrink-0"
-                      >
-                        <span>Read Case Study</span>
-                        <ArrowUpRight
-                          className="w-3.5 h-3.5"
-                          aria-hidden="true"
-                        />
-                      </Link>
-
                       {spotlightProject.verifiedLiveUrl && (
                         <a
                           href={spotlightProject.verifiedLiveUrl}
@@ -687,13 +683,10 @@ export const ProjectsPage: React.FC = () => {
                           rel="noopener noreferrer"
                           data-cursor="none"
                           onClick={(e) => e.stopPropagation()}
-                          className="btn-secondary whitespace-nowrap shrink-0"
+                          className="btn-primary whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
-                          <Globe
-                            className="w-3.5 h-3.5 text-accent-text"
-                            aria-hidden="true"
-                          />
-                          <span>Open Live Site</span>
+                          <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Live demo</span>
                           <ArrowUpRight
                             className="w-3.5 h-3.5"
                             aria-hidden="true"
@@ -707,7 +700,7 @@ export const ProjectsPage: React.FC = () => {
                         rel="noopener noreferrer"
                         data-cursor="none"
                         onClick={(e) => e.stopPropagation()}
-                        className="btn-secondary whitespace-nowrap shrink-0"
+                        className="btn-secondary whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
                         <Github className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>GitHub</span>

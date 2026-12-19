@@ -178,8 +178,32 @@ export const ProjectDetailPage: React.FC = () => {
       : null;
 
   useEffect(() => {
-    if (repo) {
-      document.title = `${repo.displayTitle} — Case Study | Aarush Roy`;
+    if (!repo) return;
+    const pageTitle = `${repo.displayTitle} — Case Study | Aarush Roy`;
+    const pageDescription =
+      repo.curatedSummary ||
+      repo.description ||
+      `Detailed software architecture, live deployment verification, and repository metadata for ${repo.displayTitle} by Aarush Roy.`;
+    const canonicalUrl = `https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/projects/${getProjectSlug(repo)}`;
+
+    document.title = pageTitle;
+
+    const setMetaTag = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute("content", content);
+    };
+
+    setMetaTag('meta[name="description"]', pageDescription);
+    setMetaTag('meta[property="og:title"]', pageTitle);
+    setMetaTag('meta[property="og:description"]', pageDescription);
+    setMetaTag('meta[property="og:url"]', canonicalUrl);
+    setMetaTag('meta[name="twitter:url"]', canonicalUrl);
+    setMetaTag('meta[name="twitter:title"]', pageTitle);
+    setMetaTag('meta[name="twitter:description"]', pageDescription);
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute("href", canonicalUrl);
     }
   }, [repo]);
 
@@ -275,7 +299,7 @@ export const ProjectDetailPage: React.FC = () => {
 
         {/* Hero Preview Stage + Case Study Ledger */}
         <article className="card-surface overflow-hidden">
-          <div className="relative aspect-16/9 max-h-[500px] min-h-[260px] sm:min-h-[360px] w-full bg-raised overflow-hidden border-b border-hairline">
+          <div className="relative aspect-16/9 w-full bg-raised overflow-hidden border-b border-hairline">
             <ProjectArchitecturalPreview
               repo={repo}
               displayIndex={displayIndex}

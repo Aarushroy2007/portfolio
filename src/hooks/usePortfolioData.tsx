@@ -32,7 +32,7 @@ interface PortfolioDataContextType {
   canUseStudio: boolean;
 }
 
-const STORAGE_KEY = "aarush_roy_portfolio_data_v12";
+const STORAGE_KEY = "aarush_roy_portfolio_data_v14";
 
 export function isContentStudioEnabled(): boolean {
   if (import.meta.env.DEV) return true;

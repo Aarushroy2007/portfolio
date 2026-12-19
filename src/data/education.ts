@@ -1,3 +1,5 @@
+import { formatAcademicSentence, formatSchoolSentence } from "./academics";
+
 export interface EducationEntry {
   id: string;
   index: string;
@@ -54,7 +56,7 @@ export const defaultEducationHistory: EducationEntry[] = [
     stageLabel: "Middle & Secondary Education",
     levelCategory: "secondary",
     summary:
-      "Seven years of middle and secondary education at Gospel Home School, Rishra, developing core foundations in science, mathematics, and computer applications.",
+      `Seven years of middle and secondary education at Gospel Home School, Rishra, developing core foundations in science, mathematics, and computer applications. ${formatSchoolSentence("Class 10")}`,
     focusAreas: ["Mathematics", "Physics & Chemistry", "Computer Applications", "Problem Solving"],
     iconType: "secondary",
   },
@@ -67,7 +69,7 @@ export const defaultEducationHistory: EducationEntry[] = [
     stageLabel: "Higher Secondary Education",
     levelCategory: "secondary",
     summary:
-      "Higher secondary education in the science and mathematics stream at Vivekananda Academy, Serampore, preparing for undergraduate engineering studies.",
+      `Higher secondary education in the science and mathematics stream at Vivekananda Academy, Serampore, preparing for undergraduate engineering studies. ${formatSchoolSentence("Class 12")}`,
     focusAreas: ["Mathematics", "Physics", "Computer Science Fundamentals"],
     iconType: "higher-secondary",
   },
@@ -84,7 +86,7 @@ export const defaultEducationHistory: EducationEntry[] = [
     status: "Currently pursuing",
     isCurrent: true,
     summary:
-      "Currently pursuing B.Tech in Computer Science and Engineering (Core) at KIIT, focusing on data structures, algorithms, object-oriented programming, and web application development.",
+      `Currently pursuing B.Tech in Computer Science and Engineering (Core) at KIIT, focusing on data structures, algorithms, object-oriented programming, and web application development. ${formatAcademicSentence()}`,
     focusAreas: [
       "Data Structures & Algorithms",
       "Object-Oriented Programming",

@@ -15,6 +15,7 @@ import { usePortfolioData } from "../hooks/usePortfolioData";
 import { useGitHubData } from "../hooks/useGitHubData";
 import { useLeetCodeData } from "../hooks/useLeetCodeData";
 import { CURATED_FEATURED_PROJECTS } from "../data/featuredProjects";
+import { academics } from "../data/academics";
 import { resolveAssetUrl } from "../components/FeaturedGitHubProjectCard";
 import {
   gsap,
@@ -184,6 +185,9 @@ export const HomePage: React.FC = () => {
                     in Bhubaneswar, the languages and tools I work with, and my
                     learning timeline.
                   </p>
+                  <div className="pt-1 font-mono text-xs font-semibold text-accent-text tabular-nums">
+                    {academics.cgpa} {academics.cgpaLabel}
+                  </div>
                 </div>
               </div>
 

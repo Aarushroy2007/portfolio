@@ -356,7 +356,7 @@ export const ALL_CURATED_FEATURED_PROJECTS: FeaturedProjectMetadata[] = [
     fullName: "Aarushroy2007/portfolio",
     displayTitle: "Aarush Roy — Personal Developer Portfolio",
     curatedSummary:
-      "Personal developer portfolio engineered with React 19, TypeScript, Tailwind CSS v4, GSAP ScrollTrigger, and Motion—integrating live dual-profile GitHub REST API aggregation and LeetCode statistics.",
+      "Personal portfolio that pulls my GitHub repos and LeetCode stats live.",
     technologies: [
       "React 19",
       "TypeScript",

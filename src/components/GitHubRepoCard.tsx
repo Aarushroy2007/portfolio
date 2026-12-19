@@ -89,7 +89,9 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
     repo.description ||
     `Public software repository published under @${repo.owner.login} (${repo.full_name}).`;
 
-  const cursorTargetProps = useCursorTarget("OPEN REPO");
+  const cursorTargetProps = useCursorTarget(
+    repo.verifiedLiveUrl ? "Open live site" : "View on GitHub"
+  );
   const slug = getProjectSlug(repo);
 
   const handleCardSurfaceClick = (e: React.MouseEvent<HTMLElement>) => {
@@ -132,13 +134,15 @@ export const GitHubRepoCard: React.FC<GitHubRepoCardProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span
-              className="inline-flex items-center gap-1 tabular-nums text-ink"
-              title="GitHub Stars"
-            >
-              <Star className="w-3.5 h-3.5 text-ember" aria-hidden="true" />
-              <span>{repo.stargazers_count}</span>
-            </span>
+            {repo.stargazers_count > 0 && (
+              <span
+                className="inline-flex items-center gap-1 tabular-nums text-ink"
+                title="GitHub Stars"
+              >
+                <Star className="w-3.5 h-3.5 text-ember" aria-hidden="true" />
+                <span>{repo.stargazers_count}</span>
+              </span>
+            )}
 
             {repo.forks_count > 0 && (
               <span

@@ -10,6 +10,7 @@ import {
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import { resolveAssetUrl } from "../components/FeaturedGitHubProjectCard";
 import { animateSectionReveal } from "../animations/scrollAnimations";
+import { AcademicRecord } from "../components/AcademicRecord";
 import kiitLogoSvg from "../assets/images/kiit_logo.svg";
 
 export const About: React.FC = () => {
@@ -195,6 +196,9 @@ export const About: React.FC = () => {
                 {personal.about.academicBackground}
               </p>
             </div>
+
+            {/* Academic Record Block */}
+            <AcademicRecord />
 
             {/* KIIT University Academic Identity Card */}
             <figure

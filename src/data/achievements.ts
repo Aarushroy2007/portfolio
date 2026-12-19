@@ -1,3 +1,10 @@
+import {
+  academics,
+  formatAcademicSentence,
+  formatPercent,
+  formatSemesterSummary,
+} from "./academics";
+
 export interface TimelineItem {
   id: string;
   phase: string;
@@ -36,7 +43,7 @@ export const defaultTimeline: TimelineItem[] = [
     subtitle: "Kalinga Institute of Industrial Technology (KIIT)",
     category: "Academic",
     description:
-      "Embarked on formal undergraduate studies in Computer Science and Engineering, establishing a rigorous base in programming fundamentals, discrete mathematics, and computer organization.",
+      `Embarked on formal undergraduate studies in Computer Science and Engineering, establishing a rigorous base in programming fundamentals, discrete mathematics, and computer organization. ${formatAcademicSentence()}`,
     technologies: ["C", "Programming Logic", "Computer Architecture"],
   },
   {
@@ -108,9 +115,33 @@ export const defaultAchievements: AchievementItem[] = [
     certificateImage: "",
     isPlaceholder: true,
   },
+  ...academics.school.map((entry, idx) => ({
+    id: `ach-acad-school-${entry.level.toLowerCase().replace(/\s+/g, "-")}`,
+    index: String(idx + 3).padStart(2, "0"),
+    category: "Academic Accomplishments" as const,
+    title: `${entry.board} ${entry.level}: ${formatPercent(entry.percentage)}`,
+    organization: entry.board,
+    date: entry.year ?? "",
+    description: `${entry.board} ${entry.level} board examination result: ${formatPercent(entry.percentage)}.`,
+    credentialLink: "",
+    certificateImage: "",
+    isPlaceholder: false,
+  })),
+  {
+    id: "ach-acad-year1",
+    index: "05",
+    category: "Academic Accomplishments",
+    title: `First-Year CGPA: ${academics.cgpa} / ${academics.scale}`,
+    organization: "Kalinga Institute of Industrial Technology (KIIT)",
+    date: "1st year",
+    description: `${formatSemesterSummary()} in B.Tech CSE (Core) at ${academics.institution}.`,
+    credentialLink: academics.gradeCardUrl,
+    certificateImage: "",
+    isPlaceholder: false,
+  },
   {
     id: "ach-comp",
-    index: "03",
+    index: "06",
     category: "Competitions",
     title: "[ADD: Coding Contest / Olympiad Milestone]",
     organization: "[ADD: Platform or Host — e.g. LeetCode / CodeChef / University Contest]",
@@ -123,7 +154,7 @@ export const defaultAchievements: AchievementItem[] = [
   },
   {
     id: "ach-hack",
-    index: "04",
+    index: "07",
     category: "Hackathons",
     title: "[ADD: Hackathon Project or Finalist Entry]",
     organization: "[ADD: Hackathon Name & Organizer]",
@@ -136,7 +167,7 @@ export const defaultAchievements: AchievementItem[] = [
   },
   {
     id: "ach-tech",
-    index: "05",
+    index: "08",
     category: "Technical Achievements",
     title: "End-to-End Architecture of FlowPilot & Interactive Web Suite",
     organization: "Independent Software Engineering",
@@ -149,7 +180,7 @@ export const defaultAchievements: AchievementItem[] = [
   },
   {
     id: "ach-personal",
-    index: "06",
+    index: "09",
     category: "Personal Milestones",
     title: "Multi-Language Algorithmic & Web Foundation",
     organization: "Self-Directed Engineering Track",

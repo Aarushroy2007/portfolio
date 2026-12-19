@@ -232,13 +232,17 @@ export const AchievementsPage: React.FC = () => {
                             {item.title}
                           </h2>
                           {/* Dotted Leader Between Title and Year */}
-                          <span
-                            aria-hidden="true"
-                            className="flex-1 min-w-[24px] border-b-2 border-dotted border-hairline translate-y-[-4px]"
-                          />
-                          <span className="text-xs font-mono font-semibold text-ink tabular-nums shrink-0">
-                            {item.date}
-                          </span>
+                          {item.date && (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="flex-1 min-w-[24px] border-b-2 border-dotted border-hairline translate-y-[-4px]"
+                              />
+                              <span className="text-xs font-mono font-semibold text-ink tabular-nums shrink-0">
+                                {item.date}
+                              </span>
+                            </>
+                          )}
                         </div>
 
                         <div className="text-xs font-mono text-muted">
@@ -340,8 +344,8 @@ export const AchievementsPage: React.FC = () => {
             <div className="flex items-center justify-between px-6 py-4 border-b border-hairline">
               <div>
                 <div className="text-xs font-mono text-accent-text">
-                  {lightboxItem.index} / {lightboxItem.category} ·{" "}
-                  {lightboxItem.date}
+                  {lightboxItem.index} / {lightboxItem.category}
+                  {lightboxItem.date ? ` · ${lightboxItem.date}` : ""}
                 </div>
                 <h2
                   id="certificate-lightbox-title"
