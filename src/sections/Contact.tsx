@@ -16,6 +16,7 @@ export const Contact: React.FC = () => {
   const { personal } = usePortfolioData();
   const sectionRef = useRef<HTMLElement>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [showMailFallback, setShowMailFallback] = useState(false);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [subject, setSubject] = useState(
@@ -28,23 +29,63 @@ export const Contact: React.FC = () => {
     return animateSectionReveal(sectionRef.current);
   }, []);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard?.writeText(personal.email);
+  const encodedTo = encodeURIComponent(personal.email);
+  const mailtoUrl = `mailto:${personal.email}`;
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodedTo}`;
+  const outlookComposeUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodedTo}`;
+
+  const composedSubject = `${subject} — from ${senderName || "Portfolio Visitor"}`;
+  const composedBody = `Hello Aarush,\n\n${message}\n\nBest regards,\n${senderName}\n${senderEmail}`;
+  const composedMailtoUrl = `mailto:${personal.email}?subject=${encodeURIComponent(
+    composedSubject
+  )}&body=${encodeURIComponent(composedBody)}`;
+  const composedGmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodedTo}&su=${encodeURIComponent(
+    composedSubject
+  )}&body=${encodeURIComponent(composedBody)}`;
+  const composedOutlookUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodedTo}&subject=${encodeURIComponent(
+    composedSubject
+  )}&body=${encodeURIComponent(composedBody)}`;
+
+  const handleCopyEmail = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(personal.email);
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = personal.email;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
     setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
+    window.setTimeout(() => setCopiedEmail(false), 2500);
+  };
+
+  const handleLaunchMailClick = () => {
+    // Allow the native mailto: navigation to proceed while revealing webmail
+    // options for browsers or preview frames without a registered mail client.
+    setShowMailFallback(true);
   };
 
   const handleComposeEmail = (e: React.FormEvent) => {
     e.preventDefault();
-    const mailtoSubject = encodeURIComponent(
-      `${subject} — from ${senderName || "Portfolio Visitor"}`
-    );
-    const mailtoBody = encodeURIComponent(
-      `Hello Aarush,\n\n${message}\n\nBest regards,\n${senderName}\n${senderEmail}`
-    );
-    window.location.href = `mailto:${personal.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
+    const link = document.createElement("a");
+    link.href = composedMailtoUrl;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     setSubmittedNotice(true);
-    setTimeout(() => setSubmittedNotice(false), 4000);
   };
 
   const inputClass =
@@ -82,12 +123,13 @@ export const Contact: React.FC = () => {
                 Direct Email and Contact Form
               </h2>
               <a
-                href={`mailto:${personal.email}`}
-                className="group inline-flex flex-wrap items-baseline gap-3 font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-ink hover:text-accent-text transition-colors leading-none break-all"
+                href={mailtoUrl}
+                onClick={handleLaunchMailClick}
+                className="group inline-flex items-baseline gap-2.5 font-display text-2xl sm:text-4xl md:text-5xl lg:text-[3.35rem] xl:text-6xl text-ink hover:text-accent-text transition-colors leading-none break-all sm:break-normal"
               >
                 <span>{personal.email}</span>
                 <ArrowUpRight
-                  className="w-7 h-7 sm:w-10 sm:h-10 text-accent-text shrink-0 transition-transform duration-150 group-hover:translate-x-1 group-hover:-translate-y-1"
+                  className="w-6 h-6 sm:w-8 sm:h-8 text-accent-text shrink-0 transition-transform duration-150 group-hover:translate-x-1 group-hover:-translate-y-1"
                   aria-hidden="true"
                 />
               </a>
@@ -117,14 +159,47 @@ export const Contact: React.FC = () => {
               </button>
 
               <a
-                href={`mailto:${personal.email}`}
-                className="btn-primary group"
+                href={mailtoUrl}
+                onClick={handleLaunchMailClick}
+                className="btn-primary group cursor-pointer"
               >
                 <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Launch Mail App</span>
               </a>
             </div>
           </div>
+
+          {showMailFallback && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="pt-4 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+            >
+              <span className="text-muted">
+                Mail app didn&apos;t open? Compose directly in your browser:
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={gmailComposeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-xs border border-hairline bg-canvas text-ink hover:border-ink hover:text-accent-text transition-colors"
+                >
+                  <span>Open in Gmail</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={outlookComposeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-xs border border-hairline bg-canvas text-ink hover:border-ink hover:text-accent-text transition-colors"
+                >
+                  <span>Open in Outlook</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Two-Column Split: Developer Profiles Ledger + Direct Message Form */}
@@ -360,7 +435,8 @@ export const Contact: React.FC = () => {
                 </button>
 
                 <a
-                  href={`mailto:${personal.email}`}
+                  href={mailtoUrl}
+                  onClick={handleLaunchMailClick}
                   className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-mono text-muted hover:text-ink"
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
@@ -369,12 +445,35 @@ export const Contact: React.FC = () => {
               </div>
 
               {submittedNotice && (
-                <p
+                <div
                   role="status"
-                  className="text-xs font-mono text-accent-text pt-2"
+                  aria-live="polite"
+                  className="pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
                 >
-                  Opening your email client addressed to {personal.email}...
-                </p>
+                  <span className="text-accent-text">
+                    Opening email addressed to {personal.email}. Or send via:
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={composedGmailUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[34px] px-2.5 inline-flex items-center gap-1 rounded-xs border border-hairline bg-canvas text-ink hover:border-ink hover:text-accent-text transition-colors"
+                    >
+                      <span>Gmail</span>
+                      <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={composedOutlookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[34px] px-2.5 inline-flex items-center gap-1 rounded-xs border border-hairline bg-canvas text-ink hover:border-ink hover:text-accent-text transition-colors"
+                    >
+                      <span>Outlook</span>
+                      <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
               )}
             </form>
           </div>

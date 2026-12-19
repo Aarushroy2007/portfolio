@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|google746ba85c3cb916b2\\.html$).*)",
       "destination": "/index.html"
     }
   ]
