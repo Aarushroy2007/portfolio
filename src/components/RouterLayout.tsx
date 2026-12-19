@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Navbar } from "./Navbar";
@@ -11,101 +11,11 @@ import { usePortfolioData } from "../hooks/usePortfolioData";
 import { useRouteMoodObserver } from "../hooks/useRouteMoodObserver";
 import { ScrollTrigger, registerGsapPlugins } from "../animations/gsapConfig";
 import {
-  CURATED_FEATURED_PROJECTS,
-  getProjectSlug,
-} from "../data/featuredProjects";
-
-const CANONICAL_BASE = "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app";
-
-interface RouteSeoMeta {
-  title: string;
-  description: string;
-  sectionMood: string;
-}
-
-function getRouteMeta(pathname: string): RouteSeoMeta {
-  if (pathname === "/") {
-    return {
-      title: "Aarush Roy — Software Developer & CSE Portfolio",
-      description:
-        "Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering.",
-      sectionMood: "home",
-    };
-  }
-  if (pathname.startsWith("/about")) {
-    return {
-      title: "About, Education & Engineering Journey — Aarush Roy",
-      description:
-        "Academic foundation at KIIT (B.Tech CSE), schooling journey, categorized technical skills, and chronological development timeline of Aarush Roy.",
-      sectionMood: "about",
-    };
-  }
-  if (pathname === "/projects") {
-    return {
-      title: "Featured Projects & Engineering Case Studies — Aarush Roy",
-      description:
-        "Featured software projects and verified live web deployments built by Aarush Roy across @Aarushroy2007 and @Rikverse.",
-      sectionMood: "projects",
-    };
-  }
-  if (pathname.startsWith("/projects/")) {
-    const slug = pathname.replace("/projects/", "").replace(/\/+$/, "");
-    const matched = CURATED_FEATURED_PROJECTS.find(
-      (p) => getProjectSlug(p.fullName) === slug.toLowerCase()
-    );
-    if (matched) {
-      return {
-        title: `${matched.displayTitle} — Case Study | Aarush Roy`,
-        description: matched.curatedSummary,
-        sectionMood: "projects",
-      };
-    }
-    return {
-      title: `${slug} — Project Case Study | Aarush Roy`,
-      description:
-        "Detailed software architecture, live deployment verification, and repository metadata for this project by Aarush Roy.",
-      sectionMood: "projects",
-    };
-  }
-  if (pathname.startsWith("/github")) {
-    return {
-      title: "GitHub Profiles & Repository Archive — Aarush Roy",
-      description:
-        "Combined public GitHub profiles (@Aarushroy2007 and @Rikverse), 12-month contribution calendar, and searchable repository archive.",
-      sectionMood: "github-archive",
-    };
-  }
-  if (pathname.startsWith("/leetcode")) {
-    return {
-      title: "LeetCode Analytics & Problem Solving (@Aarush2025) — Aarush Roy",
-      description:
-        "LeetCode problem-solving metrics, difficulty distribution, DSA topic tags, languages, badges, and milestones for @Aarush2025.",
-      sectionMood: "leetcode",
-    };
-  }
-  if (pathname.startsWith("/achievements")) {
-    return {
-      title: "Achievements, Certifications & Milestones — Aarush Roy",
-      description:
-        "Academic, technical, competition, hackathon, and certification ledger for Aarush Roy at KIIT.",
-      sectionMood: "achievements",
-    };
-  }
-  if (pathname.startsWith("/contact")) {
-    return {
-      title: "Contact & Collaboration — Aarush Roy",
-      description:
-        "Connect with Aarush Roy for software engineering internships, collaborative web projects, and technical discussions.",
-      sectionMood: "contact",
-    };
-  }
-  return {
-    title: "404 — Page Not Found | Aarush Roy",
-    description:
-      "Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering.",
-    sectionMood: "home",
-  };
-}
+  buildRouteJsonLd,
+  getRouteMeta,
+  setDocumentMeta,
+  setRouteJsonLd,
+} from "../config/seo";
 
 export const RouterLayout: React.FC = () => {
   const location = useLocation();
@@ -113,39 +23,21 @@ export const RouterLayout: React.FC = () => {
   const { canUseStudio } = usePortfolioData();
   const isFirstMount = useRef(true);
 
-  const meta = getRouteMeta(location.pathname);
+  const meta = useMemo(
+    () => getRouteMeta(location.pathname),
+    [location.pathname]
+  );
   const activeMood = useRouteMoodObserver(location.pathname, meta.sectionMood);
 
   useEffect(() => {
     registerGsapPlugins();
   }, []);
 
-  // Update document title, meta description, OpenGraph/Twitter tags, canonical URL, scroll position, and h1 focus on route change
+  // Update document title, meta description, OpenGraph/Twitter tags, canonical URL, robots, JSON-LD, scroll position, and h1 focus on route change
   useEffect(() => {
-    document.title = meta.title;
-
-    const cleanPath =
-      location.pathname === "/" ? "/" : location.pathname.replace(/\/+$/, "");
-    const canonicalUrl = `${CANONICAL_BASE}${cleanPath}`;
-
-    const setMetaTag = (selector: string, content: string) => {
-      const el = document.querySelector(selector);
-      if (el) {
-        el.setAttribute("content", content);
-      }
-    };
-
-    setMetaTag('meta[name="description"]', meta.description);
-    setMetaTag('meta[property="og:title"]', meta.title);
-    setMetaTag('meta[property="og:description"]', meta.description);
-    setMetaTag('meta[property="og:url"]', canonicalUrl);
-    setMetaTag('meta[name="twitter:url"]', canonicalUrl);
-    setMetaTag('meta[name="twitter:title"]', meta.title);
-    setMetaTag('meta[name="twitter:description"]', meta.description);
-
-    const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl) {
-      canonicalEl.setAttribute("href", canonicalUrl);
+    setDocumentMeta(meta);
+    if (!location.pathname.startsWith("/projects/")) {
+      setRouteJsonLd(buildRouteJsonLd(location.pathname));
     }
 
     // Scroll to #hash target if present, otherwise scroll to top
@@ -186,13 +78,7 @@ export const RouterLayout: React.FC = () => {
     }, 200);
 
     return () => window.clearTimeout(refreshTimer);
-  }, [
-    location.pathname,
-    location.hash,
-    meta.title,
-    meta.description,
-    prefersReducedMotion,
-  ]);
+  }, [location.pathname, location.hash, meta, prefersReducedMotion]);
 
   return (
     <div

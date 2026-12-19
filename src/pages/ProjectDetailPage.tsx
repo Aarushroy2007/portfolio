@@ -21,6 +21,14 @@ import { formatShortDate } from "../components/GitHubRepoCard";
 import { renderProjectStatusBadge } from "../components/FeaturedGitHubProjectCard";
 import { ProjectArchitecturalPreview } from "../components/ProjectArchitecturalPreview";
 import { PageHeaderBand } from "../components/PageHeaderBand";
+import {
+  buildProjectJsonLd,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
+  setDocumentMeta,
+  setRouteJsonLd,
+  SITE_URL,
+} from "../config/seo";
 
 export const ProjectDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -177,35 +185,59 @@ export const ProjectDetailPage: React.FC = () => {
       ? orderedProjects[currentIndex + 1]
       : null;
 
+  const relatedProjects = useMemo(() => {
+    if (!repo) return [];
+    const targetDomain = inferProjectDomainCategory(repo);
+    return orderedProjects
+      .filter(
+        (candidate) =>
+          candidate.full_name.toLowerCase() !== repo.full_name.toLowerCase() &&
+          inferProjectDomainCategory(candidate) === targetDomain
+      )
+      .slice(0, 2);
+  }, [orderedProjects, repo]);
+
   useEffect(() => {
-    if (!repo) return;
-    const pageTitle = `${repo.displayTitle} — Case Study | Aarush Roy`;
+    if (!repo) {
+      const canonicalUrl = `${SITE_URL}/projects/${slug || ""}`.replace(
+        /\/+$/,
+        ""
+      );
+      setDocumentMeta({
+        title: "Project Not Found | Aarush Roy",
+        description:
+          "The requested project case study could not be found in Aarush Roy's portfolio.",
+        canonicalUrl,
+        ogImage: DEFAULT_OG_IMAGE,
+        ogImageAlt: DEFAULT_OG_IMAGE_ALT,
+        ogType: "website",
+        robots: "noindex, follow",
+        sectionMood: "projects",
+      });
+      setRouteJsonLd(null);
+      return;
+    }
+
+    const projectSlug = getProjectSlug(repo);
+    const pageTitle = `${repo.displayTitle} — Project Case Study | Aarush Roy`;
     const pageDescription =
       repo.curatedSummary ||
       repo.description ||
       `Detailed software architecture, live deployment verification, and repository metadata for ${repo.displayTitle} by Aarush Roy.`;
-    const canonicalUrl = `https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/projects/${getProjectSlug(repo)}`;
+    const canonicalUrl = `${SITE_URL}/projects/${projectSlug}`;
 
-    document.title = pageTitle;
-
-    const setMetaTag = (selector: string, content: string) => {
-      const el = document.querySelector(selector);
-      if (el) el.setAttribute("content", content);
-    };
-
-    setMetaTag('meta[name="description"]', pageDescription);
-    setMetaTag('meta[property="og:title"]', pageTitle);
-    setMetaTag('meta[property="og:description"]', pageDescription);
-    setMetaTag('meta[property="og:url"]', canonicalUrl);
-    setMetaTag('meta[name="twitter:url"]', canonicalUrl);
-    setMetaTag('meta[name="twitter:title"]', pageTitle);
-    setMetaTag('meta[name="twitter:description"]', pageDescription);
-
-    const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl) {
-      canonicalEl.setAttribute("href", canonicalUrl);
-    }
-  }, [repo]);
+    setDocumentMeta({
+      title: pageTitle,
+      description: pageDescription,
+      canonicalUrl,
+      ogImage: DEFAULT_OG_IMAGE,
+      ogImageAlt: `${repo.displayTitle} — Project Case Study by Aarush Roy`,
+      ogType: "article",
+      robots: "index, follow",
+      sectionMood: "projects",
+    });
+    setRouteJsonLd(buildProjectJsonLd(repo));
+  }, [repo, slug]);
 
   if (!repo) {
     return (
@@ -273,6 +305,30 @@ export const ProjectDetailPage: React.FC = () => {
       />
 
       <div className="container-1200 space-y-10">
+        {/* Visible Accessible Breadcrumbs (matching BreadcrumbList JSON-LD) */}
+        <nav
+          aria-label="Breadcrumb"
+          className="text-xs font-mono text-muted flex flex-wrap items-center gap-2"
+        >
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link to="/" className="hover:text-ink transition-colors">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link to="/projects" className="hover:text-ink transition-colors">
+                Projects
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-ink font-semibold truncate max-w-[260px] sm:max-w-md">
+              {repo.displayTitle}
+            </li>
+          </ol>
+        </nav>
+
         {/* Top Navigation & Metadata Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-hairline">
           <Link
@@ -677,6 +733,53 @@ export const ProjectDetailPage: React.FC = () => {
             </Link>
           )}
         </nav>
+        {/* Related Projects in the Same Category */}
+        {relatedProjects.length > 0 && (
+          <section
+            aria-labelledby="related-projects-heading"
+            className="pt-6 border-t border-hairline space-y-4"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2
+                id="related-projects-heading"
+                className="mono-kicker text-xs text-accent-text font-semibold"
+              >
+                RELATED IN {domainCategory.toUpperCase()}
+              </h2>
+              <Link
+                to="/projects"
+                className="text-xs font-mono text-muted hover:text-ink transition-colors"
+              >
+                View all projects
+              </Link>
+            </div>
+            <div
+              className={`grid gap-4 ${
+                relatedProjects.length > 1
+                  ? "grid-cols-1 sm:grid-cols-2"
+                  : "grid-cols-1"
+              }`}
+            >
+              {relatedProjects.map((related) => (
+                <Link
+                  key={related.full_name}
+                  to={`/projects/${getProjectSlug(related)}`}
+                  className="card-interactive p-5 space-y-1.5 group"
+                >
+                  <div className="text-[11px] font-mono text-muted">
+                    {related.full_name}
+                  </div>
+                  <div className="text-xl font-display text-ink group-hover:text-accent-text transition-colors leading-snug">
+                    {related.displayTitle}
+                  </div>
+                  <p className="text-xs text-muted line-clamp-2 leading-relaxed">
+                    {related.curatedSummary || related.description}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

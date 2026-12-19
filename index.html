@@ -28,6 +28,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
@@ -82,27 +83,52 @@
       content="Aarush Roy — Software Developer &amp; CSE Undergraduate at KIIT University"
     />
 
-    <!-- Schema.org Structured Data (JSON-LD) -->
+    <!-- Schema.org Structured Data (Connected @graph: Person, WebSite, ProfilePage) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "mainEntity": {
-          "@type": "Person",
-          "name": "Aarush Roy",
-          "url": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
-          "image": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/og-image.png",
-          "jobTitle": "Computer Science Undergraduate & Software Developer",
-          "affiliation": {
-            "@type": "CollegeOrUniversity",
-            "name": "Kalinga Institute of Industrial Technology (KIIT)"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/#person",
+            "name": "Aarush Roy",
+            "url": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
+            "image": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/og-image.png",
+            "description": "Computer Science student at KIIT University building web applications and practicing data structures, algorithms, and full-stack software engineering.",
+            "jobTitle": "Computer Science Student and Developer",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Kalinga Institute of Industrial Technology (KIIT)"
+            },
+            "sameAs": [
+              "https://github.com/Aarushroy2007",
+              "https://github.com/Rikverse",
+              "https://leetcode.com/u/Aarush2025/"
+            ]
           },
-          "sameAs": [
-            "https://github.com/Aarushroy2007",
-            "https://github.com/Rikverse",
-            "https://leetcode.com/u/Aarush2025/"
-          ]
-        }
+          {
+            "@type": "WebSite",
+            "@id": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/#website",
+            "name": "Aarush Roy",
+            "url": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
+            "description": "Portfolio of Aarush Roy, a B.Tech CSE student at KIIT building live web applications and practicing data structures, algorithms, and full-stack engineering.",
+            "author": {
+              "@id": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/#profile-page",
+            "url": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/",
+            "name": "Aarush Roy — Software Developer & CSE Portfolio",
+            "isPartOf": {
+              "@id": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/#website"
+            },
+            "mainEntity": {
+              "@id": "https://portfolio-phi-rosy-naxk1nm8m0.vercel.app/#person"
+            }
+          }
+        ]
       }
     </script>
 
