@@ -1,12 +1,9 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
-  Search,
   RefreshCw,
   AlertCircle,
   FolderGit2,
-  ArrowUpDown,
   ChevronDown,
-  X,
   Calendar,
   ArrowUpRight,
 } from "lucide-react";
@@ -14,6 +11,7 @@ import { useGitHubData } from "../hooks/useGitHubData";
 import { SHOW_ONLY_LIVE_PROJECTS } from "../data/featuredProjects";
 import { GitHubProfileCard } from "../components/GitHubProfileCard";
 import { GitHubRepoCard } from "../components/GitHubRepoCard";
+import { ProjectFilterToolbar } from "../components/ProjectFilterToolbar";
 import { PageHeaderBand } from "../components/PageHeaderBand";
 import { NextPageStrip } from "../components/NextPageStrip";
 import {
@@ -597,217 +595,97 @@ export const GitHubPage: React.FC = () => {
             </div>
           )}
 
-          {/* 3. Search, Language Filter & Status Filter Control Deck */}
-          <div className="mb-8 space-y-4">
-            <div
-              role="group"
-              aria-label="Filter repositories by project classification"
-              className="flex flex-wrap items-center gap-1.5 p-1 rounded-xs bg-surface border border-hairline w-fit"
-            >
-              {[
-                {
-                  id: "all",
-                  label: SHOW_ONLY_LIVE_PROJECTS
-                    ? `All Live Projects (${categoryTabCounts.all})`
-                    : `All Repositories (${categoryTabCounts.all})`,
-                },
-                {
-                  id: "featured",
-                  label: `Featured (${categoryTabCounts.featured})`,
-                },
-                ...(!SHOW_ONLY_LIVE_PROJECTS
-                  ? [
-                      {
-                        id: "in-development",
-                        label: `In Dev (${categoryTabCounts["in-development"]})`,
-                      },
-                    ]
-                  : []),
-                {
-                  id: "experimental",
-                  label: `Experimental (${categoryTabCounts.experimental})`,
-                },
-                ...(!SHOW_ONLY_LIVE_PROJECTS || categoryTabCounts.archived > 0
-                  ? [
-                      {
-                        id: "archived",
-                        label: `Archived (${categoryTabCounts.archived})`,
-                      },
-                    ]
-                  : []),
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() =>
-                    setSelectedCategory(tab.id as ArchiveCategoryTab)
-                  }
-                  className={`min-h-[38px] px-3 py-1.5 text-xs font-mono uppercase tracking-[0.08em] rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    selectedCategory === tab.id
-                      ? "bg-accent text-on-accent font-semibold"
-                      : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-              <div className="relative flex-1 max-w-xl">
-                <Search
-                  aria-hidden="true"
-                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search repositories by name, description, or topic..."
-                  aria-label="Search repositories by name, description, or topic"
-                  className="min-h-[44px] w-full pl-10 pr-10 py-2.5 text-sm font-mono rounded-xs border border-hairline bg-surface text-ink placeholder:text-muted"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search query"
-                    className="w-9 h-9 inline-flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink cursor-pointer"
-                  >
-                    <X className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <div
-                  role="group"
-                  aria-label="Filter by source GitHub profile"
-                  className="flex flex-wrap items-center gap-1 p-1 rounded-xs bg-surface border border-hairline"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProfile("all")}
-                    className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      selectedProfile === "all"
-                        ? "bg-accent text-on-accent font-semibold"
-                        : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    All Profiles ({repositories.length})
-                  </button>
-                  {availableProfiles.map((prof) => {
-                    const count = repositories.filter(
-                      (r) =>
-                        r.sourceProfile.toLowerCase() === prof.toLowerCase() ||
-                        r.owner.login.toLowerCase() === prof.toLowerCase()
-                    ).length;
-                    const isActive =
-                      selectedProfile.toLowerCase() === prof.toLowerCase();
-                    return (
-                      <button
-                        key={prof}
-                        type="button"
-                        onClick={() => setSelectedProfile(prof)}
-                        className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          isActive
-                            ? "bg-accent text-on-accent font-semibold"
-                            : "text-muted hover:text-ink"
-                        }`}
-                      >
-                        @{prof} ({count})
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <ArrowUpDown
-                    className="w-3.5 h-3.5 text-muted shrink-0"
-                    aria-hidden="true"
-                  />
-                  <select
-                    aria-label="Sort repositories"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="min-h-[44px] px-3.5 py-2 text-xs font-mono rounded-xs border border-hairline bg-surface text-ink cursor-pointer"
-                  >
-                    <option value="updated">Sort: Recently Updated</option>
-                    <option value="stars">Sort: Most Stars</option>
-                    <option value="created">Sort: Newly Created</option>
-                    <option value="alphabetical">
-                      Sort: Alphabetical (A–Z)
-                    </option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {availableLanguages.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                <span className="mono-kicker text-muted mr-2">
-                  Language:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedLanguage("all")}
-                  className={`min-h-[38px] px-3 py-1.5 text-xs font-mono uppercase tracking-[0.08em] rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    selectedLanguage === "all"
-                      ? "bg-accent text-on-accent font-semibold"
-                      : "bg-surface border border-hairline text-muted hover:text-ink"
-                  }`}
-                >
-                  All Languages
-                </button>
-                {availableLanguages.map((lang) => {
-                  const isActive =
-                    selectedLanguage.toLowerCase() === lang.toLowerCase();
-                  return (
-                    <button
-                      key={lang}
-                      type="button"
-                      onClick={() => setSelectedLanguage(lang)}
-                      className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        isActive
-                          ? "bg-accent text-on-accent font-semibold"
-                          : "bg-surface border border-hairline text-muted hover:text-ink"
-                      }`}
-                    >
-                      {lang}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Active Filter Summary */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-6 text-xs font-mono text-muted">
-            <span>
-              Showing{" "}
-              <strong className="text-ink tabular-nums">
-                {visibleRepos.length}
-              </strong>{" "}
-              of{" "}
-              <strong className="text-ink tabular-nums">
-                {filteredAndSortedRepos.length}
-              </strong>{" "}
-              matching repositories
-            </span>
-
-            {(searchQuery ||
+          {/* 3. Unified 3-Row Filter, Search & Sorting Toolbar */}
+          <ProjectFilterToolbar
+            categoryTabs={[
+              {
+                id: "all",
+                label: SHOW_ONLY_LIVE_PROJECTS
+                  ? "All Live Projects"
+                  : "All Repositories",
+                count: categoryTabCounts.all,
+              },
+              {
+                id: "featured",
+                label: "Featured",
+                count: categoryTabCounts.featured,
+              },
+              ...(!SHOW_ONLY_LIVE_PROJECTS
+                ? [
+                    {
+                      id: "in-development",
+                      label: "In Dev",
+                      count: categoryTabCounts["in-development"],
+                    },
+                  ]
+                : []),
+              {
+                id: "experimental",
+                label: "Experimental",
+                count: categoryTabCounts.experimental,
+              },
+              ...(!SHOW_ONLY_LIVE_PROJECTS || categoryTabCounts.archived > 0
+                ? [
+                    {
+                      id: "archived",
+                      label: "Archived",
+                      count: categoryTabCounts.archived,
+                    },
+                  ]
+                : []),
+            ]}
+            selectedCategory={selectedCategory}
+            onSelectCategory={(id) =>
+              setSelectedCategory(id as ArchiveCategoryTab)
+            }
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            profileOptions={[
+              {
+                value: "all",
+                label: "All Profiles",
+                count: repositories.length,
+              },
+              ...availableProfiles.map((prof) => ({
+                value: prof,
+                label: prof,
+                count: repositories.filter(
+                  (r) =>
+                    r.sourceProfile.toLowerCase() === prof.toLowerCase() ||
+                    r.owner.login.toLowerCase() === prof.toLowerCase()
+                ).length,
+              })),
+            ]}
+            selectedProfile={selectedProfile}
+            onProfileChange={setSelectedProfile}
+            languageOptions={[
+              {
+                value: "all",
+                label: "All Languages",
+              },
+              ...availableLanguages.map((lang) => ({
+                value: lang,
+                label: lang,
+                count: repositories.filter(
+                  (r) => (r.language || "").toLowerCase() === lang.toLowerCase()
+                ).length,
+              })),
+            ]}
+            selectedLanguage={selectedLanguage}
+            onLanguageChange={setSelectedLanguage}
+            visibleCount={visibleRepos.length}
+            totalMatchingCount={filteredAndSortedRepos.length}
+            hasActiveFilters={
+              searchQuery.trim() !== "" ||
               selectedCategory !== "all" ||
               selectedLanguage !== "all" ||
-              selectedProfile !== "all") && (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="min-h-[44px] px-2 text-accent-text hover:underline cursor-pointer"
-              >
-                Reset All Filters
-              </button>
-            )}
-          </div>
+              selectedProfile !== "all" ||
+              sortBy !== "updated"
+            }
+            onResetFilters={clearAllFilters}
+          />
 
           {/* 4. Wrapping 1/2/3-Column Repository Grid */}
           {loading && repositories.length === 0 ? (
